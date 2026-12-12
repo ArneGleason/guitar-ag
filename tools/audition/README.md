@@ -18,6 +18,12 @@ then use **Copy all listening notes** before closing. Notes stay in the tab.
 Single-string R is an actual Wolfgang recording. The paired R is an aligned
 sum of separate upstrokes. It contains no live interaction between the takes.
 
+The page opens on **05 · High E release**. A is 01's B. B has the same
+string and a quicker release. **06 · High E decay** compares that quicker
+release (A) with faster loss in the upper modes (B). **Attack only** plays
+the first 0.8 seconds with a short fade. Turn it off for a full-note verdict.
+Copy notes before refreshing an already open page.
+
 Rebuild with Python 3.10+, NumPy, the offline renderer and the original
 Plan 0109 capture folders. Generated pages include private reference audio.
 Keep them local. Only the scripts and blank template belong in Git.

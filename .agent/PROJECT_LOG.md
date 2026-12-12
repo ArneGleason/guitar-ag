@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0111 source and docs published at e67eabe on codex/0111-string-physics.
+  Plan 0112 adds high E comparisons 05 and 06, pending player judgment.
 - Plan 0111 added an offline physics page with the real Wolfgang DI at R,
   two controls for pickup position and motion, and an independent vs shared
   support test. Only the two-string reference is a sum of separate takes.

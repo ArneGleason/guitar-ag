@@ -4,6 +4,15 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0112 offline high E
+
+Test 05 shortens the normalised Hann release of the static pick load from
+19 samples to 7 at 44.1 kHz. The poles, initial displacement and sensor
+are unchanged. Test 06 keeps that seven-sample release and adds
+0.012 (n² − 1) per second to each axis's amplitude loss coefficient for
+mode number n, preserving the fundamental coefficient. This is a trial
+loss law. The original model, low E, pair and VST3 remain unchanged.
+
 ## 2026-12-12 - Offline single-string listening experiment
 
 Plan 0111 uses no new production audio code. Its stripped EG-089 controls

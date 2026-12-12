@@ -41,6 +41,8 @@ class PhysicsTests(unittest.TestCase):
         signals = {}
         for name, group in bank.items():
             expected = {'real','shared','independent'} if name=='pair' else {'real','bare','moved','single','dual'}
+            if name.startswith('high-'):
+                expected.update(('quick', 'quickLoss'))
             self.assertEqual(set(group), expected)
             for version, audio in group.items():
                 with wave.open(io.BytesIO(base64.b64decode(audio))) as w:
@@ -62,6 +64,15 @@ class PhysicsTests(unittest.TestCase):
             self.assertTrue(np.all(gains>0))
             self.assertLess(rms(mix - sources@gains), .00005)
         self.assertFalse(np.array_equal(signals['pair','shared'], signals['pair','independent']))
+        # Check the direction of change, without using the reference as a target.
+        def upper(x, start, length):
+            band = x[start:start+length] * np.hanning(length)
+            power = abs(np.fft.rfft(band))**2
+            return power[np.fft.rfftfreq(length, 1/RATE) > 3000].sum()/power.sum()
+        for key in ('high-up', 'high-down'):
+            old, quick, loss = [signals[key,s] for s in ('dual','quick','quickLoss')]
+            self.assertGreater(upper(quick,0,1103), upper(old,0,1103))
+            self.assertLess(upper(loss,RATE,RATE//4), upper(quick,RATE,RATE//4))
 
 
 if __name__ == '__main__':

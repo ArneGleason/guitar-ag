@@ -6,6 +6,7 @@ import json
 import subprocess
 import tempfile
 import wave
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -89,6 +90,10 @@ def build(root, exe):
                 'single': model([string], direction, axes=1)[:n],
                 'dual': model([string], direction)[:n],
             }
+            if part == 'high':
+                for label, loss in [('quick', 0.0), ('quickLoss', .012)]:
+                    groups[key][label] = model([replace(HIGH, extra_loss=loss)],
+                                               direction, release_samples=7)[:n]
 
     # No staggering, tuning correction or processing on individual captures.
     # Preserve their recorded relative level. The physical sum uses the same

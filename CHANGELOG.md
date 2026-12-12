@@ -8,6 +8,8 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added two offline high E tests for release speed and upper harmonic decay
+  and an optional 0.8-second attack loop. All 23 previous clips are unchanged.
 - Added Plan 0111's String Physics listening page. Compare a sustained
   Wolfgang DI note with dry string models, or hear independent and
   shared-bridge open Es. Audio stays local. No production sound changed.

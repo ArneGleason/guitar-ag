@@ -37,6 +37,7 @@ button:disabled,select:disabled{opacity:.6;cursor:default}
 .card kbd{font:bold 15px Consolas,monospace;border:1px solid currentColor;padding:2px 7px;border-radius:5px;margin-right:10px}
 #play{background:var(--track);color:#101417;font-size:16px;border:0;width:112px;padding:10px 14px}
 #mode{margin-left:auto}#vol{width:92px;accent-color:var(--track)}
+#attack[aria-pressed=true]{color:var(--track);border-color:var(--track)}
 #clock{font:14px Consolas,monospace;color:#d8dde2}
 #plot{width:100%;height:110px;display:block;cursor:pointer;touch-action:none}
 #timeline{position:relative;margin:22px 0 0;background:#101417;border-radius:6px;overflow:hidden}
@@ -64,9 +65,10 @@ summary{cursor:pointer}
 <div class="row"><select aria-label="Test" id="test">
 <option value="compare">01 · Overall sound</option><option value="pickup">02 · Pickup position</option>
 <option value="axes">03 · String motion</option><option value="pair">04 · Two strings</option>
+<option value="release" selected>05 · High E release</option><option value="decay">06 · High E decay</option>
 </select><select aria-label="Note and stroke" id="note">
 <option value="low-down">Low E · Down</option><option value="low-up">Low E · Up</option>
-<option value="high-up">High E · Up</option><option value="high-down">High E · Down</option>
+<option value="high-up" selected>High E · Up</option><option value="high-down">High E · Down</option>
 <option value="pair" disabled>Both Es · Up</option>
 </select></div></div>
 <p id="focus"></p>
@@ -78,6 +80,7 @@ summary{cursor:pointer}
 <section class="panel">
 <div class="controls"><button id="play" disabled>▶ Play</button><button id="reset" title="Replay this attack">↶ Restart</button><span id="clock"></span>
 <select id="mode" aria-label="Playback order"><option value="RARB">Auto · R → A → R → B</option><option value="RA">Repeat R → A</option><option value="RB">Repeat R → B</option><option value="AB">Repeat A → B</option><option value="loop">Loop selection</option><option value="once">Play once</option></select>
+<button id="attack" aria-pressed="false" title="Switch between the first 0.8 seconds and the whole note">Attack only</button>
 <label class="row">Volume <input id="vol" type="range" min="0" max="100" value="55"></label></div>
 <div id="timeline"><canvas id="plot" aria-label="Click the waveform to seek"></canvas><div id="cursor"></div></div>
 <div id="ticks"></div>
@@ -104,10 +107,16 @@ const choices={
   moved:['Pickup moved','Same model. Coil centre moved from 33.5% to 23.5% of the string length from the bridge.'],
   single:['One axis','A displaced string released in a single plane of vibration.'],
   dual:['Two axes','The pickup senses two directions of vibration with different losses.'],
+  quick:['Quicker release','The two-axis string with a shorter pick release. No extra pick sound.'],
+  quickLoss:['Quicker release + loss','Same release. Upper harmonics lose energy faster as the string rings.'],
   independent:['Independent strings','Two modeled notes, simply added. Each has its own flexible support.'],
   shared:['Shared bridge','The same two strings pull on one flexible support.']
 }
 const tests={
+  release:['dual','quick','A is the previous B. Compare the first instant of the high E, then let the whole note ring.',
+    'Does the faster release recover the Wolfgang’s pluck, or does it start to sound like a piano string?'],
+  decay:['quick','quickLoss','A is the quicker release from test 05. Listen past the attack to how the upper notes fade.',
+    'Does B lose the hard edge at the right time, or does it go dull too soon?'],
   compare:['bare','dual','Compare the stripped instrument with a fresh physical model. Start with the whole note.',
     'After the first half-second, does either note keep changing in a way that sounds like the Wolfgang?'],
   pickup:['bare','moved','Only the virtual pickup position changes. Listen for the balance of the low overtones.',
@@ -125,7 +134,7 @@ master.gain.value=+$('vol').value/100
 if(location.protocol!=='file:')$('back').href='/'
 const names=['R','A','B']
 let selected='R', clips={}, nodes=[], running=false, duration=5, start=0, pos=0
-let gen=0, index=0, lastNote='low-down', ready=false, resumeAfterLoad=false
+let gen=0, index=0, lastNote='high-up', ready=false, resumeAfterLoad=false
 const record={}, cache=new Map()
 const current=()=>running?Math.min(duration,Math.max(0,ctx.currentTime-start)):pos
 const key=()=>$('test').value+' / '+$('note').value
@@ -216,13 +225,21 @@ function frame(){
   $('cursor').style.left=(100*t/duration)+'%'
   requestAnimationFrame(frame)
 }
-async function decode(group,id){
+async function decode(group,id,short){
   const tag=group+id
   if(!cache.has(tag)){
     const bytes=Uint8Array.from(atob(bank[group][id]),c=>c.charCodeAt(0))
     cache.set(tag,ctx.decodeAudioData(bytes.buffer))
   }
-  return cache.get(tag)
+  const full=await cache.get(tag)
+  if(!short)return full
+  const length=Math.round(full.sampleRate*.8)
+  const clip=ctx.createBuffer(1,length,full.sampleRate)
+  const samples=clip.getChannelData(0)
+  samples.set(full.getChannelData(0).subarray(0,length))
+  const fade=Math.round(.015*full.sampleRate)
+  for(let i=0;i<fade;i++)samples[length-1-i]*=i/fade
+  return clip
 }
 function votes(){
   for(const v of document.querySelectorAll('.vote button'))v.setAttribute('aria-pressed',entry().vote===v.textContent)
@@ -234,14 +251,18 @@ async function load(){
   ready=false
   $('play').disabled=true
   const test=$('test').value, pair=test==='pair'
+  const highOnly=test==='release'||test==='decay'
+  const short=$('attack').getAttribute('aria-pressed')==='true'
   const note=$('note')
   if(note.value!=='pair')lastNote=note.value
+  if(highOnly && !lastNote.startsWith('high-'))lastNote='high-up'
+  for(const option of note.options)if(option.value.startsWith('low-'))option.disabled=highOnly
   note.options[4].disabled=!pair
   note.value=pair?'pair':lastNote
   note.disabled=pair
   const group=note.value
   const [a,b,focus,question]=tests[test]
-  $('title').textContent=pair?'Two strings together':'One sustained note'
+  $('title').textContent=pair?'Two strings together':highOnly?'High E · pick and sustain':'One sustained note'
   $('focus').textContent=focus
   $('question').textContent=question
   $('feedback').value=entry().note
@@ -253,7 +274,7 @@ async function load(){
   }
   $('status').textContent='Loading…'
   try{
-    const audio=await Promise.all(['real',a,b].map(id=>decode(group,id)))
+    const audio=await Promise.all(['real',a,b].map(id=>decode(group,id,short)))
     if(token!==gen)return
     clips={R:audio[0],A:audio[1],B:audio[2]}
     duration=clips.R.duration
@@ -275,6 +296,11 @@ async function load(){
   } catch(e){$('status').textContent='Audio unavailable. '+e.message}
 }
 $('test').onchange=$('note').onchange=load
+$('attack').onclick=()=>{
+  const button=$('attack')
+  button.setAttribute('aria-pressed',button.getAttribute('aria-pressed')!=='true')
+  load()
+}
 $('mode').onchange=()=>{
   index=0
   if(!['once','loop'].includes(order()))choose(order()[0])
@@ -297,7 +323,7 @@ for(const v of document.querySelectorAll('.vote button'))v.onclick=()=>{
   votes()
 }
 $('copy').onclick=async()=>{
-  const report=['Guitar AG · 0111']
+  const report=['Guitar AG · 0112']
   for(const [id,v] of Object.entries(record)){
     if(!v.vote&&!v.note)continue
     const [a,b]=tests[id.split(' / ')[0]]

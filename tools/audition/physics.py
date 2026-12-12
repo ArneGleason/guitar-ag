@@ -17,6 +17,7 @@ class String:
     stiffness: float
     loss: float
     flux: float
+    extra_loss: float = 0.0
 
 
 # Trial parameters for wound and plain strings, not measurements of the EVH.
@@ -34,6 +35,9 @@ def modes(string, pickup, angle, plane):
     # Boundary reaction T * dy/dx. The two axes see different support losses.
     reaction = string.tension * k / LENGTH / np.sqrt(mass)
     loss = string.loss * (1 if plane == 0 else .54) + .022*n + .0018*n**2
+    # Additional mode-dependent loss inside the equations of motion.
+    # Anchor n=1 so the decay comparison leaves its loss coefficient alone.
+    loss += string.extra_loss * (n**2 - 1)
     # Release a string displaced by a point force, with no additive attack.
     force = .65 * np.sin(k * PICK) * np.cos(angle - plane*np.pi/2) / np.sqrt(mass)
     # Average string velocity over two coil footprints. The field is more
@@ -82,9 +86,11 @@ def motion(strings, direction, plane, pickup, shared, muted=(), listen=None):
     return (outer @ inner).real.ravel()[:SAMPLES]
 
 
-def model(strings, direction, axes=2, shared=False, pickup=NECK, **kwargs):
+def model(strings, direction, axes=2, shared=False, pickup=NECK, release_samples=19, **kwargs):
+    if release_samples < 3:
+        raise ValueError('Pick release needs at least three samples')
     v = sum(motion(strings, direction, axis, pickup, shared, **kwargs)
             for axis in range(axes))
     # A short, smooth release of the pick load instead of an instantaneous step.
-    release = np.hanning(19)
+    release = np.hanning(release_samples)
     return np.convolve(v, release/release.sum())[:SAMPLES]

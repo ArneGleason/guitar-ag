@@ -2,6 +2,17 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - Separate high E attack from sustained brightness
+
+The player heard a piano-string quality in the stripped low E and preferred
+the moved pickup, dual axes and shared support in separate tests. Neither
+high E upstroke passed. The two-axis version was closer but lacked the
+stripped model's pluck. In the first 25 ms the fraction of Hann-windowed
+power above 3 kHz was 4.08% for that recorded upstroke, 13.69% for the
+stripped control and 0.14% for the two-axis model. The shorter release
+increases it to 1.90%, but also brightens the sustain. Listen separately
+for these two effects. No spectral target is a listening verdict.
+
 ## 2026-12-12 - Low E directional decay and the pickup null
 
 In the two Wolfgang ringing takes per direction, median harmonic-level
