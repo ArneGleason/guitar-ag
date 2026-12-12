@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0116 energy-dependent high E damping",
-  "status": "Await listening on 12 and 13. Production unchanged. Commit field identifies the verified 0115 baseline.",
-  "updatedAt": "2026-12-12T12:56:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0116-energy.md",
+  "lastTask": "Plan 0117 blind guitar identity and moving pick",
+  "status": "Await blind listening. Production unchanged. Commit field identifies the verified 0116 baseline.",
+  "updatedAt": "2026-12-12T13:10:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0117-identity.md",
   "branch": "codex/0111-string-physics",
-  "commit": "8e8388c11142a8d8581d74fdeb38f75b1172e4ad",
+  "commit": "2edd9637f8a773ae90c425994f46b0651ebd9f06",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Plan 0116 compares the same B to the player's separate attack and sustain choices in 11. Downstroke still fades quickly. Await player judgment."
+    "summary": "Plan 0117 tests electric guitar character across notes with static and moving picks. Await Arne's independent ratings before adding dynamic tension or transferring changes to production."
   }
 }

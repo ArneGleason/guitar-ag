@@ -7,10 +7,68 @@ import wave
 import numpy as np
 
 from build_physics import DIST, TAKES, rms
-from physics import HIGH, LOW, RATE, SAMPLES, energy_drag, model
+from physics import HIGH, LOW, LENGTH, NECK, RATE, SAMPLES, energy_drag, model, system
+from pick import Stroke, contact, pluck
+from identity import COUNT, FRETTED, fretted
 
 
 class PhysicsTests(unittest.TestCase):
+    def test_contact_releases_a_moving_string(self):
+        for string in [LOW, HIGH]:
+            planes = [system([string], 'down', i, NECK, False) for i in range(2)]
+            attack, q, v, force = contact(planes, Stroke())
+            self.assertEqual(attack.shape, (2,len(force)))
+            self.assertTrue(np.all(force >= 0))
+            self.assertGreater(force.max(), .60)
+            self.assertLess(force.max(), .72)
+            self.assertLess(force[-1], .2*force.max())
+            self.assertGreater(np.linalg.norm(q), 1.e-7)
+            self.assertGreater(np.linalg.norm(v), .001)
+            self.assertGreater(rms(attack[0]), .001)
+            # Pickup location cannot feed back into the mechanical release.
+            other = [system([string], 'down', i, .14, False) for i in range(2)]
+            _, q2, v2, _ = contact(other, Stroke())
+            np.testing.assert_array_equal(q,q2)
+            np.testing.assert_array_equal(v,v2)
+        with self.assertRaises(ValueError):
+            pluck(HIGH, 'up', COUNT, pickup=.19, length=LENGTH, stroke=Stroke(speed=0))
+
+    def test_fretted_geometry(self):
+        for midi in (40,45,50,55,59,64):
+            string, length = fretted(midi, 0)
+            octave, short = fretted(midi, 12)
+            self.assertEqual(length, 2*short)
+            self.assertAlmostEqual(octave.hz, 2*string.hz, places=10)
+            self.assertEqual(octave.stiffness, 4*string.stiffness)
+
+    @unittest.skipUnless((DIST/'Guitar-AG-Physics.html').exists(), 'Build the listening page first')
+    def test_identity_bank(self):
+        page = (DIST/'Guitar-AG-Physics.html').read_text(encoding='utf8')
+        trials = json.loads(page.split('const identityBank=',1)[1].splitlines()[0])
+        self.assertIn(len(trials), (4, 4+len(FRETTED)))
+        for title, group in trials.items():
+            self.assertEqual(len(group),3)
+            if 'Model only' not in title:
+                self.assertIn('Moving pick', group)
+                self.assertEqual(sum(name.endswith(' DI') for name in group),1)
+            self.assertEqual(len({pair[0] for pair in group.values()}),3)
+            levels = []
+            for pair in group.values():
+                self.assertEqual(len(pair),2)
+                ranges = []
+                for clip in pair:
+                    with wave.open(io.BytesIO(base64.b64decode(clip))) as w:
+                        self.assertEqual((w.getframerate(),w.getnchannels(),w.getsampwidth()),(RATE,1,2))
+                        self.assertEqual(w.getnframes(),COUNT)
+                        x = np.frombuffer(w.readframes(COUNT),'<i2')/32768.
+                    self.assertEqual((x[0],x[-1]),(0,0))
+                    self.assertLess(abs(x).max(),.86)
+                    self.assertGreater(abs(x[:RATE//50]).max(),.02)
+                    levels.append(20*np.log10(rms(x[1323:19845])))
+                    ranges.append(abs(np.log(rms(x[1500:6000])/rms(x[-11025:-2205]))))
+                self.assertLess(ranges[1],ranges[0])
+            self.assertLess(np.ptp(levels),.01)
+
     def test_energy_drag(self):
         # One mode with E0(t) = exp(-2t) joules and k = 2 per joule-second.
         poles = np.array([-1+2000j])

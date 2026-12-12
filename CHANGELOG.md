@@ -8,6 +8,10 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added Guitar identity to the offline listening page. Blind ratings cover
+  open and fretted notes, dry and compressed playback, attack and sustain.
+  A flexible moving pick now drives both axes through contact and release.
+  The previous 13 tests and production instrument remain unchanged.
 - Added offline tests 12 and 13 for one variable-damping high E pluck
   against the preferred attack and sustain from test 11. The listening
   page now displays the version above its title.

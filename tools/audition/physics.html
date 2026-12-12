@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guitar AG · String Physics · 0116</title>
+<title>Guitar AG · Guitar identity · 0117</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#eef2f5;--muted:#acb5c2;--line:#333941;--track:#70dfb4}
@@ -62,11 +62,53 @@ details{border-top:1px solid var(--line);padding:14px 0;color:var(--muted);font-
 summary{cursor:pointer}
 #status{color:#e9b176}
 @media(max-width:750px){body{padding:0 12px 25px}.notes{grid-template-columns:1fr;gap:14px}.card{padding:11px;min-height:95px}.card small{display:none}.card strong{font-size:15px}.card b{font-size:10px}.card kbd{display:block;width:26px;margin-bottom:7px}.options{gap:6px}.panel{padding:13px}#mode{margin-left:0}#test{max-width:100%}.meta{display:none}#plot{height:75px}}
+[hidden]{display:none!important}
+#blind .round{padding:18px;background:#191d22;border:1px solid var(--line);border-radius:12px}
+#blind .listen{width:100%;padding:18px 6px;font-size:18px;background:#20272e}
+#blind .listen[aria-pressed=true],#blind .rating [aria-pressed=true]{border-color:#70dfb4;color:#70dfb4;background:#1d322d}
+#blind .rating{display:flex;gap:5px;margin-top:14px}
+#blind .rating button{flex:1;padding:8px 3px;font-size:14px}
+#blind .source{display:block;font-size:14px;text-align:center;margin-top:10px;color:#70dfb4}
+#blind .source:empty{display:none}
+#blind .controls{margin:15px 0 20px}
+#sequence{background:#70dfb4;color:#101417;border:0;min-width:122px}
+#blindVolume{accent-color:#70dfb4;width:88px}
+#blind .controls label:last-child{margin-left:auto}
+#blind h2{margin-bottom:14px;font-size:19px}
+#blindNote{margin:6px 0 14px}
+#roundStatus{margin:12px 0;color:#acb5c2;font-size:14px}
+#blindStatus{color:#efb46d;font-size:14px}
+#nextTrial{margin-left:auto}
+@media(max-width:750px){#blind .options{grid-template-columns:1fr}#blind .round{padding:10px;display:grid;grid-template-columns:1fr 1.6fr;gap:8px}#blind .listen{font-size:15px;padding:10px 4px}#blind .rating{margin:0}#blind .source{grid-column:1/-1;margin:0}#trial{max-width:100%}}
 </style></head>
 <body>
 <header><div class="row brand"><svg width="34" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M4 16v4M10 10v16M16 4v28M22 9v18M28 14v8M34 17v2"/></svg>Guitar AG <span>/ String Physics</span></div>
 <div class="row"><span class="meta">Clean DI · 44.1 kHz · Mono</span><a id="back" href="Guitar-AG-Audition.html">Performance audition ↗</a></div></header>
-<div class="title"><div><p class="eyebrow">Listening test · 0116</p><h1 id="title">One sustained note</h1></div>
+<main id="blind">
+<div class="title"><div><p class="eyebrow">Blind listening · 0117</p><h1>Guitar identity</h1></div>
+<button id="classic">Open tests 01–13</button></div>
+<div class="row"><select id="trial" aria-label="Listening group"></select>
+<select id="window" aria-label="Part of the note"><option value="whole">Full clip · 1.5 s</option><option value="first">First 100 ms</option><option value="tail">Sustain · from 350 ms</option></select>
+<select id="processing" aria-label="Processing"><option value="dry">Dry DI</option><option value="compressed">Compressed · 8:1</option></select></div>
+<p id="roundStatus"></p>
+<h2>Could this be a real electric guitar?</h2>
+<div id="rounds" class="options"></div>
+<div class="controls"><button id="sequence">▶ Play all</button>
+<button id="reveal" disabled>Reveal sources</button>
+<span id="blindStatus" role="status"></span>
+<label class="row">Volume <input id="blindVolume" type="range" min="0" max="100" value="55"></label></div>
+<section class="panel"><label for="blindNote">What gave it away? Mention the clip number.</label>
+<textarea id="blindNote" rows="2" placeholder="First impressions are useful."></textarea>
+<div class="row"><button id="copyBlind">Copy all listening notes</button><button id="nextTrial">Next group →</button></div></section>
+<footer><span>Space to play all or stop · 1, 2, 3 to replay · Rate all three to reveal</span><span id="progress"></span></footer>
+<details><summary>About the blind test</summary>
+<p>Judge each sound on its own. Any number of clips can sound convincing. The order stays fixed within a group across listening settings. Ratings and notes are separate for each setting. Revealing a group shows its sources across all settings.</p>
+<p>Each string group includes a private DI recording, a static pluck and a moving pick. The last two groups explore strength and picking location with the moving model alone. All clips have matched early levels so you can judge strength by tone. Compression is a listening option applied equally to all three before trimming. The sustain excerpt starts with a short fade.</p>
+<p>Copy your notes before refreshing. The report includes source names. The comparisons use the Wolfgang sessions and, where available, Guitar-TECHS P1 direct input.</p></details>
+</main>
+<main id="legacy" hidden>
+<div class="row" style="margin-top:16px"><button id="returnBlind">← Guitar identity</button></div>
+<div class="title"><div><p class="eyebrow">Listening test · 0117</p><h1 id="title">One sustained note</h1></div>
 <div class="row"><select aria-label="Test" id="test">
 <option value="compare">01 · Overall sound</option><option value="pickup">02 · Pickup position</option>
 <option value="axes">03 · String motion</option><option value="pair">04 · Two strings</option>
@@ -120,8 +162,10 @@ summary{cursor:pointer}
 <p>Each clip has one fixed gain matched over 30–450 ms. Its natural decay is left intact. The short high-E downstroke uses 3.85 seconds of available audio. Onsets are aligned to the original pick markers. There’s no pitch correction, automatic phrasing, amp, added pick noise or reverb.</p>
 <p>The new model is an offline experiment. Its dimensions, string losses and bridge stiffness are trial values. The two-string test changes only whether the two mechanical supports move independently or together. The difference may be too small to matter.</p>
 </details>
+</main>
 <script>
 const bank=/*AUDIO*/{}
+const identityBank=/*TRIALS*/{}
 const $=id=>document.getElementById(id)
 const choices={
   energyLoss:['Variable damping','The extra damping eases as the string settles. Same B in tests 12 and 13.'],
@@ -404,6 +448,7 @@ $('plot').onclick=e=>seek(duration*e.offsetX/$('plot').clientWidth)
 for(const id of names)$(id).onclick=()=>{choose(id);if(!running)play()}
 document.onkeydown=e=>{
   if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('textarea'))return
+  if(!$('blind').hidden){blindKey(e);return}
   const k=e.key.toUpperCase()
   if(names.includes(k)){e.preventDefault();$(k).click()}
   if(e.code==='Space'){e.preventDefault();$('play').click()}
@@ -414,26 +459,28 @@ for(const v of document.querySelectorAll('.vote button'))v.onclick=()=>{
   entry().vote=entry().vote===v.textContent?'':v.textContent
   votes()
 }
-$('copy').onclick=async()=>{
-  const report=['Guitar AG · 0116']
+async function copyNotes(button,status){
+  const report=['Guitar AG · 0117', ...blindReport()]
   for(const [id,v] of Object.entries(record)){
     if(!v.vote&&!v.note)continue
     const [a,b]=v.ids
     report.push(id+' (A = '+a+', B = '+b+') — '+(v.vote||'No preference')+' '+v.note)
   }
-  if(report.length===1){$('status').textContent='Choose a result or enter a note first.';return}
-  $('status').textContent=''
-  try{await navigator.clipboard.writeText(report.join('\n'));$('copy').textContent='Copied'}
+  if(report.length===1){status.textContent='Choose a result or enter a note first.';return}
+  status.textContent=''
+  try{await navigator.clipboard.writeText(report.join('\n'));button.textContent='Copied'}
   catch{
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([report.join('\n')],{type:'text/plain'}))
     a.download='Guitar-AG-listening-notes.txt';a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),2000)
-    $('copy').textContent='Saved as text'
+    button.textContent='Saved as text'
   }
-  setTimeout(()=>$('copy').textContent='Copy all listening notes',2000)
+  setTimeout(()=>button.textContent='Copy all listening notes',2000)
 }
+$('copy').onclick=()=>copyNotes($('copy'),$('status'))
+$('copyBlind').onclick=()=>copyNotes($('copyBlind'),$('blindStatus'))
 window.onresize=paint
-load()
+/*IDENTITY_JS*/
 frame()
 </script></body></html>

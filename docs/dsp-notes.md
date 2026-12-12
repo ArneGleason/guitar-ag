@@ -4,6 +4,32 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0117 moving pick and fretted controls
+
+The static release and moving pick use the same mass-normalised two-axis
+mechanical system for each note. The new model begins at rest. The handle
+advances at 1.05 m/s. A massless 1050 N/m spring bends by handle travel
+minus string displacement projected along the stroke. At 0.62 mm bend,
+a trial parabolic edge recedes over 0.085 mm of hand travel. End contact
+when compression vanishes. This is a simplified slip rule. Pick inertia,
+explicit friction, recontact and amplitude-dependent tension remain open.
+
+Integrate both planes at 176.4 kHz with velocity Verlet and a final implicit
+damping half step. Keep motion during contact and use the complete modal
+position and velocity at separation to start the free solution. The open
+high E retains 0116's free-ring energy loss and nonlinear pickup. The open
+low E uses the dual-axis control. Fretted trials shorten the vibrating
+length by the equal-tempered ratio, adjust stiffness by its square and
+hold physical pick and pickup distances fixed. Use a linear pickup, fixed
+fret endpoint and nominal downstroke in both fretted variants. The static
+fretted release spans seven samples. String parameters and pick settings
+are hypotheses. No recorded force, noise layer or pitch correction is used.
+
+The listening bank uses 1.5 s per clip. Match early body RMS over 30–450 ms.
+The optional offline 8:1 compressor uses a centred triangular detector
+above -34 dBFS and a fixed level adjustment. Excerpt playback follows
+compression. The production path is unchanged.
+
 ## 2026-12-12 - Plan 0116 energy-dependent damping
 
 Start from 11 A. The primary plane has extra amplitude loss k E(t)

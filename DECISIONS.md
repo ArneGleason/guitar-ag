@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-12-12 - Judge electric guitar identity across notes
+
+Arne can recognize real electric guitars across a wide range of processing
+and still hears a synthetic instrument in the current models. Use independent
+blind plausibility ratings on multiple strings and registers as the next
+listening gate. Retain labelled reference comparisons for diagnosis. A close
+match to the level or spectrum of one take cannot establish realism.
+Keep compression in the listening test and recorded sound in the reference
+clips. Wait for listening before moving any mechanism into the instrument.
+
 ## 2026-12-12 - Make the real DI the recurring reference
 
 Default to R, A, R, B for short string comparisons. Match one early level

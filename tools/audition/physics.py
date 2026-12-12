@@ -25,25 +25,27 @@ LOW = String(82.40689, 73, .000105, .21, 2.5)
 HIGH = String(329.62756, 59, .000020, .95, 1.0)
 
 
-def modes(string, pickup, angle, plane):
+def modes(string, pickup, angle, plane, length=LENGTH, pick=PICK):
     """Mass-normalised stiff-string coordinates, x measured from the saddle."""
     n = np.arange(1, min(60, int(11500 / string.hz)) + 1)
-    mass = string.tension / (2 * LENGTH * string.hz) ** 2 * LENGTH / 2
+    mass = string.tension / (2 * length * string.hz) ** 2 * length / 2
     k = n * np.pi
     omega = 2 * np.pi * string.hz * n * np.sqrt(
         (1 + string.stiffness * n**2) / (1 + string.stiffness))
     # Boundary reaction T * dy/dx. The two axes see different support losses.
-    reaction = string.tension * k / LENGTH / np.sqrt(mass)
+    reaction = string.tension * k / length / np.sqrt(mass)
     loss = string.loss * (1 if plane == 0 else .54) + .022*n + .0018*n**2
     # Additional mode-dependent loss inside the equations of motion.
     # Anchor n=1 so the decay comparison leaves its loss coefficient alone.
     loss += string.extra_loss * (n**2 - 1)
     # Release a string displaced by a point force, with no additive attack.
-    force = .65 * np.sin(k * PICK) * np.cos(angle - plane*np.pi/2) / np.sqrt(mass)
+    # Pickup, coils and picking hand remain at physical distances from the bridge.
+    scale = LENGTH / length
+    force = .65 * np.sin(k * pick * scale) * np.cos(angle - plane*np.pi/2) / np.sqrt(mass)
     # Average string velocity over two coil footprints. The field is more
     # sensitive along one axis. Keep this linear for the superposition test.
-    aperture = np.sinc(.018*n)
-    coil = np.sin(k * pickup) * np.cos(k * .023) * aperture
+    aperture = np.sinc(.018*n * scale)
+    coil = np.sin(k * pickup * scale) * np.cos(k * .023 * scale) * aperture
     readout = string.flux * coil * (1 if plane == 0 else .32) / np.sqrt(mass)
     return omega, reaction, loss, force, readout
 
@@ -67,9 +69,9 @@ def energy_drag(poles, modal_velocity, coefficient, rate, length):
     return np.interp(time, grid, np.sqrt(power_scale)), np.interp(time, grid, loss)
 
 
-def motion(strings, direction, plane, pickup, shared, muted=(), listen=None, neck_mode=False,
-           primary_loss=0., oversample=1, energy_loss=0.):
-    """Solve q'' + D q' + K q = 0 after removing the static pick load.
+def system(strings, direction, plane, pickup, shared, muted=(), listen=None, neck_mode=False,
+           primary_loss=0., length=LENGTH, pick=PICK):
+    """Build the mechanical system shared by static and moving plucks.
 
     The massless support deflects under total string reaction. Eliminating
     that displacement gives a rank-one stiffness correction -g g^T/k.
@@ -77,7 +79,7 @@ def motion(strings, direction, plane, pickup, shared, muted=(), listen=None, nec
     off-diagonal *between-string* terms change in the shared comparison.
     """
     angle = np.deg2rad(53 if direction == 'down' else -38)
-    sections = [modes(s, pickup, angle, plane) for s in strings]
+    sections = [modes(s, pickup, angle, plane, length, pick) for s in strings]
     w, g, loss, force, sensor = map(np.concatenate, zip(*sections))
     if plane == 0:
         loss += primary_loss
@@ -104,33 +106,43 @@ def motion(strings, direction, plane, pickup, shared, muted=(), listen=None, nec
         loss = np.r_[loss, omega/(2*quality)]
         force = np.r_[force, 0.]
         sensor = np.r_[sensor, 0.]
+    return stiffness, loss, force, sensor
+
+
+def motion(strings, direction, plane, pickup, shared, oversample=1, energy_loss=0., **kwargs):
+    if energy_loss and (energy_loss < 0 or len(strings) != 1):
+        raise ValueError('Energy loss needs a single string and nonnegative damping')
+    stiffness, loss, force, sensor = system(strings, direction, plane, pickup, shared, **kwargs)
+    initial = np.r_[np.linalg.solve(stiffness, force), np.zeros(len(loss))]
+    return free_motion(stiffness, loss, sensor, initial, oversample,
+                       energy_loss if plane == 0 else 0.)
+
+
+def free_motion(stiffness, loss, sensor, initial, oversample, energy_loss, samples=SAMPLES):
+    """Solve the free ring from the displacement and velocity at separation."""
     count = len(loss)
     zero = np.zeros_like(stiffness)
     matrix = np.block([[zero, np.eye(count)], [-stiffness, -np.diag(2*loss)]])
     poles, vectors = np.linalg.eig(matrix)
     if np.max(poles.real) >= 0 or np.max(poles.imag) >= RATE*np.pi:
         raise ValueError('Unstable or aliased string')
-    initial = np.r_[np.linalg.solve(stiffness, force), np.zeros(count)]
     excitation = np.linalg.solve(vectors, initial)
     weights = excitation * (sensor @ vectors[count:])
     positive = poles.imag > 0
     poles, weights = poles[positive], 2*weights[positive]
     # Factor the exact exponential solution into blocks for fast offline evaluation.
     block = 512
-    rate, length = RATE*oversample, SAMPLES*oversample
+    rate, length = RATE*oversample, samples*oversample
     starts = np.arange(0, length, block)
     outer = np.exp(np.outer(starts/rate, poles)) * weights
     inner = np.exp(np.outer(poles, np.arange(block)/rate))
     velocity = (outer @ inner).real.ravel()[:length]
-    apply_drag = energy_loss and plane == 0
-    if oversample == 1 and not apply_drag:
+    if oversample == 1 and not energy_loss:
         return velocity
     # Each mode's velocity coefficient is its displacement coefficient times
     # its complex pole. Recover excursion without integrating a finite clip.
     position = ((outer/poles) @ inner).real.ravel()[:length]
-    if apply_drag:
-        if energy_loss < 0 or len(strings) != 1:
-            raise ValueError('Energy loss needs a single string and nonnegative damping')
+    if energy_loss:
         # Compute loss from mechanical motion before any pickup weighting.
         modal_velocity = vectors[count:, positive] * excitation[positive]
         scale, loss_rate = energy_drag(poles, modal_velocity, energy_loss, rate, length)
@@ -160,8 +172,12 @@ def model(strings, direction, axes=2, shared=False, pickup=NECK, release_samples
     taps[::factor] = release/release.sum()
     velocity = np.convolve(v[0], taps)[:len(v[0])]
     position = np.convolve(np.pad(v[1], (len(taps)-1, 0), mode='edge'), taps, 'valid')
+    return pickup_4x(velocity, position, field_gradient)
+
+
+def pickup_4x(velocity, position, field_gradient):
     # Trial flux derivative along the effective sensing direction, per metre.
     voltage = velocity * np.exp(field_gradient * position)
     t = np.arange(-96, 97)
     kernel = .22*np.sinc(.22*t)*np.kaiser(len(t), 8.)
-    return np.convolve(voltage, kernel/kernel.sum(), mode='same')[::factor]
+    return np.convolve(voltage, kernel/kernel.sum(), mode='same')[::4]

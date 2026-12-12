@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from identity import TECHS, trials
 from physics import HIGH, LOW, NECK, RATE, SAMPLES, model
 
 HERE = Path(__file__).resolve().parent
@@ -74,7 +75,7 @@ def encode(x):
         return base64.b64encode(output.getvalue()).decode('ascii')
 
 
-def build(root, exe):
+def build(root, exe, techs=TECHS):
     groups = {}
     with tempfile.TemporaryDirectory() as tmp:
         for key, (take, onset, seconds) in TAKES.items():
@@ -143,19 +144,24 @@ def build(root, exe):
             x[:22] *= np.linspace(0,1,22)
             x[-661:] *= np.linspace(1,0,661)
             data[key][name] = encode(x)
-    return data
+    return data, trials(groups, techs, encode)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--capture-root', type=Path, default=Path.home()/'Documents'/'Guitar AG Reference Captures')
     parser.add_argument('--renderer', type=Path, default=BUILD/'GuitarAGOfflineRender_artefacts'/'Release'/'GuitarAGOfflineRender.exe')
+    parser.add_argument('--techs-root', type=Path, default=TECHS)
     args = parser.parse_args()
-    clips = build(args.capture_root, args.renderer)
+    clips, identity = build(args.capture_root, args.renderer, args.techs_root)
     html = (HERE/'physics.html').read_text(encoding='utf8')
     page = html.replace('/*AUDIO*/{}',json.dumps(clips,separators=(',',':')))
     if page == html:
         raise ValueError('Missing embedded audio slot')
+    if '/*TRIALS*/{}' not in page:
+        raise ValueError('Missing blind trials slot')
+    page = page.replace('/*TRIALS*/{}',json.dumps(identity,separators=(',',':')))
+    page = page.replace('/*IDENTITY_JS*/', (HERE/'identity.js').read_text(encoding='utf8'))
     DIST.mkdir(exist_ok=True)
     target = DIST/'Guitar-AG-Physics.html'
     target.write_text(page,encoding='utf8',newline='\n')

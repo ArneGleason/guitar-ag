@@ -2,6 +2,20 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - Recognizable electric guitar character
+
+Arne still identifies the modeled string as synthetic. Treat earlier
+preferences as relative improvements within one note. No verdict on the
+moving pick yet. The local Guitar-TECHS P1 CSV places the chosen notes at
+about half their 48 kHz WAV times. The D4 on B starts near 379.966 s in
+the recording, while its CSV entry is near 190 s. Confirmed each of the
+six new excerpts against the audio and harmonic peaks.
+
+For the three D4 clips the dry early-to-late RMS differences spanned
+11.5–12.1 dB and compressed differences spanned 1.4–1.5 dB (34–136 ms
+vs 1250–1450 ms). This checks the listening control only. Compression can
+still change timbre and reveal background noise.
+
 ## 2026-12-12 - Different preferences for the attack and sustain
 
 Arne chose 10 B and preferred 11 A's sustain but 11 B's attack on the

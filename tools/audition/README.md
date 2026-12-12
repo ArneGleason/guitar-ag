@@ -12,17 +12,37 @@ Run **StringPhysics.cmd** or open **dist/Guitar-AG-Physics.html** directly.
 The top of Audition also links to it when available. Restart the local
 launcher to pick up server changes. Performance mode remains separate.
 
+### 0117 · Guitar identity
+
+Press Ctrl+F5 to reload. Begin with **Play all** or Space. Use 1, 2 and 3
+to replay individual clips. Rate each one independently as a plausible
+electric guitar. Use **Compressed** on the same group before revealing.
+Try the first 100 ms or the sustain from 350 ms to isolate what gives
+the source away. The order stays fixed within a group during the session.
+Each listening setting has its own votes and note. Choose **Reveal sources**
+after rating all three, or skip the reveal. Copy notes before refreshing.
+The report includes the source mapping and flags edits after reveal.
+
+The two open strings use local Wolfgang captures. Six fretted groups
+use the 48 kHz Guitar-TECHS P1 single-note DI from the reference folder
+in LOCAL_DEV_NOTES.md. Pass `--techs-root` to the builder on another
+machine. Without that file the four Wolfgang and model-only groups remain.
+The final two groups test the moving pick alone at different strengths
+and locations with the early body level held constant.
+
+### Open tests 01–13
+
 Space starts R → A → R → B. Press R, A or B to switch at the current
 instant. Enter restarts the selected attack. Select an individual comparison,
 then use **Copy all listening notes** before closing. Notes stay in the tab.
 Single-string R is an actual Wolfgang recording. The paired R is an aligned
 sum of separate upstrokes. It contains no live interaction between the takes.
 
-The page opens on **12 · Pick attack**, high E up, with the first 0.8 s
+The earlier tests open on **12 · Pick attack**, high E up, with the first 0.8 s
 selected. A is 11 B with the position-sensitive pickup. Switch to
 **13 · Let it ring** for the full note against 11 A. B is the same new
 pluck in both tests. Its extra damping decreases with vibration energy.
-Each test retains its own notes. Look for 0116 above the title after refresh.
+Each test retains its own notes.
 
 In **10 · High E attack**, A is 09 B near.
 B changes how the pickup responds to string excursion. Try **Attack only**.

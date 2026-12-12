@@ -4,6 +4,9 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0117 shifts to blind judgments of electric guitar character. The
+  offline page compares compliant pick contact and static release against
+  DI recordings from two collections. Await listening before further DSP.
 - Plan 0116 tests one energy-dependent loss model against 11 B for attack
   and 11 A for sustain. Await Arne's high E upstroke verdict on 12 and 13.
 - Plan 0115 carries forward Arne's 08 B and 09 B near preferences. Await

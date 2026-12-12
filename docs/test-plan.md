@@ -4,6 +4,16 @@
 
 This document defines the basic manual and technical checks needed as the project evolves.
 
+## Plan 0117 - Blind identity listening
+
+- [ ] In Guitar identity play the fretted D4 and both open Es. Rate each
+      clip as a possible real guitar. Repeat compressed before revealing.
+- [ ] Check first 100 ms and sustain alone if the difference is obvious.
+      Compare the E3 played on two strings. Note any consistent giveaway.
+- [ ] Listen to the model-only strength and position groups. Verify the
+      copy report includes note, window, processing and the shuffled sources.
+- [ ] Check the earlier tests remain accessible and notes survive switching.
+
 ## Plan 0111 - DI listening
 
 - [ ] Start String Physics. Confirm real / A / real / B playback and that
