@@ -124,6 +124,16 @@ target_link_libraries(GuitarAGOfflineRender
         juce::juce_audio_utils
         juce::juce_audio_formats)
 
+option(GUITAR_AG_BUILD_AUDITION_HOST "Build the local JUCE 8 VST3 audition host" OFF)
+if (GUITAR_AG_BUILD_AUDITION_HOST)
+    juce_add_console_app(GuitarAGAuditionHost PRODUCT_NAME "Guitar AG Audition Host")
+    target_sources(GuitarAGAuditionHost PRIVATE tools/audition/Host.cpp)
+    target_compile_definitions(GuitarAGAuditionHost PRIVATE
+        JUCE_PLUGINHOST_VST3=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+    target_link_libraries(GuitarAGAuditionHost PRIVATE
+        juce::juce_audio_processors_headless juce::juce_audio_formats)
+endif()
+
 juce_add_gui_app(GuitarAGReferenceCapture
     PRODUCT_NAME "Guitar AG Reference Capture"
     COMPANY_NAME "Arne Gleason"

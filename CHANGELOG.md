@@ -8,6 +8,10 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added a Windows audition host and standalone listening page for Plan 0110.
+  Compare quantized MIDI takes through the built VST3 or isolate pick layers
+  with the offline engine. Save the score, settings and listening notes together.
+  No production plug-in parameters, DSP or routing changed.
 - Added Plan 0109's transient-preserving high-E upper-partial decay experiment
   and the previously missing real-reference versus accepted-candidate low-E
   listening gate after the Plan 0108 endpoint was rejected as dark and flat.

@@ -21,6 +21,12 @@ This is the Studio Pattern local workflow memory for Guitar AG. Keep commands, s
 
 Machine handles are assigned by the human owner. Do not treat OS hostname, username, serial number, or network name as canonical unless the human explicitly maps it here.
 
+## Windows performance audition
+
+Double-click `Audition.cmd` from the checkout. Requires Node 22+ on PATH
+and local Release builds. See [the audition guide](tools/audition/README.md)
+for one-time setup, listening tests and the no-server copy.
+
 ## Known Studio Environments
 
 - `macbook-pro-m5`: Codex lead environment for this checkout.

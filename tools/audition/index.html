@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guitar AG · Audition</title><link rel="stylesheet" href="studio.css"></head>
+<body>
+<header><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3">
+<path d="M4 16v4M10 10v16M16 4v28M22 9v18M28 14v8M34 17v2"/></svg>Guitar AG <span> / </span><small>Audition</small></div>
+<div class="row"><span id="state" role="status">Preparing…</span><select id="source" aria-label="Sound source"><option value="vst">Guitar AG · VST3</option><option value="engine">Offline engine</option></select><button id="reload">Re-render</button></div></header>
+<main>
+<div class="title"><div><label for="phrase">Test passage</label><select id="phrase"></select></div>
+<div class="row"><button id="open">Open session</button><input type="file" id="file" accept=".json" hidden><button id="save">Save session</button><button id="reset">Reset score</button><label class="tempo"><input id="bpm" type="number" min="50" max="180" value="80"> BPM</label><span class="meter">4/4</span></div></div>
+<div class="layout"><div class="workspace">
+<section class="panel">
+<div class="transport row"><button id="play" aria-label="Play" title="Play or pause (Space)">▶</button><button id="rewind" title="Return to start" aria-label="Return to start">⏮</button><button id="loop" aria-pressed="true">Loop</button><span id="time">0:00.0</span>
+<label class="row volume">Vol <input id="volume" type="range" min="0" max="100" value="60"></label></div>
+<div class="rollhead row"><strong>Written score</strong><span id="count"></span><span>1/16 grid</span></div>
+<div class="scroll"><div id="roll"><div id="ticks"></div><div id="keys"></div><div id="grid"></div><div id="head"></div></div></div>
+<div id="edit" class="row"><select id="which" aria-label="Note pitch"></select>
+<label>Length <input id="length" type="number" min="1" max="32"></label>
+<label>Velocity <input id="velocity" type="number" min="1" max="127"></label>
+<label>Bend <input id="bend" type="number" min="-5" max="5"> st</label>
+<button id="remove">Delete</button></div>
+<div class="hint" id="hint">Click the grid to add a note. Select a note to edit. Click the ruler to seek.</div>
+</section>
+<section class="panel recap"><div class="row"><strong id="summary"></strong><button id="midi">Save MIDI</button><button id="wav">Save WAV</button></div><p id="detail"></p></section>
+</div>
+<aside class="panel">
+<div class="row"><h2>Compare takes</h2><button id="copy">Copy A → B</button></div>
+<div class="pair"><button class="take" id="a"><b>A</b><strong></strong><small></small></button>
+<button class="take" id="b"><b>B</b><strong></strong><small></small></button></div>
+<label for="style">Performance</label><select id="style"></select>
+<div class="sliders">
+<label for="expression">Expression <output id="ex"></output></label><input id="expression" type="range" min="0" max="100">
+<label for="freedom">Freedom <output id="fr"></output></label><input id="freedom" type="range" min="0" max="100">
+</div>
+<label for="pick">Pick sound</label><select id="pick"></select>
+<p id="pickInfo"></p>
+<div class="feedback"><label for="notes">Listening notes</label>
+<textarea id="notes" rows="2" placeholder="What sounded right or wrong?"></textarea><button id="report">Copy settings &amp; notes</button></div>
+</aside></div>
+<footer><span><kbd>Space</kbd> Play / pause &nbsp; <kbd>A</kbd> <kbd>B</kbd> Switch takes</span><span id="version">Clean DI · 44.1 kHz · MPE ±48 st</span></footer>
+<div id="error" role="alert"></div></main><script type="module" src="app.mjs"></script></body></html>

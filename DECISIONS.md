@@ -1,5 +1,14 @@
 # Decisions
 
+## 2026-12-12 - Keep performance experiments in the audition host
+
+Test phrasing by generating member-channel MIDI from the same written grid
+for both takes. Load the existing VST3 per short render, then release it so
+the next build can replace it. Reserve transient/contact isolation for the
+offline engine. Only a listening verdict should promote a rule into the
+real-time instrument. The two-bar editor can see note lengths and overlaps
+in advance and does not establish real-time feasibility.
+
 ## 2026-05-17 — Preserve chord assignment in mixed MPE event groups
 
 Guitar AG will treat same-sample MPE pitch, pressure, and CC74 messages as expression setup for the note-ons in that sample, not as a reason to bypass chord-aware string assignment.

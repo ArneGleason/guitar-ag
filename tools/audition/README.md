@@ -1,0 +1,74 @@
+# Guitar AG audition
+
+Double-click **Audition.cmd** in the project root on Windows. Leave the
+console open while editing. It serves only this computer at
+http://127.0.0.1:3187/ and opens your browser. Close the console to stop.
+The VST3 loads for each render, then releases the bundle. Playback uses
+the browser's audio output. No DAW, plug-in scan or installation is needed.
+
+## First listen
+
+1. Press Space on **Hold the bend**. Switch A and B while the phrase loops.
+   A plays nine attacks. B uses a bend and plays through a weak D, giving
+   seven attacks. Try turning Freedom below 60, or increasing the quiet
+   D's velocity from 54 to 105. The D should return. The threshold is an
+   experimental switch and has no effect on the other styles.
+2. Select **Pick attack**, switch to **Offline engine**, then **Copy A → B**.
+   Set B to **Attack only**. Compare the isolated string attack with the
+   standard sound. Then try **No transient** and **No contact** separately.
+   **Soft pick** reduces texture and bite in either source. These comparisons
+   change the sound of the pick independently of the written note velocities.
+3. **One bent string** holds A3 while E4 bends up two semitones. The second
+   bar repeats the chord without the bend. **Block chords** tests strums
+   with Tight rhythm. Compare Singing lead and Soulful blues on Rising line
+   or Room to breathe. Some settings intentionally sound alike on passages
+   with no applicable gestures.
+
+**Written** is grid-faithful. **Soulful blues** can merge two notes, add
+delayed vibrato and omit one weak return. **Singing lead** uses quicker
+bends, narrower vibrato and softer offbeats. **Tight rhythm** shortens
+single notes and spreads chord attacks. These are provisional rules in the
+test rig. They do not change the installed instrument.
+
+## Edit and compare
+
+- Click a grid cell to create a note. Click a note to change pitch, length
+  (sixteenths), velocity or bend. A nonzero bend draws a fixed ramp to
+  the selected interval in semitones. It takes priority over auto phrasing.
+- Both takes share the score and tempo. Pick a take before changing its
+  style or pick sound. The written grid stays visible. A dashed note is
+  skipped. Click the ruler to seek. A/B switches keep the current beat.
+- The two-bar loop ends at the bar line. Turn Loop off to hear release tails.
+  Playback roughly matches RMS with peak headroom. Saved WAVs retain raw
+  render levels. MIDI contains the active performance at ±48 semitones
+  MPE range. Pick controls and engine strum are outside the MIDI file.
+- **Save session** preserves both takes, the score and listening notes as
+  JSON. Reopen it in the editable app. Use **Copy settings & notes** to
+  send a reproducible verdict. Save before changing passage or reloading.
+- **Re-render** reloads the local audio binaries. Reload the browser after
+  editing the UI. Restart the launcher after changing the interpreter or
+  server so client and renderer run the same version.
+
+## Build and verify
+
+Requires Node 22+, Visual Studio 2022, CMake and a JUCE checkout with the
+headless audio processors module. From the repository root in PowerShell:
+
+```powershell
+cmake -S . -B build-vs2022-x64 -A x64 -DJUCE_PATH=C:/code/JUCE -DGUITAR_AG_BUILD_AUDITION_HOST=ON
+cmake --build build-vs2022-x64 --config Release --target GuitarAGAuditionHost GuitarAGOfflineRender GuitarAG_VST3 -- /m:1
+node --test tools/audition/test.mjs
+.\Audition.cmd
+```
+
+Use GUITAR_AG_BUILD to override the build directory. Tests skip missing
+native targets. Check the skip count. No npm install is needed.
+
+## Standalone listening copy
+
+Run `node tools/audition/snapshot.mjs` with FFmpeg on PATH to generate
+`dist/Guitar-AG-Audition.html`. Open in Chrome or Edge. Contains 168 local
+renders as mono 16-bit FLACs. The supplied phrases, style and pick choices
+work without a server. Editing, new renders and session import require
+Audition.cmd. Use `--reuse` only after UI-only changes. The local audio cache
+is deliberately excluded from Git.

@@ -2,6 +2,15 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - Match the transport to the score
+
+The offline renderer ends at the last supported MIDI event plus its tail,
+while the short VST3 host reads the MIDI end-of-track time. For a two-bar
+loop, add the final written rest to the offline tail. A single short note
+at step zero now exercises this in both renderers. Check the two pitches
+of an MPE dyad separately to catch a global bend that sounds plausible
+on a single-note test.
+
 ## 2026-08-27 — Current `StringVoice` is modal, not a running waveguide
 
 - The current `delayLine` and `secondaryDelayLine` buffers are filled during `start()` but are not advanced or read by the render path.
