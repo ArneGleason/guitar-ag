@@ -28,12 +28,12 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0113 high E balance",
-  "status": "Await listening on 07. Production unchanged. Commit field identifies the verified 0112 baseline.",
-  "updatedAt": "2026-12-12T12:19:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0113-balance.md",
+  "lastTask": "Plan 0114 high E pickup and mechanical support",
+  "status": "Await listening on 08 and 09. Production unchanged. Commit field identifies the verified 0113 baseline.",
+  "updatedAt": "2026-12-12T12:26:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0114-colour.md",
   "branch": "codex/0111-string-physics",
-  "commit": "e8512339b8866ccd5af868106685faf8d52f412e",
+  "commit": "d441d3630181709185ff357c58f9253a1c4f5bb1",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
     "summary": "Plan 0105's low-E candidate and Plan 0106's de-click remain accepted, but the actual low-E reference comparison is newly prepared. Plan 0108's aggregate-matched high E was rejected as dark/flat. Plan 0109 keeps production brightness and tests only mild fixed-Hz upper-partial decay; await low/high reference listening before production or more capture."

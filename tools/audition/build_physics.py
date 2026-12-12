@@ -97,6 +97,13 @@ def build(root, exe):
                     loss = .002 * step
                     groups[key][label] = model([replace(HIGH, extra_loss=loss)],
                                                direction, release_samples=7)[:n]
+                # Hold 07's midpoint fixed across the pickup and nut tests.
+                for label, pickup, neck_mode in [('bridgeward', .190, False),
+                                                  ('bridgewardNeck', .190, True),
+                                                  ('originalNeck', NECK, True)]:
+                    groups[key][label] = model([replace(HIGH, extra_loss=.006)],
+                                               direction, release_samples=7,
+                                               pickup=pickup, neck_mode=neck_mode)[:n]
 
     # No staggering, tuning correction or processing on individual captures.
     # Preserve their recorded relative level. The physical sum uses the same

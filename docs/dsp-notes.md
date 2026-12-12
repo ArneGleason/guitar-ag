@@ -4,6 +4,21 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0114 pickup and mechanical support
+
+Hold step 3 and the seven-sample release fixed. In 08 move only the
+pickup centre from 23.5% to 19% of open length from the saddle. This
+changes spatial cancellation near the fourth harmonic. Keep pick position,
+coil spacing, aperture and readout weights fixed.
+
+In 09 add one damped support coordinate per axis at the nut. The effective
+mass is 55 g, resonance 670 Hz and Q 4. The reaction uses the slope at
+the opposite end of each sine mode and a symmetric mass-normalised
+stiffness coupling. The load and sensor act only on the string. The solver
+includes the support in static displacement and damped motion. It checks
+pole stability before rendering. These are listening hypotheses, not
+measurements of this neck. Only the offline single-string probe uses it.
+
 ## 2026-12-12 - Plan 0113 high E damping steps
 
 Test 07 uses the seven-sample release throughout. Step s adds

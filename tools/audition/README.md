@@ -18,7 +18,14 @@ then use **Copy all listening notes** before closing. Notes stay in the tab.
 Single-string R is an actual Wolfgang recording. The paired R is an aligned
 sum of separate upstrokes. It contains no live interaction between the takes.
 
-The page opens on **07 · High E balance**. A and B start at damping 2
+The page opens on **08 · High E pickup**. A is step 3 from 07. B moves
+the pickup toward the bridge. Listen for the vowel quality at the start.
+In **09 · High E ringing**, choose either position from 08 for both
+takes. Only B adds a flexible, lossy support at the nut. Leave Attack only
+off and compare the first second or two of ringing. Votes and notes are
+kept separately for each pickup position.
+
+In **07 · High E balance**, A and B start at damping 2
 and 4. Higher settings shorten the upper harmonics. Steps 0 and 6 are
 the two takes from 06. Listen through the first second with Attack only
 off. Try step 3 if the reference falls between A and B. Each pairing

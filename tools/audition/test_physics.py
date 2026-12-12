@@ -44,6 +44,7 @@ class PhysicsTests(unittest.TestCase):
             if name.startswith('high-'):
                 expected.update(('quick', 'quickLoss'))
                 expected.update(f'loss{i}' for i in range(1,6))
+                expected.update(('bridgeward','bridgewardNeck','originalNeck'))
             self.assertEqual(set(group), expected)
             for version, audio in group.items():
                 with wave.open(io.BytesIO(base64.b64decode(audio))) as w:
@@ -79,6 +80,18 @@ class PhysicsTests(unittest.TestCase):
             self.assertLess(max(early)/min(early), 1.05)
             body = [upper(x,round(.35*RATE),round(.30*RATE)) for x in ladder]
             self.assertTrue(np.all(np.diff(body)<0), (key,body))
+            # Probe the two physical controls without matching a reference.
+            def relative_db(label, harmonic, time):
+                i = round(time*RATE)
+                x = signals[key,label][i-2205:i+2205]
+                p = abs(np.fft.rfft(x*np.hanning(len(x))))**2
+                f = np.fft.rfftfreq(len(x),1/RATE)
+                power = lambda h: p[abs(f-329.63*h)<65].sum()
+                return 10*np.log10(power(harmonic)/power(1))
+            self.assertGreater(relative_db('bridgeward',4,.08)-relative_db('loss3',4,.08),8)
+            for a,b in [('loss3','originalNeck'),('bridgeward','bridgewardNeck')]:
+                self.assertLess(abs(relative_db(a,2,.08)-relative_db(b,2,.08)),2)
+                self.assertGreater(relative_db(a,2,1)-relative_db(b,2,1),8)
 
 
 if __name__ == '__main__':

@@ -40,6 +40,8 @@ button:disabled,select:disabled{opacity:.6;cursor:default}
 #attack[aria-pressed=true]{color:var(--track);border-color:var(--track)}
 #lossSettings{margin:0 0 16px;gap:16px}
 #lossSettings[hidden]{display:none}
+#neckSettings{display:block;margin:0 0 16px}
+#neckSettings[hidden]{display:none}
 #lossSettings select{margin-left:6px;padding:6px 10px}
 #clock{font:14px Consolas,monospace;color:#d8dde2}
 #plot{width:100%;height:110px;display:block;cursor:pointer;touch-action:none}
@@ -69,13 +71,16 @@ summary{cursor:pointer}
 <option value="compare">01 · Overall sound</option><option value="pickup">02 · Pickup position</option>
 <option value="axes">03 · String motion</option><option value="pair">04 · Two strings</option>
 <option value="release">05 · High E release</option><option value="decay">06 · High E decay</option>
-<option value="balance" selected>07 · High E balance</option>
+<option value="balance">07 · High E balance</option>
+<option value="colour" selected>08 · High E pickup</option><option value="neck">09 · High E ringing</option>
 </select><select aria-label="Note and stroke" id="note">
 <option value="low-down">Low E · Down</option><option value="low-up">Low E · Up</option>
 <option value="high-up" selected>High E · Up</option><option value="high-down">High E · Down</option>
 <option value="pair" disabled>Both Es · Up</option>
 </select></div></div>
 <p id="focus"></p>
+<label id="neckSettings" hidden>Pickup for both takes
+<select id="geometry"><option value="near">08 B · Closer to bridge</option><option value="original">08 A · Original position</option></select></label>
 <div class="row" id="lossSettings" hidden>
 <label>A · Damping <select id="lossA"></select></label>
 <label>B · Damping <select id="lossB"></select></label>
@@ -103,6 +108,7 @@ summary{cursor:pointer}
 <button id="copy">Copy all listening notes</button></div></section>
 <footer><span>Space to play or pause · R, A, B to switch in place · Enter to restart</span><span id="duration"></span></footer>
 <details><summary>What you’re hearing</summary>
+<p>Tests 08 and 09 keep the quick release and damping step 3. Test 08 moves the humbucker centre from 23.5% to 19% of the open string length measured from the bridge. Test 09 adds a single spring, mass and damper at the nut. Its resonance near 670 Hz is an experiment, not a measurement of the Wolfgang.</p>
 <p>The real guitar is an EVH Wolfgang Special recorded directly from the neck humbucker. R always uses recorded sound. The two-string reference adds two separate recordings, so it cannot demonstrate physical coupling. A and B are synthesized from scratch.</p>
 <p>Each clip has one fixed gain matched over 30–450 ms. Its natural decay is left intact. The short high-E downstroke uses 3.85 seconds of available audio. Onsets are aligned to the original pick markers. There’s no pitch correction, automatic phrasing, amp, added pick noise or reverb.</p>
 <p>The new model is an offline experiment. Its dimensions, string losses and bridge stiffness are trial values. The two-string test changes only whether the two mechanical supports move independently or together. The difference may be too small to matter.</p>
@@ -111,6 +117,9 @@ summary{cursor:pointer}
 const bank=/*AUDIO*/{}
 const $=id=>document.getElementById(id)
 const choices={
+  bridgeward:['Pickup closer to bridge','Same damping and pluck, with the humbucker about 29 mm closer to the bridge.'],
+  bridgewardNeck:['Flexible nut support','Same pickup as A. The string can transfer energy into a vibrating support.'],
+  originalNeck:['Flexible nut support','Original pickup position. Only the support at the nut changes.'],
   real:['Wolfgang DI','Real neck humbucker. One pick, left to ring.'],
   mix:['Wolfgang · two takes','Low E and high E recorded separately, then added.'],
   bare:['Guitar AG · stripped','Existing string model with the extra attack and contact layers off.'],
@@ -123,6 +132,10 @@ const choices={
   shared:['Shared bridge','The same two strings pull on one flexible support.']
 }
 const tests={
+  colour:['loss3','bridgeward','A is the midpoint from test 07. Only the pickup position changes. Listen to the vowel quality of the note.',
+    'Does either take have the nasal tone you hear in R? Ignore the length of the sustain for now.'],
+  neck:['bridgeward','bridgewardNeck','Listen past the pluck. The pickup stays put across A and B. Only B has a flexible support at the nut.',
+    'Does the note settle as dryly as R, or does one pitch keep ringing out? Try the other pickup position if useful.'],
   balance:['loss2','loss4','Same quick release in both takes. Listen to the first second of ringing. Higher damping lets the brightness fade sooner.',
     'Which keeps the pluck clear without sounding too bright as it rings? Try step 3 if R falls between A and B.'],
   release:['dual','quick','A is the previous B. Compare the first instant of the high E, then let the whole note ring.',
@@ -159,10 +172,18 @@ let selected='R', clips={}, nodes=[], running=false, duration=5, start=0, pos=0
 let gen=0, index=0, lastNote='high-up', ready=false, resumeAfterLoad=false
 const record={}, cache=new Map()
 const current=()=>running?Math.min(duration,Math.max(0,ctx.currentTime-start)):pos
-const pairIds=()=>$('test').value==='balance'
-  ?[$('lossA').value,$('lossB').value]:tests[$('test').value].slice(0,2)
-const key=()=>$('test').value+' / '+$('note').value+
-  ($('test').value==='balance'?' / '+pairIds().map(id=>lossIds.indexOf(id)).join(' vs '):'')
+function pairIds(){
+  const test=$('test').value
+  if(test==='balance')return [$('lossA').value,$('lossB').value]
+  if(test==='neck' && $('geometry').value==='original')return ['loss3','originalNeck']
+  return tests[test].slice(0,2)
+}
+function key(){
+  const test=$('test').value, base=test+' / '+$('note').value
+  if(test==='balance')return base+' / '+pairIds().map(id=>lossIds.indexOf(id)).join(' vs ')
+  if(test==='neck')return base+' / '+$('geometry').value
+  return base
+}
 const entry=()=>record[key()]??={vote:'',note:'',ids:pairIds()}
 const order=()=>$('mode').value
 function trackLabel(){
@@ -276,7 +297,8 @@ async function load(){
   ready=false
   $('play').disabled=true
   const test=$('test').value, pair=test==='pair'
-  const highOnly=test==='release'||test==='decay'||test==='balance'
+  const highOnly=['release','decay','balance','colour','neck'].includes(test)
+  $('neckSettings').hidden=test!=='neck'
   $('lossSettings').hidden=test!=='balance'
   for(const [left,right] of [['lossA','lossB'],['lossB','lossA']])
     for(const option of $(left).options)option.disabled=option.value===$(right).value
@@ -324,7 +346,7 @@ async function load(){
     resumeAfterLoad=false
   } catch(e){$('status').textContent='Audio unavailable. '+e.message}
 }
-$('test').onchange=$('note').onchange=load
+$('test').onchange=$('note').onchange=$('geometry').onchange=load
 $('lossA').onchange=$('lossB').onchange=load
 $('restore').onclick=()=>{setDefaults();return load()}
 $('attack').onclick=()=>{
@@ -354,7 +376,7 @@ for(const v of document.querySelectorAll('.vote button'))v.onclick=()=>{
   votes()
 }
 $('copy').onclick=async()=>{
-  const report=['Guitar AG · 0113']
+  const report=['Guitar AG · 0114']
   for(const [id,v] of Object.entries(record)){
     if(!v.vote&&!v.note)continue
     const [a,b]=v.ids

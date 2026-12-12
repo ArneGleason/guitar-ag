@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0114 follows the dry, nasal high E observation. Tests 08 and 09
+  isolate pickup geometry and mechanical loss at the nut. Await listening.
 - Plan 0113 follows the high E upstroke verdict with adjustable damping
   between the too-bright quick release and the too-dull fast decay.
 - Plan 0111 source and docs published at e67eabe on codex/0111-string-physics.

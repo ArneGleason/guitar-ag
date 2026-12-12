@@ -48,7 +48,7 @@ def modes(string, pickup, angle, plane):
     return omega, reaction, loss, force, readout
 
 
-def motion(strings, direction, plane, pickup, shared, muted=(), listen=None):
+def motion(strings, direction, plane, pickup, shared, muted=(), listen=None, neck_mode=False):
     """Solve q'' + D q' + K q = 0 after removing the static pick load.
 
     The massless support deflects under total string reaction. Eliminating
@@ -68,7 +68,21 @@ def motion(strings, direction, plane, pickup, shared, muted=(), listen=None):
     if not shared:
         change[ids[:, None] != ids[None, :]] = 0
     stiffness = np.diag(w**2) - change
-    count = len(w)
+    if neck_mode:
+        if len(strings) != 1:
+            raise ValueError('The neck probe is for one open string')
+        # Trial mass/spring/dashpot at the opposite end from the saddle.
+        # In mass-normalised coordinates the reaction has the opposite-end
+        # slope of each sine mode. Both directions of coupling must agree.
+        mass, hz, quality = .055, 670., 4.
+        omega = 2*np.pi*hz
+        coupling = g * (-1.)**np.arange(1, len(g)+1) / np.sqrt(mass)
+        stiffness = np.block([[stiffness, coupling[:,None]],
+                              [coupling[None,:], np.array([[omega**2]])]])
+        loss = np.r_[loss, omega/(2*quality)]
+        force = np.r_[force, 0.]
+        sensor = np.r_[sensor, 0.]
+    count = len(loss)
     zero = np.zeros_like(stiffness)
     matrix = np.block([[zero, np.eye(count)], [-stiffness, -np.diag(2*loss)]])
     poles, vectors = np.linalg.eig(matrix)

@@ -2,6 +2,21 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - Dry, nasal high E reference
+
+The player liked steps 2 and 4 in 07 but chose neither. Both missed
+the real high E upstroke's dry, nasal tone in different directions.
+In this specific reference the fourth harmonic was 4.2 dB below H1 at
+50 ms. The midpoint model was 16.8 dB below. At 1.15 s the second
+harmonic was 12.4 dB below H1 in the reference and 5.1 dB above it in
+the midpoint. Both previous settings showed essentially the same gaps.
+These observations use 80 ms Hann windows and ±90 Hz around nominal
+harmonics. They suggest two tests, not a definition of nasal sound.
+
+At the trial pickup position H4 is 3.8 dB below H1 at 50 ms. With that
+pickup and a lossy nut support H2 is 9.1 dB below H1 at 1.15 s. Wait for
+the player before drawing any conclusion about perception or causality.
+
 ## 2026-12-12 - High E upstroke listening verdict
 
 The player preferred 05 B but found it brighter than the recorded high E.

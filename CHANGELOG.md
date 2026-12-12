@@ -8,6 +8,8 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added offline high E pickup and ringing comparisons 08 and 09. The
+  second test works at either pickup position. No plug-in changes.
 - Added String Physics test 07 with seven high E damping settings and
   separate listening notes for each A/B pairing. Tests 01–06 are unchanged.
 - Added two offline high E tests for release speed and upper harmonic decay
