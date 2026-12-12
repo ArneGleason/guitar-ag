@@ -6,6 +6,31 @@ http://127.0.0.1:3187/ and opens your browser. Close the console to stop.
 The VST3 loads for each render, then releases the bundle. Playback uses
 the browser's audio output. No DAW, plug-in scan or installation is needed.
 
+## String Physics
+
+Run **StringPhysics.cmd** or open **dist/Guitar-AG-Physics.html** directly.
+The top of Audition also links to it when available. Restart the local
+launcher to pick up server changes. Performance mode remains separate.
+
+Space starts R → A → R → B. Press R, A or B to switch at the current
+instant. Enter restarts the selected attack. Select an individual comparison,
+then use **Copy all listening notes** before closing. Notes stay in the tab.
+Single-string R is an actual Wolfgang recording. The paired R is an aligned
+sum of separate upstrokes. It contains no live interaction between the takes.
+
+Rebuild with Python 3.10+, NumPy, the offline renderer and the original
+Plan 0109 capture folders. Generated pages include private reference audio.
+Keep them local. Only the scripts and blank template belong in Git.
+
+```powershell
+python tools/audition/build_physics.py --capture-root "$([Environment]::GetFolderPath('MyDocuments'))\Guitar AG Reference Captures"
+python tools/audition/test_physics.py
+node tools/audition/snapshot.mjs --reuse
+```
+
+Omit `--reuse` if the performance cache has never been generated. No
+performance cache is needed to open String Physics directly.
+
 ## First listen
 
 1. Press Space on **Hold the bend**. Switch A and B while the phrase loops.

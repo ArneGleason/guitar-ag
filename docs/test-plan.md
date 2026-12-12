@@ -4,6 +4,17 @@
 
 This document defines the basic manual and technical checks needed as the project evolves.
 
+## Plan 0111 - DI listening
+
+- [ ] Start String Physics. Confirm real / A / real / B playback and that
+      pressing R mid-note preserves elapsed time.
+- [ ] Judge overall tone on both Es. Compare pickup position and motion
+      separately. Repeat a result with the opposite stroke.
+- [ ] Compare independent vs shared supports. Record "Too close to tell"
+      when the change does not justify more work.
+- [ ] Save feedback before closing the page. Do not infer real inter-string
+      coupling from two isolated recordings added together.
+
 ## MVP Test Areas
 
 - Plugin loads in a DAW.

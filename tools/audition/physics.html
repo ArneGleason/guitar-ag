@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guitar AG · String Physics</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#eef2f5;--muted:#acb5c2;--line:#333941;--track:#70dfb4}
+body{margin:0 auto;padding:0 24px 40px;max-width:1140px;background:#101316;color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header,.row,.title,footer,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.title{justify-content:space-between}
+header{padding:21px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;font-weight:650;letter-spacing:-.5px}
+.brand svg{color:#70dfb4}
+.brand span{color:#939eab;font-weight:400}
+.meta,.eyebrow,small,footer,.hint,label{color:var(--muted);font-size:13px}
+h1{font-size:clamp(26px,3.1vw,38px);font-weight:600;letter-spacing:-1.1px;line-height:1.2;margin:0}
+.eyebrow{text-transform:uppercase;letter-spacing:1.8px;font-size:11px;font-weight:650;margin:0 0 5px}
+.title{margin:26px 0 16px}
+button,select,textarea,a{background:#23282e;border:1px solid #3e454e;border-radius:8px;padding:9px 13px;color:inherit;font:inherit}
+a{font-size:13px;text-decoration:none}
+button,select{cursor:pointer;font-size:14px;font-weight:550}
+button:hover,select:hover,a:hover{background:#313740;border-color:#8c9cae}
+:focus-visible{outline:2px solid var(--track);outline-offset:3px}
+button:disabled,select:disabled{opacity:.6;cursor:default}
+#test{font-size:16px;background:#191e23;border-color:#454e56;padding:11px}
+#focus{margin:0 0 18px;font-size:15px;color:#c2cbd4;min-height:24px}
+.panel{background:#191d22;border:1px solid var(--line);border-radius:14px;padding:20px}
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.card{--tint:#70dfb4;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:7px;background:#191d22;min-height:144px;padding:16px 18px;border-radius:12px}
+#A{--tint:#efb46d}#B{--tint:#ada7ff}
+.card[aria-pressed=true]{border-color:var(--tint);background:color-mix(in srgb,var(--tint) 8%,#14181c);box-shadow:inset 0 0 0 1px var(--tint)}
+.card strong{font-size:19px;font-weight:600;line-height:1.3}
+.card small{font-weight:400;font-size:14px}
+.card b{font:600 12px/1.1 Consolas,monospace;text-transform:uppercase;letter-spacing:.9px;color:var(--tint);margin-bottom:6px}
+.card kbd{font:bold 15px Consolas,monospace;border:1px solid currentColor;padding:2px 7px;border-radius:5px;margin-right:10px}
+#play{background:var(--track);color:#101417;font-size:16px;border:0;width:112px;padding:10px 14px}
+#mode{margin-left:auto}#vol{width:92px;accent-color:var(--track)}
+#clock{font:14px Consolas,monospace;color:#d8dde2}
+#plot{width:100%;height:110px;display:block;cursor:pointer;touch-action:none}
+#timeline{position:relative;margin:22px 0 0;background:#101417;border-radius:6px;overflow:hidden}
+#cursor{position:absolute;left:0;top:0;height:100%;width:2px;background:white;pointer-events:none}
+#ticks{display:flex;justify-content:space-between;font:12px Consolas,monospace;color:var(--muted);padding-top:5px}
+.hint{margin:13px 0 0;line-height:1.55}
+#now{color:var(--track);font-weight:600}
+.notes{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+h2{font-size:16px;margin:0 0 8px;font-weight:600}
+#question{color:#c5cbd4;margin:0 0 15px;font-size:14px}
+.vote button{font-size:13px;padding:7px 12px}
+.vote button[aria-pressed=true]{border-color:var(--track);color:var(--track)}
+textarea{display:block;width:100%;resize:vertical;min-height:64px;font-size:14px;margin:4px 0 8px}
+#copy{font-size:13px;padding:6px 10px}
+footer{padding:15px 0;gap:6px}
+details{border-top:1px solid var(--line);padding:14px 0;color:var(--muted);font-size:14px}
+summary{cursor:pointer}
+#status{color:#e9b176}
+@media(max-width:750px){body{padding:0 12px 25px}.notes{grid-template-columns:1fr;gap:14px}.card{padding:11px;min-height:95px}.card small{display:none}.card strong{font-size:15px}.card b{font-size:10px}.card kbd{display:block;width:26px;margin-bottom:7px}.options{gap:6px}.panel{padding:13px}#mode{margin-left:0}#test{max-width:100%}.meta{display:none}#plot{height:75px}}
+</style></head>
+<body>
+<header><div class="row brand"><svg width="34" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M4 16v4M10 10v16M16 4v28M22 9v18M28 14v8M34 17v2"/></svg>Guitar AG <span>/ String Physics</span></div>
+<div class="row"><span class="meta">Clean DI · 44.1 kHz · Mono</span><a id="back" href="Guitar-AG-Audition.html">Performance audition ↗</a></div></header>
+<div class="title"><div><p class="eyebrow">Listening test</p><h1 id="title">One sustained note</h1></div>
+<div class="row"><select aria-label="Test" id="test">
+<option value="compare">01 · Overall sound</option><option value="pickup">02 · Pickup position</option>
+<option value="axes">03 · String motion</option><option value="pair">04 · Two strings</option>
+</select><select aria-label="Note and stroke" id="note">
+<option value="low-down">Low E · Down</option><option value="low-up">Low E · Up</option>
+<option value="high-up">High E · Up</option><option value="high-down">High E · Down</option>
+<option value="pair" disabled>Both Es · Up</option>
+</select></div></div>
+<p id="focus"></p>
+<div class="options">
+<button class="card" id="R"><b><kbd>R</kbd>Reference</b><strong></strong><small></small></button>
+<button class="card" id="A"><b><kbd>A</kbd>Model A</b><strong></strong><small></small></button>
+<button class="card" id="B"><b><kbd>B</kbd>Model B</b><strong></strong><small></small></button>
+</div>
+<section class="panel">
+<div class="controls"><button id="play" disabled>▶ Play</button><button id="reset" title="Replay this attack">↶ Restart</button><span id="clock"></span>
+<select id="mode" aria-label="Playback order"><option value="RARB">Auto · R → A → R → B</option><option value="RA">Repeat R → A</option><option value="RB">Repeat R → B</option><option value="AB">Repeat A → B</option><option value="loop">Loop selection</option><option value="once">Play once</option></select>
+<label class="row">Volume <input id="vol" type="range" min="0" max="100" value="55"></label></div>
+<div id="timeline"><canvas id="plot" aria-label="Click the waveform to seek"></canvas><div id="cursor"></div></div>
+<div id="ticks"></div>
+<p class="hint"><span id="now"></span> <span id="order"></span> <span id="status" role="status"></span></p>
+</section>
+<section class="panel notes">
+<div><h2>Which sounds closer to the recording?</h2><p id="question"></p>
+<div class="row vote"><button>A</button><button>B</button><button>Neither</button><button>Too close to tell</button></div></div>
+<div><label for="feedback">Listening notes for this comparison</label><textarea rows="2" id="feedback" placeholder="What gave it away? Attack, body, ringing, decay…"></textarea>
+<button id="copy">Copy all listening notes</button></div></section>
+<footer><span>Space to play or pause · R, A, B to switch in place · Enter to restart</span><span id="duration"></span></footer>
+<details><summary>What you’re hearing</summary>
+<p>The real guitar is an EVH Wolfgang Special recorded directly from the neck humbucker. R always uses recorded sound. The two-string reference adds two separate recordings, so it cannot demonstrate physical coupling. A and B are synthesized from scratch.</p>
+<p>Each clip has one fixed gain matched over 30–450 ms. Its natural decay is left intact. The short high-E downstroke uses 3.85 seconds of available audio. Onsets are aligned to the original pick markers. There’s no pitch correction, automatic phrasing, amp, added pick noise or reverb.</p>
+<p>The new model is an offline experiment. Its dimensions, string losses and bridge stiffness are trial values. The two-string test changes only whether the two mechanical supports move independently or together. The difference may be too small to matter.</p>
+</details>
+<script>
+const bank=/*AUDIO*/{}
+const $=id=>document.getElementById(id)
+const choices={
+  real:['Wolfgang DI','Real neck humbucker. One pick, left to ring.'],
+  mix:['Wolfgang · two takes','Low E and high E recorded separately, then added.'],
+  bare:['Guitar AG · stripped','Existing string model with the extra attack and contact layers off.'],
+  moved:['Pickup moved','Same model. Coil centre moved from 33.5% to 23.5% of the string length from the bridge.'],
+  single:['One axis','A displaced string released in a single plane of vibration.'],
+  dual:['Two axes','The pickup senses two directions of vibration with different losses.'],
+  independent:['Independent strings','Two modeled notes, simply added. Each has its own flexible support.'],
+  shared:['Shared bridge','The same two strings pull on one flexible support.']
+}
+const tests={
+  compare:['bare','dual','Compare the stripped instrument with a fresh physical model. Start with the whole note.',
+    'After the first half-second, does either note keep changing in a way that sounds like the Wolfgang?'],
+  pickup:['bare','moved','Only the virtual pickup position changes. Listen for the balance of the low overtones.',
+    'Does moving the pickup give the note more body, or just change its brightness?'],
+  axes:['single','dual','Same pick and pickup. Listen to what happens as the note rings out.',
+    'Does the second direction of movement sound natural, artificial, or too subtle to matter?'],
+  pair:['independent','shared','Both notes start together. R is a mix of separate recordings, not a live two-string performance.',
+    'Is there a clear improvement when the strings share a bridge? If the change is negligible, choose “Too close to tell”.']
+}
+const ctx=new AudioContext()
+const master=ctx.createGain()
+master.connect(ctx.destination)
+$('vol').oninput=()=>master.gain.setTargetAtTime(+$('vol').value/100,ctx.currentTime,.01)
+master.gain.value=+$('vol').value/100
+if(location.protocol!=='file:')$('back').href='/'
+const names=['R','A','B']
+let selected='R', clips={}, nodes=[], running=false, duration=5, start=0, pos=0
+let gen=0, index=0, lastNote='low-down', ready=false, resumeAfterLoad=false
+const record={}, cache=new Map()
+const current=()=>running?Math.min(duration,Math.max(0,ctx.currentTime-start)):pos
+const key=()=>$('test').value+' / '+$('note').value
+const entry=()=>record[key()]??={vote:'',note:''}
+const order=()=>$('mode').value
+function trackLabel(){
+  $('now').textContent=selected+' · '+$(selected).querySelector('strong').textContent+'.'
+  $('order').textContent=order()==='once'?'Stops at the end.':order()==='loop'?'Repeats this clip.':
+    'Next: '+order()[(index+1)%order().length]+'. Switch anytime without losing your place.'
+}
+function paint(){
+  if(!ready)return
+  const canvas=$('plot'), c=canvas.getContext('2d')
+  const w=canvas.width=Math.round(canvas.clientWidth*devicePixelRatio)
+  const h=canvas.height=Math.round(canvas.clientHeight*devicePixelRatio)
+  const data=clips[selected].getChannelData(0)
+  c.fillStyle='#30383f'
+  for(let i=1;i<duration;i++)c.fillRect(i*w/duration,0,1,h)
+  c.fillRect(0,h/2,w,1)
+  c.fillStyle=getComputedStyle($(selected)).getPropertyValue('--tint')
+  for(let p=0;p<w;p++){
+    let lo=0,hi=0
+    for(let j=Math.floor(p*data.length/w);j<Math.floor((p+1)*data.length/w);j++){
+      lo=Math.min(lo,data[j]); hi=Math.max(hi,data[j])
+    }
+    c.fillRect(p,(.5-hi)*h,1,Math.max(1,(hi-lo)*h))
+  }
+}
+function choose(id,manual=true){
+  selected=id
+  if(manual && names.includes(id) && !['once','loop'].includes(order())){
+    if(order()[index]!==id)index=order().indexOf(id)
+  }
+  for(const k of names)$(k).setAttribute('aria-pressed',k===id)
+  document.documentElement.style.setProperty('--track',getComputedStyle($(id)).getPropertyValue('--tint'))
+  for(const {k,gain} of nodes)gain.gain.setTargetAtTime(k===id?1:0,ctx.currentTime,.004)
+  trackLabel()
+  paint()
+}
+function halt(at=current()){
+  running=false
+  pos=at
+  for(const {source,gain} of nodes){
+    source.onended=null
+    gain.gain.setTargetAtTime(0,ctx.currentTime,.004)
+    source.stop(ctx.currentTime+.022)
+  }
+  nodes=[]
+  $('play').textContent='▶ Play'
+}
+function play(){
+  if(!ready)return
+  ctx.resume()
+  if(pos>=duration-.002)pos=0
+  const when=ctx.currentTime+.02
+  start=when-pos
+  nodes=names.map(k=>{
+    const source=ctx.createBufferSource(),gain=ctx.createGain()
+    source.buffer=clips[k]
+    source.connect(gain).connect(master)
+    gain.gain.value=k===selected?1:0
+    source.start(when,pos)
+    return {k,source,gain}
+  })
+  const first=nodes[0].source
+  first.onended=()=>{
+    if(!running || nodes[0]?.source!==first)return
+    nodes=[];running=false;pos=0
+    if(order()==='once'){halt(0);return}
+    if(order()!=='loop'){
+      index=(index+1)%order().length
+      choose(order()[index],false)
+    }
+    play()
+  }
+  running=true
+  $('play').textContent='Ⅱ Pause'
+}
+function seek(t){
+  if(!ready)return
+  const resume=running
+  halt(t)
+  if(resume)play()
+}
+function frame(){
+  const t=current()
+  $('clock').textContent=t.toFixed(2)+' / '+duration.toFixed(2)+' s'
+  $('cursor').style.left=(100*t/duration)+'%'
+  requestAnimationFrame(frame)
+}
+async function decode(group,id){
+  const tag=group+id
+  if(!cache.has(tag)){
+    const bytes=Uint8Array.from(atob(bank[group][id]),c=>c.charCodeAt(0))
+    cache.set(tag,ctx.decodeAudioData(bytes.buffer))
+  }
+  return cache.get(tag)
+}
+function votes(){
+  for(const v of document.querySelectorAll('.vote button'))v.setAttribute('aria-pressed',entry().vote===v.textContent)
+}
+async function load(){
+  const token=++gen
+  resumeAfterLoad=running||resumeAfterLoad
+  halt(0)
+  ready=false
+  $('play').disabled=true
+  const test=$('test').value, pair=test==='pair'
+  const note=$('note')
+  if(note.value!=='pair')lastNote=note.value
+  note.options[4].disabled=!pair
+  note.value=pair?'pair':lastNote
+  note.disabled=pair
+  const group=note.value
+  const [a,b,focus,question]=tests[test]
+  $('title').textContent=pair?'Two strings together':'One sustained note'
+  $('focus').textContent=focus
+  $('question').textContent=question
+  $('feedback').value=entry().note
+  votes()
+  for(const [i,id] of [pair?'mix':'real',a,b].entries()){
+    const el=$(names[i])
+    el.querySelector('strong').textContent=choices[id][0]
+    el.querySelector('small').textContent=choices[id][1]
+  }
+  $('status').textContent='Loading…'
+  try{
+    const audio=await Promise.all(['real',a,b].map(id=>decode(group,id)))
+    if(token!==gen)return
+    clips={R:audio[0],A:audio[1],B:audio[2]}
+    duration=clips.R.duration
+    if(audio.some(x=>x.length!==clips.R.length))throw Error('Mismatched clip lengths')
+    $('duration').textContent=duration+' seconds · Fixed playback levels'
+    $('ticks').replaceChildren()
+    for(let i=0;i<=5;i++){
+      const mark=document.createElement('span')
+      mark.textContent=Number((duration*i/5).toFixed(2))+'s'
+      $('ticks').append(mark)
+    }
+    $('status').textContent=''
+    ready=true
+    $('play').disabled=false
+    index=0
+    choose(order()==='AB'?'A':'R')
+    if(resumeAfterLoad)play()
+    resumeAfterLoad=false
+  } catch(e){$('status').textContent='Audio unavailable. '+e.message}
+}
+$('test').onchange=$('note').onchange=load
+$('mode').onchange=()=>{
+  index=0
+  if(!['once','loop'].includes(order()))choose(order()[0])
+  trackLabel()
+}
+$('play').onclick=()=>running?halt():play()
+$('reset').onclick=()=>{halt(0);play()}
+$('plot').onclick=e=>seek(duration*e.offsetX/$('plot').clientWidth)
+for(const id of names)$(id).onclick=()=>{choose(id);if(!running)play()}
+document.onkeydown=e=>{
+  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('textarea'))return
+  const k=e.key.toUpperCase()
+  if(names.includes(k)){e.preventDefault();$(k).click()}
+  if(e.code==='Space'){e.preventDefault();$('play').click()}
+  if(e.key==='Enter' && !e.target.matches('select')){e.preventDefault();$('reset').click()}
+}
+$('feedback').oninput=()=>entry().note=$('feedback').value
+for(const v of document.querySelectorAll('.vote button'))v.onclick=()=>{
+  entry().vote=entry().vote===v.textContent?'':v.textContent
+  votes()
+}
+$('copy').onclick=async()=>{
+  const report=['Guitar AG · 0111']
+  for(const [id,v] of Object.entries(record)){
+    if(!v.vote&&!v.note)continue
+    const [a,b]=tests[id.split(' / ')[0]]
+    report.push(id+' (A = '+a+', B = '+b+') — '+(v.vote||'No preference')+' '+v.note)
+  }
+  if(report.length===1){$('status').textContent='Choose a result or enter a note first.';return}
+  $('status').textContent=''
+  try{await navigator.clipboard.writeText(report.join('\n'));$('copy').textContent='Copied'}
+  catch{
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([report.join('\n')],{type:'text/plain'}))
+    a.download='Guitar-AG-listening-notes.txt';a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+    $('copy').textContent='Saved as text'
+  }
+  setTimeout(()=>$('copy').textContent='Copy all listening notes',2000)
+}
+window.onresize=paint
+load()
+frame()
+</script></body></html>

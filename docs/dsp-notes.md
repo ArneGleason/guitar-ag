@@ -4,6 +4,28 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Offline single-string listening experiment
+
+Plan 0111 uses no new production audio code. Its stripped EG-089 controls
+disable the direct transient, contact layer, pick texture and attack modes,
+fix pluck position to 0.14 and compare humbucker centres at 0.335 and
+0.235 speaking length from the saddle. This bypasses performance styles.
+
+The separate NumPy model in `tools/audition/physics.py` uses mass-normalised
+stiff-string modes, static point-load displacement, finite release and
+velocity sensed across two coil footprints. It solves a damped linear
+system on each of two axes with different boundary compliance and losses.
+The stroke angles are explicit hypotheses. The axes superpose linearly.
+
+For the open-E pair the support reaction is proportional to tension times
+the boundary slope. Eliminating a massless spring support subtracts
+`g g^T / k` from the stiffness matrix, where g contains the modal reaction
+coefficients. Independent supports keep each string's diagonal block.
+Sharing a support restores only the two off-diagonal blocks. The model
+is an audibility probe, with no measured bridge admittance, nonlinear
+pickup, time-varying tension or body resonances. Motion is computed from
+the damped poles, with no reference-derived signal or spectral correction.
+
 ## Initial DSP Direction
 
 Start with a simple Karplus-Strong or digital waveguide-style string model.

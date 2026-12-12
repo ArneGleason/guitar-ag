@@ -1,5 +1,6 @@
 // Optional self-contained listening copy for machines without a local host.
 import { readFile,writeFile,mkdir } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -42,6 +43,7 @@ const css=await read('studio.css'), data=await readFile(cache,'utf8')
 const js=(await read('performance.mjs')).replaceAll('export ','')+'\n'+
     (await read('app.mjs')).replace(/^import .*$/gm,'')
 const html=(await read('index.html'))
+  .replace('rel="noopener" hidden',existsSync(join(root,'Guitar-AG-Physics.html'))?'rel="noopener"':'rel="noopener" hidden')
   .replace('<link rel="stylesheet" href="studio.css">',()=>'<style>'+css+'</style>')
   .replace('<script type="module" src="app.mjs"></script>',()=>'<script type="module">const embedded='+data+';\n'+js+'</script>')
 await writeFile(join(root,'Guitar-AG-Audition.html'),html)

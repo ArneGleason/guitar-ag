@@ -8,6 +8,9 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added Plan 0111's String Physics listening page. Compare a sustained
+  Wolfgang DI note with dry string models, or hear independent and
+  shared-bridge open Es. Audio stays local. No production sound changed.
 - Added a Windows audition host and standalone listening page for Plan 0110.
   Compare quantized MIDI takes through the built VST3 or isolate pick layers
   with the offline engine. Save the score, settings and listening notes together.

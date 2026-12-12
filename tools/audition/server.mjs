@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { createHash } from 'node:crypto'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
@@ -13,6 +14,7 @@ const build=resolve(process.env.GUITAR_AG_BUILD || join(here,'../../build-vs2022
 const binary=name=>join(build,name+'_artefacts','Release',name+'.exe')
 const bundle=join(build,'GuitarAG_artefacts','Release','VST3','Guitar AG.vst3')
 const renderer=binary('GuitarAGOfflineRender')
+const physics=join(here,'../../dist/Guitar-AG-Physics.html')
 const host=binary('GuitarAGAuditionHost')
 export const available=()=>({vst:existsSync(host)&&existsSync(bundle), engine:existsSync(renderer)})
 const run=promisify(execFile)
@@ -65,7 +67,14 @@ export const server=createServer(async(req,res)=>{
       return res.writeHead(200,{'Content-Type':'text/'+type+'; charset=utf-8'}).end(data)
     }
     if(req.method==='GET' && req.url==='/sources')
-      return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(available()))
+      return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({...available(),physics:existsSync(physics)}))
+    if(req.method==='GET' && req.url==='/Guitar-AG-Physics.html' && existsSync(physics)){
+      const html=await readFile(physics,'utf8')
+      const script=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>'))
+      const hash=createHash('sha256').update(script).digest('base64')
+      res.setHeader('Content-Security-Policy',`default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; frame-ancestors 'none'`)
+      return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html)
+    }
     if(req.method!=='POST' || req.url!=='/render' || req.headers['content-type']!=='application/json')
       return res.writeHead(404).end()
     let body=''

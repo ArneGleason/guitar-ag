@@ -2,6 +2,19 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - Low E directional decay and the pickup null
+
+In the two Wolfgang ringing takes per direction, median harmonic-level
+falls from 80 to 800 ms for low E were 0.8/3.8/1.9 dB down and 1.0/0.9/5.9
+dB up (H1/H2/H3, 12 strikes per direction, 100 ms Hann windows, roughly
+30 Hz on either side of each nominal partial). The Plan 0109 production
+renders gave about 5.2/5.3/5.5 dB in either direction. This is evidence
+of a repeatable difference in these captures, not proof of its cause.
+
+The comparison's 33.5% virtual neck pickup is near the third harmonic
+node. Test moving the centre independently. The 23.5% alternative is a
+trial value. Hold off on treating either setting as measured geometry.
+
 ## 2026-12-12 - Match the transport to the score
 
 The offline renderer ends at the last supported MIDI event plus its tail,

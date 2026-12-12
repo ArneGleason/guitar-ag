@@ -4,6 +4,11 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0111 added an offline physics page with the real Wolfgang DI at R,
+  two controls for pickup position and motion, and an independent vs shared
+  support test. Only the two-string reference is a sum of separate takes.
+  The player preferred the moved pickup, dual axes and shared bridge in
+  their separate tests. High E remains open. Keep audio and generated HTML local.
 - Plan 0110 added a local VST3 audition host, editable two-bar grid and
   standalone listening copy. The first feedback requested is the player's
   preference on pick layers and interpretation of quantized notes.

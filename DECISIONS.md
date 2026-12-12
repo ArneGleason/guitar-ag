@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-12 - Make the real DI the recurring reference
+
+Default to R, A, R, B for short string comparisons. Match one early level
+and preserve the decay. Isolate pickup position, directional motion and
+inter-string coupling before considering any production work. A sum of
+separately recorded strings is a control for overlap only. It cannot
+establish how a particular guitar behaves when both strings are played.
+
 ## 2026-12-12 - Keep performance experiments in the audition host
 
 Test phrasing by generating member-channel MIDI from the same written grid

@@ -1,4 +1,6 @@
 *{box-sizing:border-box}
+#physics{color:var(--b);text-decoration:none;padding:8px 10px;font-weight:600;font-size:14px}
+#physics:hover{text-decoration:underline}
 :root{color-scheme:dark;--bg:#101215;--panel:#191c21;--line:#30343b;--text:#f1f2f4;--muted:#a9b0bc;--a:#f2b469;--b:#65e0bb;--active:var(--b)}
 body{background:var(--bg);color:var(--text);margin:0;font:14px/1.4 "Segoe UI",system-ui,sans-serif}
 body.takeA{--active:var(--a)}

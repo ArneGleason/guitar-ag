@@ -322,6 +322,7 @@ if(snapshot){
   $('hint').textContent='Click a note to seek. Open Audition.cmd to edit the score, tempo and expression.'
 }else{
   const available=await (await fetch('/sources')).json()
+  $('physics').hidden=!available.physics
   for(const option of $('source').options)option.disabled=!available[option.value]
   if(!available.vst)$('source').value='engine'
 }

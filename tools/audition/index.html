@@ -4,7 +4,7 @@
 <body>
 <header><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3">
 <path d="M4 16v4M10 10v16M16 4v28M22 9v18M28 14v8M34 17v2"/></svg>Guitar AG <span> / </span><small>Audition</small></div>
-<div class="row"><span id="state" role="status">Preparing…</span><select id="source" aria-label="Sound source"><option value="vst">Guitar AG · VST3</option><option value="engine">Offline engine</option></select><button id="reload">Re-render</button></div></header>
+<div class="row"><a id="physics" href="Guitar-AG-Physics.html" target="_blank" rel="noopener" hidden>String Physics ↗</a><span id="state" role="status">Preparing…</span><select id="source" aria-label="Sound source"><option value="vst">Guitar AG · VST3</option><option value="engine">Offline engine</option></select><button id="reload">Re-render</button></div></header>
 <main>
 <div class="title"><div><label for="phrase">Test passage</label><select id="phrase"></select></div>
 <div class="row"><button id="open">Open session</button><input type="file" id="file" accept=".json" hidden><button id="save">Save session</button><button id="reset">Reset score</button><label class="tempo"><input id="bpm" type="number" min="50" max="180" value="80"> BPM</label><span class="meter">4/4</span></div></div>
