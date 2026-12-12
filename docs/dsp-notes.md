@@ -4,6 +4,23 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0116 energy-dependent damping
+
+Start from 11 A. The primary plane has extra amplitude loss k E(t)
+with trial k = 5800 per joule-second. E0(t) is the estimated cycle-averaged
+mechanical energy without the extra loss. Sum twice the squared magnitudes
+of the mass-normalised positive-frequency velocity coefficients with their
+exponential energy decays. This approximation neglects cross terms between
+damped modes and assumes a common slow amplitude scale s on that plane.
+
+With E = s² E0, the solution is s = (1 + 2 k integral(E0))^(-1/2)
+from release to the current time. Evaluate the integral analytically on
+a 0.5 ms grid. Displacement becomes s x and velocity becomes s (v - k E x)
+before combining axes, releasing the load and sensing pickup flux. On the
+upstroke the extra loss falls from 0.99/s at release to 0.044/s at 1 s.
+The secondary plane is unchanged. This single-string trial has no timed
+handoff between takes and uses no recorded audio in the solver.
+
 ## 2026-12-12 - Plan 0115 high E dynamics
 
 Use 09 B near as the control. Test 10 models the derivative of pickup

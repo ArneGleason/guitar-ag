@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0115 high E attack and decay",
-  "status": "Await listening on 10 and 11. Production unchanged. Commit field identifies the verified 0114 baseline.",
-  "updatedAt": "2026-12-12T12:45:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0115-attack.md",
+  "lastTask": "Plan 0116 energy-dependent high E damping",
+  "status": "Await listening on 12 and 13. Production unchanged. Commit field identifies the verified 0115 baseline.",
+  "updatedAt": "2026-12-12T12:56:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0116-energy.md",
   "branch": "codex/0111-string-physics",
-  "commit": "86e23b119a5111b3ee0354869b1c2d05754c1a00",
+  "commit": "8e8388c11142a8d8581d74fdeb38f75b1172e4ad",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Plan 0115 uses 09 B near as the high E upstroke baseline in the offline lab. The combined trial decays too quickly on the downstroke. Await player judgment before transferring any changes to production."
+    "summary": "Plan 0116 compares the same B to the player's separate attack and sustain choices in 11. Downstroke still fades quickly. Await player judgment."
   }
 }

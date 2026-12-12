@@ -7,10 +7,25 @@ import wave
 import numpy as np
 
 from build_physics import DIST, TAKES, rms
-from physics import HIGH, LOW, RATE, SAMPLES, model
+from physics import HIGH, LOW, RATE, SAMPLES, energy_drag, model
 
 
 class PhysicsTests(unittest.TestCase):
+    def test_energy_drag(self):
+        # One mode with E0(t) = exp(-2t) joules and k = 2 per joule-second.
+        poles = np.array([-1+2000j])
+        velocity = np.array([[np.sqrt(.5)]])
+        scale, loss = energy_drag(poles, velocity, 2., 2000, 4001)
+        t = np.arange(len(scale))/2000
+        expected = 1/np.sqrt(3 - 2*np.exp(-2*t))
+        np.testing.assert_allclose(scale, expected)
+        np.testing.assert_allclose(loss, 2*np.exp(-2*t)*expected**2)
+        self.assertTrue(np.all(np.diff(loss) < 0))
+        with self.assertRaises(ValueError):
+            model([HIGH], 'up', energy_loss=-1)
+        with self.assertRaises(ValueError):
+            model([LOW,HIGH], 'up', energy_loss=5800)
+
     def test_field_linear_limit(self):
         # Check release timing and gain through the oversampled path.
         params = dict(release_samples=7, pickup=.19, neck_mode=True)
@@ -54,7 +69,7 @@ class PhysicsTests(unittest.TestCase):
                 expected.update(('quick', 'quickLoss'))
                 expected.update(f'loss{i}' for i in range(1,6))
                 expected.update(('bridgeward','bridgewardNeck','originalNeck'))
-                expected.update(('field','planeLoss','fieldLoss'))
+                expected.update(('field','planeLoss','fieldLoss','energyLoss'))
             self.assertEqual(set(group), expected)
             for version, audio in group.items():
                 with wave.open(io.BytesIO(base64.b64decode(audio))) as w:
@@ -68,6 +83,15 @@ class PhysicsTests(unittest.TestCase):
                 self.assertEqual(x[-1], 0)
                 signals[name,version] = x
         self.assertLess(np.ptp(levels), .01)
+        # Compare with the player's two preferred models, independent of R.
+        new = signals['high-up','energyLoss']
+        attack = signals['high-up','fieldLoss']
+        sustain = signals['high-up','field']
+        peak = lambda x: abs(x[:RATE//20]).max()
+        self.assertLess(abs(20*np.log10(peak(new)/peak(attack))), .3)
+        for start in [1, 2, 3]:
+            window = slice(start*RATE-RATE//10,start*RATE+RATE//10)
+            self.assertLess(abs(20*np.log10(rms(new[window])/rms(sustain[window]))), .8)
         for a,b in [('bridgewardNeck','field'),('planeLoss','fieldLoss')]:
             attack = slice(0, RATE//20)
             self.assertGreater(abs(signals['high-up',b][attack]).max(),

@@ -8,6 +8,9 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added offline tests 12 and 13 for one variable-damping high E pluck
+  against the preferred attack and sustain from test 11. The listening
+  page now displays the version above its title.
 - Added offline high E tests 10 and 11 for pickup response and string
   damping, with an optional R waveform outline. The VST3 is unchanged.
 - Added offline high E pickup and ringing comparisons 08 and 09. The

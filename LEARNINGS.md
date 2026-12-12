@@ -2,6 +2,19 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - Different preferences for the attack and sustain
+
+Arne chose 10 B and preferred 11 A's sustain but 11 B's attack on the
+high E upstroke. Before level matching the peaks of the two 11 renders
+differ by only 0.03 dB. B gets 1.49 dB more fixed gain because it loses
+energy faster in the 30–450 ms matching interval. The dynamics of the
+early body affect perceived punch even with identical pick excitation.
+
+The 0116 trial peaks at -7.1 dBFS like 11 B. At 1, 2 and 3 s the RMS
+differences from 11 A are -0.4, -0.1 and +0.5 dB in 200 ms windows.
+At 1 s the new upstroke is still 2.7 dB above R and the downstroke is
+5.5 dB below R. These are diagnostics. Await listening on both traits.
+
 ## 2026-12-12 - High E attack and first second
 
 Arne chose B in 08 and 09 (near) on high E up. Both 08 attacks lacked

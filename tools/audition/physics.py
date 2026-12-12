@@ -48,8 +48,27 @@ def modes(string, pickup, angle, plane):
     return omega, reaction, loss, force, readout
 
 
+def energy_drag(poles, modal_velocity, coefficient, rate, length):
+    """Slow amplitude and extra loss rate for one plane of a single string.
+
+    Approximate the cycle-averaged mechanical energy by summing modes in
+    mass-normalised coordinates. Each positive pole has a conjugate partner.
+    For undisturbed energy E0 and amplitude scale s, ds/dt = -k E0 s^3.
+    Integrate each exponential analytically on a 0.5 ms control grid.
+    """
+    energy = 2*np.sum(abs(modal_velocity)**2, axis=0)
+    decay = 2*poles.real
+    grid = np.arange(0, length/rate + .0005, .0005)
+    change = np.expm1(np.outer(grid, decay))
+    integral = change @ (energy/decay)
+    power_scale = 1 / (1 + 2*coefficient*integral)
+    loss = coefficient * ((change+1) @ energy) * power_scale
+    time = np.arange(length)/rate
+    return np.interp(time, grid, np.sqrt(power_scale)), np.interp(time, grid, loss)
+
+
 def motion(strings, direction, plane, pickup, shared, muted=(), listen=None, neck_mode=False,
-           primary_loss=0., oversample=1):
+           primary_loss=0., oversample=1, energy_loss=0.):
     """Solve q'' + D q' + K q = 0 after removing the static pick load.
 
     The massless support deflects under total string reaction. Eliminating
@@ -92,7 +111,8 @@ def motion(strings, direction, plane, pickup, shared, muted=(), listen=None, nec
     if np.max(poles.real) >= 0 or np.max(poles.imag) >= RATE*np.pi:
         raise ValueError('Unstable or aliased string')
     initial = np.r_[np.linalg.solve(stiffness, force), np.zeros(count)]
-    weights = np.linalg.solve(vectors, initial) * (sensor @ vectors[count:])
+    excitation = np.linalg.solve(vectors, initial)
+    weights = excitation * (sensor @ vectors[count:])
     positive = poles.imag > 0
     poles, weights = poles[positive], 2*weights[positive]
     # Factor the exact exponential solution into blocks for fast offline evaluation.
@@ -102,12 +122,22 @@ def motion(strings, direction, plane, pickup, shared, muted=(), listen=None, nec
     outer = np.exp(np.outer(starts/rate, poles)) * weights
     inner = np.exp(np.outer(poles, np.arange(block)/rate))
     velocity = (outer @ inner).real.ravel()[:length]
-    if oversample == 1:
+    apply_drag = energy_loss and plane == 0
+    if oversample == 1 and not apply_drag:
         return velocity
     # Each mode's velocity coefficient is its displacement coefficient times
     # its complex pole. Recover excursion without integrating a finite clip.
     position = ((outer/poles) @ inner).real.ravel()[:length]
-    return np.stack((velocity, position))
+    if apply_drag:
+        if energy_loss < 0 or len(strings) != 1:
+            raise ValueError('Energy loss needs a single string and nonnegative damping')
+        # Compute loss from mechanical motion before any pickup weighting.
+        modal_velocity = vectors[count:, positive] * excitation[positive]
+        scale, loss_rate = energy_drag(poles, modal_velocity, energy_loss, rate, length)
+        # d(s*x)/dt includes the change in amplitude as the string settles.
+        velocity = scale * (velocity - loss_rate*position)
+        position *= scale
+    return velocity if oversample == 1 else np.stack((velocity, position))
 
 
 def model(strings, direction, axes=2, shared=False, pickup=NECK, release_samples=19,

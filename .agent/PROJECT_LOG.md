@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0116 tests one energy-dependent loss model against 11 B for attack
+  and 11 A for sustain. Await Arne's high E upstroke verdict on 12 and 13.
 - Plan 0115 carries forward Arne's 08 B and 09 B near preferences. Await
   high E upstroke listening on pickup response and damping in 10 and 11.
 - Plan 0114 follows the dry, nasal high E observation. Tests 08 and 09

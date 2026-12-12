@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guitar AG · String Physics</title>
+<title>Guitar AG · String Physics · 0116</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#eef2f5;--muted:#acb5c2;--line:#333941;--track:#70dfb4}
@@ -66,14 +66,15 @@ summary{cursor:pointer}
 <body>
 <header><div class="row brand"><svg width="34" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M4 16v4M10 10v16M16 4v28M22 9v18M28 14v8M34 17v2"/></svg>Guitar AG <span>/ String Physics</span></div>
 <div class="row"><span class="meta">Clean DI · 44.1 kHz · Mono</span><a id="back" href="Guitar-AG-Audition.html">Performance audition ↗</a></div></header>
-<div class="title"><div><p class="eyebrow">Listening test</p><h1 id="title">One sustained note</h1></div>
+<div class="title"><div><p class="eyebrow">Listening test · 0116</p><h1 id="title">One sustained note</h1></div>
 <div class="row"><select aria-label="Test" id="test">
 <option value="compare">01 · Overall sound</option><option value="pickup">02 · Pickup position</option>
 <option value="axes">03 · String motion</option><option value="pair">04 · Two strings</option>
 <option value="release">05 · High E release</option><option value="decay">06 · High E decay</option>
 <option value="balance">07 · High E balance</option>
 <option value="colour">08 · High E pickup</option><option value="neck">09 · High E ringing</option>
-<option value="field" selected>10 · High E attack</option><option value="sustain">11 · High E sustain</option>
+<option value="field">10 · High E attack</option><option value="sustain">11 · High E sustain</option>
+<option value="punch" selected>12 · Pick attack</option><option value="ring">13 · Let it ring</option>
 </select><select aria-label="Note and stroke" id="note">
 <option value="low-down">Low E · Down</option><option value="low-up">Low E · Up</option>
 <option value="high-up" selected>High E · Up</option><option value="high-down">High E · Down</option>
@@ -98,7 +99,7 @@ summary{cursor:pointer}
 <section class="panel">
 <div class="controls"><button id="play" disabled>▶ Play</button><button id="reset" title="Replay this attack">↶ Restart</button><span id="clock"></span>
 <select id="mode" aria-label="Playback order"><option value="RARB">Auto · R → A → R → B</option><option value="RA">Repeat R → A</option><option value="RB">Repeat R → B</option><option value="AB">Repeat A → B</option><option value="loop">Loop selection</option><option value="once">Play once</option></select>
-<button id="attack" aria-pressed="false" title="Switch between the first 0.8 seconds and the whole note">Attack only</button>
+<button id="attack" aria-pressed="true" title="Switch between the first 0.8 seconds and the whole note">Attack only</button>
 <label class="row">Volume <input id="vol" type="range" min="0" max="100" value="55"></label></div>
 <div id="timeline"><canvas id="plot" aria-label="Click the waveform to seek"></canvas><div id="cursor"></div></div>
 <div id="ticks"></div>
@@ -112,6 +113,7 @@ summary{cursor:pointer}
 <button id="copy">Copy all listening notes</button></div></section>
 <footer><span>Space to play or pause · R, A, B to switch in place · Enter to restart</span><span id="duration"></span></footer>
 <details><summary>What you’re hearing</summary>
+<p>Tests 12 and 13 use the same B. The extra damping in one direction of motion depends on how much energy remains in that vibration. The string rings through one continuous pluck. Both tests use the position-sensitive pickup from 10 B.</p>
 <p>Test 10 starts from 09 B with the pickup closer to the bridge. B varies pickup sensitivity with the string's distance along the sensing direction. Test 11 keeps your chosen pickup response fixed and increases damping in one direction of string motion. The outline shows R's peaks on the same scale as the model.</p>
 <p>Tests 08 and 09 keep the quick release and damping step 3. Test 08 moves the humbucker centre from 23.5% to 19% of the open string length measured from the bridge. Test 09 adds a single spring, mass and damper at the nut. Its resonance near 670 Hz is an experiment, not a measurement of the Wolfgang.</p>
 <p>The real guitar is an EVH Wolfgang Special recorded directly from the neck humbucker. R always uses recorded sound. The two-string reference adds two separate recordings, so it cannot demonstrate physical coupling. A and B are synthesized from scratch.</p>
@@ -122,6 +124,7 @@ summary{cursor:pointer}
 const bank=/*AUDIO*/{}
 const $=id=>document.getElementById(id)
 const choices={
+  energyLoss:['Variable damping','The extra damping eases as the string settles. Same B in tests 12 and 13.'],
   field:['Position-sensitive pickup','The pickup response changes as the string swings toward and away from it.'],
   planeLoss:['Faster damping','Linear pickup. One direction of string motion loses energy faster.'],
   fieldLoss:['Faster damping','Position-sensitive pickup. One direction of string motion loses energy faster.'],
@@ -140,6 +143,10 @@ const choices={
   shared:['Shared bridge','The same two strings pull on one flexible support.']
 }
 const tests={
+  punch:['fieldLoss','energyLoss','A is 11 B. Compare the weight and edge of the first pluck against R. Test 13 plays the full note.',
+    'Does B keep the punch you liked in 11 B? If the attacks sound the same, choose Too close to tell.'],
+  ring:['field','energyLoss','A is 11 A. B is the same take as in 12. Listen past the first half-second and follow the note as it fades.',
+    'Does B keep the sustain of 11 A? Listen for changes in tone as well as how long the note lasts.'],
   field:['bridgewardNeck','field','A is 09 B. Try Attack only and compare the first instant of the pick against R.',
     'Which attack has the weight of R? Does the sound of the string change in a way you like?'],
   sustain:['field','fieldLoss','Use the full note. Listen to how far the sound falls in the first second, then to what keeps ringing.',
@@ -318,7 +325,7 @@ async function load(){
   ready=false
   $('play').disabled=true
   const test=$('test').value, pair=test==='pair'
-  const highOnly=['release','decay','balance','colour','neck','field','sustain'].includes(test)
+  const highOnly=['release','decay','balance','colour','neck','field','sustain','punch','ring'].includes(test)
   $('fieldSettings').hidden=test!=='sustain'
   $('neckSettings').hidden=test!=='neck'
   $('lossSettings').hidden=test!=='balance'
@@ -374,7 +381,7 @@ async function load(){
   } catch(e){$('status').textContent='Audio unavailable. '+e.message}
 }
 $('test').onchange=()=>{
-  if($('test').value==='sustain')$('attack').setAttribute('aria-pressed',false)
+  $('attack').setAttribute('aria-pressed',$('test').value==='punch')
   return load()
 }
 $('note').onchange=$('geometry').onchange=$('response').onchange=load
@@ -408,7 +415,7 @@ for(const v of document.querySelectorAll('.vote button'))v.onclick=()=>{
   votes()
 }
 $('copy').onclick=async()=>{
-  const report=['Guitar AG · 0115']
+  const report=['Guitar AG · 0116']
   for(const [id,v] of Object.entries(record)){
     if(!v.vote&&!v.note)continue
     const [a,b]=v.ids
