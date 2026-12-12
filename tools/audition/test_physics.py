@@ -11,6 +11,15 @@ from physics import HIGH, LOW, RATE, SAMPLES, model
 
 
 class PhysicsTests(unittest.TestCase):
+    def test_field_linear_limit(self):
+        # Check release timing and gain through the oversampled path.
+        params = dict(release_samples=7, pickup=.19, neck_mode=True)
+        linear = model([HIGH], 'up', **params)
+        weak = model([HIGH], 'up', field_gradient=1e-6, **params)
+        self.assertLess(rms((weak-linear)[100:-100])/rms(linear), .0001)
+        with self.assertRaises(ValueError):
+            model([LOW,HIGH], 'up', field_gradient=1600.)
+
     def test_independent_sum(self):
         a = model([LOW], 'up') + model([HIGH], 'up')
         np.testing.assert_allclose(a, model([LOW, HIGH], 'up'), rtol=0, atol=1e-8)
@@ -45,6 +54,7 @@ class PhysicsTests(unittest.TestCase):
                 expected.update(('quick', 'quickLoss'))
                 expected.update(f'loss{i}' for i in range(1,6))
                 expected.update(('bridgeward','bridgewardNeck','originalNeck'))
+                expected.update(('field','planeLoss','fieldLoss'))
             self.assertEqual(set(group), expected)
             for version, audio in group.items():
                 with wave.open(io.BytesIO(base64.b64decode(audio))) as w:
@@ -58,6 +68,13 @@ class PhysicsTests(unittest.TestCase):
                 self.assertEqual(x[-1], 0)
                 signals[name,version] = x
         self.assertLess(np.ptp(levels), .01)
+        for a,b in [('bridgewardNeck','field'),('planeLoss','fieldLoss')]:
+            attack = slice(0, RATE//20)
+            self.assertGreater(abs(signals['high-up',b][attack]).max(),
+                               1.15*abs(signals['high-up',a][attack]).max())
+        for a,b in [('bridgewardNeck','planeLoss'),('field','fieldLoss')]:
+            body = slice(round(.9*RATE),round(1.1*RATE))
+            self.assertLess(rms(signals['high-up',b][body]), .85*rms(signals['high-up',a][body]))
         # Allow independent per-clip gains and 16-bit quantisation.
         for solo, pair in [('real','real'), ('dual','independent')]:
             mix = signals['pair',pair]

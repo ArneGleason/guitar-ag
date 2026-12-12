@@ -40,8 +40,8 @@ button:disabled,select:disabled{opacity:.6;cursor:default}
 #attack[aria-pressed=true]{color:var(--track);border-color:var(--track)}
 #lossSettings{margin:0 0 16px;gap:16px}
 #lossSettings[hidden]{display:none}
-#neckSettings{display:block;margin:0 0 16px}
-#neckSettings[hidden]{display:none}
+#neckSettings,#fieldSettings{display:block;margin:0 0 16px}
+#neckSettings[hidden],#fieldSettings[hidden]{display:none}
 #lossSettings select{margin-left:6px;padding:6px 10px}
 #clock{font:14px Consolas,monospace;color:#d8dde2}
 #plot{width:100%;height:110px;display:block;cursor:pointer;touch-action:none}
@@ -72,13 +72,16 @@ summary{cursor:pointer}
 <option value="axes">03 · String motion</option><option value="pair">04 · Two strings</option>
 <option value="release">05 · High E release</option><option value="decay">06 · High E decay</option>
 <option value="balance">07 · High E balance</option>
-<option value="colour" selected>08 · High E pickup</option><option value="neck">09 · High E ringing</option>
+<option value="colour">08 · High E pickup</option><option value="neck">09 · High E ringing</option>
+<option value="field" selected>10 · High E attack</option><option value="sustain">11 · High E sustain</option>
 </select><select aria-label="Note and stroke" id="note">
 <option value="low-down">Low E · Down</option><option value="low-up">Low E · Up</option>
 <option value="high-up" selected>High E · Up</option><option value="high-down">High E · Down</option>
 <option value="pair" disabled>Both Es · Up</option>
 </select></div></div>
 <p id="focus"></p>
+<label id="fieldSettings" hidden>Pickup response for both takes
+<select id="response"><option value="variable">10 B · Position sensitive</option><option value="linear">10 A · Linear</option></select></label>
 <label id="neckSettings" hidden>Pickup for both takes
 <select id="geometry"><option value="near">08 B · Closer to bridge</option><option value="original">08 A · Original position</option></select></label>
 <div class="row" id="lossSettings" hidden>
@@ -99,6 +102,7 @@ summary{cursor:pointer}
 <label class="row">Volume <input id="vol" type="range" min="0" max="100" value="55"></label></div>
 <div id="timeline"><canvas id="plot" aria-label="Click the waveform to seek"></canvas><div id="cursor"></div></div>
 <div id="ticks"></div>
+<label><input type="checkbox" id="outline"> Show R outline over A and B</label>
 <p class="hint"><span id="now"></span> <span id="order"></span> <span id="status" role="status"></span></p>
 </section>
 <section class="panel notes">
@@ -108,6 +112,7 @@ summary{cursor:pointer}
 <button id="copy">Copy all listening notes</button></div></section>
 <footer><span>Space to play or pause · R, A, B to switch in place · Enter to restart</span><span id="duration"></span></footer>
 <details><summary>What you’re hearing</summary>
+<p>Test 10 starts from 09 B with the pickup closer to the bridge. B varies pickup sensitivity with the string's distance along the sensing direction. Test 11 keeps your chosen pickup response fixed and increases damping in one direction of string motion. The outline shows R's peaks on the same scale as the model.</p>
 <p>Tests 08 and 09 keep the quick release and damping step 3. Test 08 moves the humbucker centre from 23.5% to 19% of the open string length measured from the bridge. Test 09 adds a single spring, mass and damper at the nut. Its resonance near 670 Hz is an experiment, not a measurement of the Wolfgang.</p>
 <p>The real guitar is an EVH Wolfgang Special recorded directly from the neck humbucker. R always uses recorded sound. The two-string reference adds two separate recordings, so it cannot demonstrate physical coupling. A and B are synthesized from scratch.</p>
 <p>Each clip has one fixed gain matched over 30–450 ms. Its natural decay is left intact. The short high-E downstroke uses 3.85 seconds of available audio. Onsets are aligned to the original pick markers. There’s no pitch correction, automatic phrasing, amp, added pick noise or reverb.</p>
@@ -117,8 +122,11 @@ summary{cursor:pointer}
 const bank=/*AUDIO*/{}
 const $=id=>document.getElementById(id)
 const choices={
+  field:['Position-sensitive pickup','The pickup response changes as the string swings toward and away from it.'],
+  planeLoss:['Faster damping','Linear pickup. One direction of string motion loses energy faster.'],
+  fieldLoss:['Faster damping','Position-sensitive pickup. One direction of string motion loses energy faster.'],
   bridgeward:['Pickup closer to bridge','Same damping and pluck, with the humbucker about 29 mm closer to the bridge.'],
-  bridgewardNeck:['Flexible nut support','Same pickup as A. The string can transfer energy into a vibrating support.'],
+  bridgewardNeck:['Flexible nut support','Pickup closer to the bridge. The string transfers energy into a vibrating support.'],
   originalNeck:['Flexible nut support','Original pickup position. Only the support at the nut changes.'],
   real:['Wolfgang DI','Real neck humbucker. One pick, left to ring.'],
   mix:['Wolfgang · two takes','Low E and high E recorded separately, then added.'],
@@ -132,6 +140,10 @@ const choices={
   shared:['Shared bridge','The same two strings pull on one flexible support.']
 }
 const tests={
+  field:['bridgewardNeck','field','A is 09 B. Try Attack only and compare the first instant of the pick against R.',
+    'Which attack has the weight of R? Does the sound of the string change in a way you like?'],
+  sustain:['field','fieldLoss','Use the full note. Listen to how far the sound falls in the first second, then to what keeps ringing.',
+    'Which settles like R? If you preferred 10 A, select Linear above to hear the same damping change with that pickup.'],
   colour:['loss3','bridgeward','A is the midpoint from test 07. Only the pickup position changes. Listen to the vowel quality of the note.',
     'Does either take have the nasal tone you hear in R? Ignore the length of the sustain for now.'],
   neck:['bridgeward','bridgewardNeck','Listen past the pluck. The pickup stays put across A and B. Only B has a flexible support at the nut.',
@@ -176,12 +188,14 @@ function pairIds(){
   const test=$('test').value
   if(test==='balance')return [$('lossA').value,$('lossB').value]
   if(test==='neck' && $('geometry').value==='original')return ['loss3','originalNeck']
+  if(test==='sustain' && $('response').value==='linear')return ['bridgewardNeck','planeLoss']
   return tests[test].slice(0,2)
 }
 function key(){
   const test=$('test').value, base=test+' / '+$('note').value
   if(test==='balance')return base+' / '+pairIds().map(id=>lossIds.indexOf(id)).join(' vs ')
   if(test==='neck')return base+' / '+$('geometry').value
+  if(test==='sustain')return base+' / '+$('response').value
   return base
 }
 const entry=()=>record[key()]??={vote:'',note:'',ids:pairIds()}
@@ -196,18 +210,25 @@ function paint(){
   const canvas=$('plot'), c=canvas.getContext('2d')
   const w=canvas.width=Math.round(canvas.clientWidth*devicePixelRatio)
   const h=canvas.height=Math.round(canvas.clientHeight*devicePixelRatio)
-  const data=clips[selected].getChannelData(0)
   c.fillStyle='#30383f'
   for(let i=1;i<duration;i++)c.fillRect(i*w/duration,0,1,h)
   c.fillRect(0,h/2,w,1)
-  c.fillStyle=getComputedStyle($(selected)).getPropertyValue('--tint')
-  for(let p=0;p<w;p++){
-    let lo=0,hi=0
-    for(let j=Math.floor(p*data.length/w);j<Math.floor((p+1)*data.length/w);j++){
-      lo=Math.min(lo,data[j]); hi=Math.max(hi,data[j])
+  function trace(id,outline){
+    const data=clips[id].getChannelData(0)
+    c.fillStyle=outline?'#effff7':getComputedStyle($(id)).getPropertyValue('--tint')
+    for(let p=0;p<w;p++){
+      let lo=0,hi=0
+      for(let j=Math.floor(p*data.length/w);j<Math.floor((p+1)*data.length/w);j++){
+        lo=Math.min(lo,data[j]); hi=Math.max(hi,data[j])
+      }
+      if(outline){
+        c.fillRect(p,(.5-hi)*h,1,devicePixelRatio)
+        c.fillRect(p,(.5-lo)*h,1,devicePixelRatio)
+      }else c.fillRect(p,(.5-hi)*h,1,Math.max(1,(hi-lo)*h))
     }
-    c.fillRect(p,(.5-hi)*h,1,Math.max(1,(hi-lo)*h))
   }
+  trace(selected,false)
+  if(selected!=='R' && $('outline').checked)trace('R',true)
 }
 function choose(id,manual=true){
   selected=id
@@ -297,7 +318,8 @@ async function load(){
   ready=false
   $('play').disabled=true
   const test=$('test').value, pair=test==='pair'
-  const highOnly=['release','decay','balance','colour','neck'].includes(test)
+  const highOnly=['release','decay','balance','colour','neck','field','sustain'].includes(test)
+  $('fieldSettings').hidden=test!=='sustain'
   $('neckSettings').hidden=test!=='neck'
   $('lossSettings').hidden=test!=='balance'
   for(const [left,right] of [['lossA','lossB'],['lossB','lossA']])
@@ -320,6 +342,11 @@ async function load(){
   votes()
   for(const [i,id] of [pair?'mix':'real',a,b].entries()){
     const el=$(names[i])
+    if(id==='bridgewardNeck' && test!=='neck'){
+      el.querySelector('strong').textContent='Linear pickup'
+      el.querySelector('small').textContent='09 B with the flexible nut. Pickup sensitivity stays constant as the string moves.'
+      continue
+    }
     el.querySelector('strong').textContent=choices[id][0]
     el.querySelector('small').textContent=choices[id][1]
   }
@@ -346,7 +373,12 @@ async function load(){
     resumeAfterLoad=false
   } catch(e){$('status').textContent='Audio unavailable. '+e.message}
 }
-$('test').onchange=$('note').onchange=$('geometry').onchange=load
+$('test').onchange=()=>{
+  if($('test').value==='sustain')$('attack').setAttribute('aria-pressed',false)
+  return load()
+}
+$('note').onchange=$('geometry').onchange=$('response').onchange=load
+$('outline').onchange=paint
 $('lossA').onchange=$('lossB').onchange=load
 $('restore').onclick=()=>{setDefaults();return load()}
 $('attack').onclick=()=>{
@@ -376,7 +408,7 @@ for(const v of document.querySelectorAll('.vote button'))v.onclick=()=>{
   votes()
 }
 $('copy').onclick=async()=>{
-  const report=['Guitar AG · 0114']
+  const report=['Guitar AG · 0115']
   for(const [id,v] of Object.entries(record)){
     if(!v.vote&&!v.note)continue
     const [a,b]=v.ids

@@ -104,6 +104,14 @@ def build(root, exe):
                     groups[key][label] = model([replace(HIGH, extra_loss=.006)],
                                                direction, release_samples=7,
                                                pickup=pickup, neck_mode=neck_mode)[:n]
+                # Keep test 09 B as the fourth corner of a two-by-two trial.
+                for label, gradient, loss in [('field', 1600., 0.),
+                                              ('planeLoss', 0., .60),
+                                              ('fieldLoss', 1600., .60)]:
+                    groups[key][label] = model([replace(HIGH, extra_loss=.006)],
+                                               direction, release_samples=7,
+                                               pickup=.190, neck_mode=True,
+                                               field_gradient=gradient, primary_loss=loss)[:n]
 
     # No staggering, tuning correction or processing on individual captures.
     # Preserve their recorded relative level. The physical sum uses the same

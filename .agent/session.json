@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0114 high E pickup and mechanical support",
-  "status": "Await listening on 08 and 09. Production unchanged. Commit field identifies the verified 0113 baseline.",
-  "updatedAt": "2026-12-12T12:26:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0114-colour.md",
+  "lastTask": "Plan 0115 high E attack and decay",
+  "status": "Await listening on 10 and 11. Production unchanged. Commit field identifies the verified 0114 baseline.",
+  "updatedAt": "2026-12-12T12:45:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0115-attack.md",
   "branch": "codex/0111-string-physics",
-  "commit": "d441d3630181709185ff357c58f9253a1c4f5bb1",
+  "commit": "86e23b119a5111b3ee0354869b1c2d05754c1a00",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Plan 0105's low-E candidate and Plan 0106's de-click remain accepted, but the actual low-E reference comparison is newly prepared. Plan 0108's aggregate-matched high E was rejected as dark/flat. Plan 0109 keeps production brightness and tests only mild fixed-Hz upper-partial decay; await low/high reference listening before production or more capture."
+    "summary": "Plan 0115 uses 09 B near as the high E upstroke baseline in the offline lab. The combined trial decays too quickly on the downstroke. Await player judgment before transferring any changes to production."
   }
 }

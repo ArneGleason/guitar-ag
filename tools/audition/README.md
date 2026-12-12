@@ -18,7 +18,14 @@ then use **Copy all listening notes** before closing. Notes stay in the tab.
 Single-string R is an actual Wolfgang recording. The paired R is an aligned
 sum of separate upstrokes. It contains no live interaction between the takes.
 
-The page opens on **08 · High E pickup**. A is step 3 from 07. B moves
+The page opens on **10 · High E attack**, high E up. A is 09 B near.
+B changes how the pickup responds to string excursion. Try **Attack only**.
+**Show R outline** draws the recording's peaks over A or B at the same scale.
+**11 · High E sustain** returns to the full note. Choose 10 A or 10 B as
+the pickup for both clips. Only B increases damping along one axis. Compare
+the first second, then the tail. Each pickup gets separate notes.
+
+In **08 · High E pickup**, A is step 3 from 07. B moves
 the pickup toward the bridge. Listen for the vowel quality at the start.
 In **09 · High E ringing**, choose either position from 08 for both
 takes. Only B adds a flexible, lossy support at the nut. Leave Attack only

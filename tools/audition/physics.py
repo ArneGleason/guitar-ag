@@ -48,7 +48,8 @@ def modes(string, pickup, angle, plane):
     return omega, reaction, loss, force, readout
 
 
-def motion(strings, direction, plane, pickup, shared, muted=(), listen=None, neck_mode=False):
+def motion(strings, direction, plane, pickup, shared, muted=(), listen=None, neck_mode=False,
+           primary_loss=0., oversample=1):
     """Solve q'' + D q' + K q = 0 after removing the static pick load.
 
     The massless support deflects under total string reaction. Eliminating
@@ -59,6 +60,8 @@ def motion(strings, direction, plane, pickup, shared, muted=(), listen=None, nec
     angle = np.deg2rad(53 if direction == 'down' else -38)
     sections = [modes(s, pickup, angle, plane) for s in strings]
     w, g, loss, force, sensor = map(np.concatenate, zip(*sections))
+    if plane == 0:
+        loss += primary_loss
     ids = np.concatenate([np.full(len(m[0]), i) for i, m in enumerate(sections)])
     force[np.isin(ids, muted)] = 0
     if listen is not None:
@@ -94,17 +97,41 @@ def motion(strings, direction, plane, pickup, shared, muted=(), listen=None, nec
     poles, weights = poles[positive], 2*weights[positive]
     # Factor the exact exponential solution into blocks for fast offline evaluation.
     block = 512
-    starts = np.arange(0, SAMPLES, block)
-    outer = np.exp(np.outer(starts/RATE, poles)) * weights
-    inner = np.exp(np.outer(poles, np.arange(block)/RATE))
-    return (outer @ inner).real.ravel()[:SAMPLES]
+    rate, length = RATE*oversample, SAMPLES*oversample
+    starts = np.arange(0, length, block)
+    outer = np.exp(np.outer(starts/rate, poles)) * weights
+    inner = np.exp(np.outer(poles, np.arange(block)/rate))
+    velocity = (outer @ inner).real.ravel()[:length]
+    if oversample == 1:
+        return velocity
+    # Each mode's velocity coefficient is its displacement coefficient times
+    # its complex pole. Recover excursion without integrating a finite clip.
+    position = ((outer/poles) @ inner).real.ravel()[:length]
+    return np.stack((velocity, position))
 
 
-def model(strings, direction, axes=2, shared=False, pickup=NECK, release_samples=19, **kwargs):
+def model(strings, direction, axes=2, shared=False, pickup=NECK, release_samples=19,
+          field_gradient=0., **kwargs):
     if release_samples < 3:
         raise ValueError('Pick release needs at least three samples')
-    v = sum(motion(strings, direction, axis, pickup, shared, **kwargs)
+    if field_gradient and (len(strings) != 1 or strings[0].flux != 1.):
+        raise ValueError('Field trial needs a single string with unit flux scale')
+    factor = 4 if field_gradient else 1
+    v = sum(motion(strings, direction, axis, pickup, shared, oversample=factor, **kwargs)
             for axis in range(axes))
     # A short, smooth release of the pick load instead of an instantaneous step.
     release = np.hanning(release_samples)
-    return np.convolve(v, release/release.sum())[:SAMPLES]
+    if not field_gradient:
+        return np.convolve(v, release/release.sum())[:SAMPLES]
+
+    # Same release times at 4x. Prior to release the loaded string is still
+    # and holds its initial displacement. Apply the pickup law after release.
+    taps = np.zeros((release_samples-1)*factor+1)
+    taps[::factor] = release/release.sum()
+    velocity = np.convolve(v[0], taps)[:len(v[0])]
+    position = np.convolve(np.pad(v[1], (len(taps)-1, 0), mode='edge'), taps, 'valid')
+    # Trial flux derivative along the effective sensing direction, per metre.
+    voltage = velocity * np.exp(field_gradient * position)
+    t = np.arange(-96, 97)
+    kernel = .22*np.sinc(.22*t)*np.kaiser(len(t), 8.)
+    return np.convolve(voltage, kernel/kernel.sum(), mode='same')[::factor]

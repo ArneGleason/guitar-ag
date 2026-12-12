@@ -4,6 +4,24 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0115 high E dynamics
+
+Use 09 B near as the control. Test 10 models the derivative of pickup
+flux along a single projected displacement x as exp(1600 x), x in metres.
+The trial voltage is this instantaneous sensitivity times projected
+velocity. Both coordinates use the same two-axis and coil weights.
+Recover displacement from the velocity coefficients divided by their
+complex poles. During the seven-sample release, the pre-release position
+is the static deflection and the pre-release velocity is zero. Evaluate
+at 4x with the original tap spacing, then low-pass before decimation.
+This effective field gradient is a hypothesis for one plain string.
+
+In 11 add 0.60 per second to primary-plane modal losses before coupling
+to the neck. Keep the other plane and nut damper unchanged. Render both
+pickup responses so this test is independent of the vote in 10. Matching
+body RMS gives a faster-decaying clip more gain, which can also raise
+its attack peak. Neither change uses the recording to drive the synthesis.
+
 ## 2026-12-12 - Plan 0114 pickup and mechanical support
 
 Hold step 3 and the seven-sample release fixed. In 08 move only the

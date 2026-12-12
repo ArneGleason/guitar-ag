@@ -2,6 +2,25 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - High E attack and first second
+
+Arne chose B in 08 and 09 (near) on high E up. Both 08 attacks lacked
+weight and both 09 notes lingered too long. The plot uses one fixed scale.
+After matching 30–450 ms RMS, the first 50 ms peak and the 900–1100 ms
+RMS in dBFS were as follows.
+
+| Upstroke | Peak | Peak time | Around 1 s |
+| --- | ---: | ---: | ---: |
+| Wolfgang | -7.6 | 8.9 ms | -30.9 |
+| 09 B near | -10.6 | 33.2 ms | -25.8 |
+| 10 B | -8.5 | 2.9 ms | -27.8 |
+| 11 B variable | -7.1 | 2.9 ms | -30.5 |
+| 11 B linear | -9.6 | 30.2 ms | -28.4 |
+
+The combined trial peaks earlier and is already 2.8 dB quieter than R
+around 2 s. On the downstroke it is 7.3 dB quieter around 1 s. The previous
+09 B was already 1.9 dB quieter there. Keep these parameters provisional.
+
 ## 2026-12-12 - Dry, nasal high E reference
 
 The player liked steps 2 and 4 in 07 but chose neither. Both missed

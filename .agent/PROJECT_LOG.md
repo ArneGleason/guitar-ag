@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0115 carries forward Arne's 08 B and 09 B near preferences. Await
+  high E upstroke listening on pickup response and damping in 10 and 11.
 - Plan 0114 follows the dry, nasal high E observation. Tests 08 and 09
   isolate pickup geometry and mechanical loss at the nut. Await listening.
 - Plan 0113 follows the high E upstroke verdict with adjustable damping

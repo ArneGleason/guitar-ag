@@ -8,6 +8,8 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added offline high E tests 10 and 11 for pickup response and string
+  damping, with an optional R waveform outline. The VST3 is unchanged.
 - Added offline high E pickup and ringing comparisons 08 and 09. The
   second test works at either pickup position. No plug-in changes.
 - Added String Physics test 07 with seven high E damping settings and
