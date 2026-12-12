@@ -85,16 +85,18 @@ function stopBlind(){
   for(const c of cards)c.listen.setAttribute('aria-pressed',false)
   $('sequence').textContent='▶ Play all'
 }
+function decodedBuffer(bank,group,id,processed){
+  const key=JSON.stringify([bank===identityBank,group,id,processed])
+  if(!cache.has(key)){
+    const bytes=Uint8Array.from(atob(bank[group][id][processed]),c=>c.charCodeAt(0))
+    cache.set(key,ctx.decodeAudioData(bytes.buffer))
+  }
+  return cache.get(key)
+}
 async function blindBuffer(state,i){
   const processed=$('processing').value==='compressed'?1:0
   const part=$('window').value
-  const id=state.ids[i]
-  const key=JSON.stringify([state.group,id,processed])
-  if(!cache.has(key)){
-    const bytes=Uint8Array.from(atob(identityBank[state.group][id][processed]),c=>c.charCodeAt(0))
-    cache.set(key,ctx.decodeAudioData(bytes.buffer))
-  }
-  const full=await cache.get(key)
+  const full=await decodedBuffer(identityBank,state.group,state.ids[i],processed)
   if(part==='whole')return full
   const first=part==='first',rate=full.sampleRate
   const start=first?0:Math.round(.35*rate)

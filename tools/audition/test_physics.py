@@ -9,7 +9,7 @@ import numpy as np
 from build_physics import DIST, TAKES, rms
 from physics import HIGH, LOW, LENGTH, NECK, RATE, SAMPLES, energy_drag, model, system
 from pick import Stroke, contact, pluck
-from identity import COUNT, FRETTED, fretted
+from identity import COUNT, FRETTED, PLACEMENT, POSITIONS, fretted
 
 
 class PhysicsTests(unittest.TestCase):
@@ -40,6 +40,34 @@ class PhysicsTests(unittest.TestCase):
             self.assertEqual(length, 2*short)
             self.assertAlmostEqual(octave.hz, 2*string.hz, places=10)
             self.assertEqual(octave.stiffness, 4*string.stiffness)
+
+    @unittest.skipUnless((DIST/'Guitar-AG-Physics.html').exists(), 'Build the listening page first')
+    def test_placement_bank(self):
+        page = (DIST/'Guitar-AG-Physics.html').read_text(encoding='utf8')
+        trials = json.loads(page.split('const placementBank=',1)[1].splitlines()[0])
+        if not trials:
+            self.assertNotIn('Guitar-TECHS DI',page.split('const identityBank=',1)[1].splitlines()[0])
+            self.skipTest('Build with P1 for placement comparisons')
+        self.assertEqual(set(trials), {item[0] for item in PLACEMENT})
+        self.assertTrue(set(trials).isdisjoint(item[0] for item in FRETTED))
+        self.assertEqual(set(POSITIONS.values()),{(x,y) for x in (.07,.14) for y in (.06,.19)})
+        for group in trials.values():
+            self.assertEqual(set(group), set(POSITIONS)|{'Recorded DI'})
+            self.assertEqual(len({clip for pair in group.values() for clip in pair}),10)
+            levels = []
+            for pair in group.values():
+                for i,clip in enumerate(pair):
+                    with wave.open(io.BytesIO(base64.b64decode(clip))) as w:
+                        self.assertEqual((w.getframerate(),w.getnchannels(),w.getsampwidth()),(RATE,1,2))
+                        self.assertEqual(w.getnframes(),COUNT)
+                        x = np.frombuffer(w.readframes(COUNT),'<i2')/32768.
+                    self.assertEqual((x[0],x[-1]),(0,0))
+                    self.assertLess(abs(x).max(),.86)
+                    levels.append(20*np.log10(rms(x[1323:19845])))
+                    if i == 0:
+                        first = np.flatnonzero(abs(x)>=.1*abs(x).max())[0]
+                        self.assertLessEqual(abs(first-round(.007*RATE)),2)
+            self.assertLess(np.ptp(levels),.01)
 
     @unittest.skipUnless((DIST/'Guitar-AG-Physics.html').exists(), 'Build the listening page first')
     def test_identity_bank(self):

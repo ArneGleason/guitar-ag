@@ -4,6 +4,20 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0118 spatial cancellation
+
+Cross pick distances of 14% and 7% of open scale with pickup centres
+at 19% and 6% from the saddle. Keep the moving stroke, two coil footprints,
+fret, loss and both vibration planes fixed for each pitch. The closer pick
+changes the initial modal excitation. The closer pickup changes only
+which movements reach the output. No change to the mechanical solver.
+
+For D3, F3, B3 and F#4 include previously unused Guitar-TECHS P1 excerpts.
+Pad the start of each 1.5 s trial so the first crossing of 10% of absolute
+peak lands at 7 ms. Retain the natural lead-in. Apply the same offline
+matching and optional compression as 0117 after alignment. Neither
+operation touches the production instrument or older comparisons.
+
 ## 2026-12-12 - Plan 0117 moving pick and fretted controls
 
 The static release and moving pick use the same mass-normalised two-axis

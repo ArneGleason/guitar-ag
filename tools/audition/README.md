@@ -12,9 +12,25 @@ Run **StringPhysics.cmd** or open **dist/Guitar-AG-Physics.html** directly.
 The top of Audition also links to it when available. Restart the local
 launcher to pick up server changes. Performance mode remains separate.
 
+### 0118 · One pluck at a time
+
+Refresh with Ctrl+F5. Press **Play**, then rate each pluck as a possible
+real electric guitar. Use 1 for Yes, 2 for Unsure and 3 for No. Space
+replays the current sound. Rating starts the next unrated clip by default.
+Turn off **Play next after rating** for manual navigation. Use the bars
+or arrows to revisit a clip. Keep the listening mode consistent if possible.
+The report records the modes heard before each vote.
+
+The shuffled run contains 20 clips on four fresh pitches. Both halves
+include each condition twice. **Reveal results** locks all 20 ratings and
+shows counts. Select a bar to review a source and add a separate follow-up.
+**Copy all listening notes** includes rated sources even on a partial run.
+Copy before refreshing. The page needs the private Guitar-TECHS P1 file
+for this run. Without it the earlier groups open directly.
+
 ### 0117 · Guitar identity
 
-Press Ctrl+F5 to reload. Begin with **Play all** or Space. Use 1, 2 and 3
+Select **Earlier tests**. Begin with **Play all** or Space. Use 1, 2 and 3
 to replay individual clips. Rate each one independently as a plausible
 electric guitar. Use **Compressed** on the same group before revealing.
 Try the first 100 ms or the sustain from 350 ms to isolate what gives

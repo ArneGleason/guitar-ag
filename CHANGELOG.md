@@ -8,6 +8,9 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added a shuffled single-clip listening pass with four fresh fretted
+  notes, crossed pick and pickup positions, and recorded DI controls.
+  Source reveal preserves the original votes and notes for review.
 - Added Guitar identity to the offline listening page. Blind ratings cover
   open and fretted notes, dry and compressed playback, attack and sustain.
   A flexible moving pick now drives both axes through contact and release.

@@ -21,6 +21,21 @@ FRETTED = [
     ('A2 · Low E, fret 5', 19.954, 40, 5),
 ]
 
+# A separate set of notes, with frets on and off the near-quarter-length
+# pickup node. Times in seconds in the original P1 direct input recording.
+PLACEMENT = [
+    ('D3 · A fret 5', 111.961, 45, 5),
+    ('F3 · D fret 3', 195.964, 50, 3),
+    ('B3 · G fret 4', 292.020, 55, 4),
+    ('F#4 · B fret 7', 395.973, 59, 7),
+]
+POSITIONS = {
+    'Original': (.14, .19),
+    'Pick closer': (.07, .19),
+    'Pickup closer': (.14, .06),
+    'Both closer': (.07, .06),
+}
+
 
 def reference(path, onset, hz):
     # Windowed-sinc 48 -> 44.1 kHz conversion with pre/post context.
@@ -93,6 +108,29 @@ def prepare(sources, encode):
             x[-661:] *= np.linspace(1,0,661)
             pair[i] = encode(gain*x)
     return signals
+
+
+def placement_trials(root, encode):
+    path = root/'extracted/P1_singlenotes/audio/directinput/directinput_allsinglenotes.wav'
+    if not path.is_file():
+        return {}
+    result = {}
+    for title, onset, midi, fret in PLACEMENT:
+        string, length = fretted(midi, fret)
+        sources = {'Recorded DI': reference(path, onset, string.hz)}
+        for name, (pick, pickup) in POSITIONS.items():
+            sources[name] = pluck(string, 'down', COUNT, length=length,
+                                  pickup=pickup, stroke=Stroke(pick=pick))
+        # Remove a systematic start-time cue. Keep the natural lead-in
+        # and add silence so the first 10% peak crossing is at 7 ms.
+        for name, x in sources.items():
+            first = np.flatnonzero(abs(x) >= .10*abs(x).max())[0]
+            delay = round(.007*RATE)-first
+            if delay < 0:
+                raise ValueError(f'Check placement onset for {title}, {name}')
+            sources[name] = np.pad(x, (delay,0))[:COUNT]
+        result[title] = prepare(sources, encode)
+    return result
 
 
 def trials(groups, root, encode):

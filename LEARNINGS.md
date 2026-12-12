@@ -2,6 +2,26 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - First identity verdict and the bridge-side pick
+
+In 0117 Arne marked both static and moving versions Unsure for both
+open Es and No for all five scored fretted comparisons. Each corresponding
+recording got Yes. Three of the seven scored rows were edited after reveal.
+D4 had no votes and ambiguous clip numbers, so retain only the observation
+of a distinct warm, saturated twang. The E3 on A had a sense of displacement
+in the real pluck. Arne could recognize the recurring set partway through.
+
+All three modeled strengths were Unsure. In the high E position trial,
+bridge side was Yes, middle Unsure and neck side No. This is one positive
+example. Test whether it transfers to other strings before adopting it.
+
+The modeled humbucker at 19% of open scale falls around 25.36% of the
+speaking length at fret 5. The fourth mode has a node at 25%. On the
+new D3 the early fourth harmonic was about 31 dB below the strongest
+of the first five harmonics for the original geometry and 3 dB below
+with the pickup alone moved closer to the bridge (10–95 ms Hann window).
+This verifies a sizable change to test. Arne's listening determines value.
+
 ## 2026-12-12 - Recognizable electric guitar character
 
 Arne still identifies the modeled string as synthetic. Treat earlier

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from identity import TECHS, trials
+from identity import TECHS, placement_trials, trials
 from physics import HIGH, LOW, NECK, RATE, SAMPLES, model
 
 HERE = Path(__file__).resolve().parent
@@ -162,6 +162,9 @@ def main():
         raise ValueError('Missing blind trials slot')
     page = page.replace('/*TRIALS*/{}',json.dumps(identity,separators=(',',':')))
     page = page.replace('/*IDENTITY_JS*/', (HERE/'identity.js').read_text(encoding='utf8'))
+    placement = placement_trials(args.techs_root, encode)
+    page = page.replace('/*PLACEMENT*/{}',json.dumps(placement,separators=(',',':')))
+    page = page.replace('/*PLACEMENT_JS*/', (HERE/'placement.js').read_text(encoding='utf8'))
     DIST.mkdir(exist_ok=True)
     target = DIST/'Guitar-AG-Physics.html'
     target.write_text(page,encoding='utf8',newline='\n')

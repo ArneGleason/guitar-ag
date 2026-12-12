@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0117 blind guitar identity and moving pick",
-  "status": "Await blind listening. Production unchanged. Commit field identifies the verified 0116 baseline.",
-  "updatedAt": "2026-12-12T13:10:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0117-identity.md",
+  "lastTask": "Plan 0118 independent pick and pickup placement",
+  "status": "Await the mixed listening run. Production unchanged. Commit field identifies the verified 0117 baseline.",
+  "updatedAt": "2026-12-12T14:53:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0118-placement.md",
   "branch": "codex/0111-string-physics",
-  "commit": "2edd9637f8a773ae90c425994f46b0651ebd9f06",
+  "commit": "360332b577eaaa96a3a2973438524f51d5035f5e",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Plan 0117 tests electric guitar character across notes with static and moving picks. Await Arne's independent ratings before adding dynamic tension or transferring changes to production."
+    "summary": "Test whether the 0117 bridge-side preference transfers across notes. Single-clip judgments, no reveal until the end. Await Arne's verdict."
   }
 }

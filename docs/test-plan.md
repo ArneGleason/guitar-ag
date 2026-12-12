@@ -4,6 +4,14 @@
 
 This document defines the basic manual and technical checks needed as the project evolves.
 
+## Plan 0118 - Single-clip listening
+
+- [ ] Rate the shuffled clips individually. Check replay and previous clip.
+      Begin dry. Log any impression of displacement, twang or artificiality.
+- [ ] Reveal after the last vote. Review ratings by pick and pickup position
+      across pitches. Check follow-up notes leave the original votes intact.
+- [ ] Copy the report and confirm earlier listening groups still play.
+
 ## Plan 0117 - Blind identity listening
 
 - [ ] In Guitar identity play the fretted D4 and both open Es. Rate each

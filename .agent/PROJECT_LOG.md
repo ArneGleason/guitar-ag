@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0118 follows the bridge-side Yes and identical static and moving
+  verdicts. Test pick and pickup position separately in a blind mixed run.
 - Plan 0117 shifts to blind judgments of electric guitar character. The
   offline page compares compliant pick contact and static release against
   DI recordings from two collections. Await listening before further DSP.
