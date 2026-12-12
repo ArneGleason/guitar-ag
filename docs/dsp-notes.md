@@ -4,6 +4,13 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0113 high E damping steps
+
+Test 07 uses the seven-sample release throughout. Step s adds
+0.002 × s × (n² − 1) per second to the amplitude loss in both axes.
+The renderer solves each intermediate setting independently. Steps 0
+and 6 reuse the old 06 A and B WAVs. No production DSP changes.
+
 ## 2026-12-12 - Plan 0112 offline high E
 
 Test 05 shortens the normalised Hann release of the static pick load from

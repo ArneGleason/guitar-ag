@@ -43,6 +43,7 @@ class PhysicsTests(unittest.TestCase):
             expected = {'real','shared','independent'} if name=='pair' else {'real','bare','moved','single','dual'}
             if name.startswith('high-'):
                 expected.update(('quick', 'quickLoss'))
+                expected.update(f'loss{i}' for i in range(1,6))
             self.assertEqual(set(group), expected)
             for version, audio in group.items():
                 with wave.open(io.BytesIO(base64.b64decode(audio))) as w:
@@ -73,6 +74,11 @@ class PhysicsTests(unittest.TestCase):
             old, quick, loss = [signals[key,s] for s in ('dual','quick','quickLoss')]
             self.assertGreater(upper(quick,0,1103), upper(old,0,1103))
             self.assertLess(upper(loss,RATE,RATE//4), upper(quick,RATE,RATE//4))
+            ladder = [quick, *(signals[key,f'loss{i}'] for i in range(1,6)), loss]
+            early = [upper(x,0,1103) for x in ladder]
+            self.assertLess(max(early)/min(early), 1.05)
+            body = [upper(x,round(.35*RATE),round(.30*RATE)) for x in ladder]
+            self.assertTrue(np.all(np.diff(body)<0), (key,body))
 
 
 if __name__ == '__main__':

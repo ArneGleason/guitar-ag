@@ -38,6 +38,9 @@ button:disabled,select:disabled{opacity:.6;cursor:default}
 #play{background:var(--track);color:#101417;font-size:16px;border:0;width:112px;padding:10px 14px}
 #mode{margin-left:auto}#vol{width:92px;accent-color:var(--track)}
 #attack[aria-pressed=true]{color:var(--track);border-color:var(--track)}
+#lossSettings{margin:0 0 16px;gap:16px}
+#lossSettings[hidden]{display:none}
+#lossSettings select{margin-left:6px;padding:6px 10px}
 #clock{font:14px Consolas,monospace;color:#d8dde2}
 #plot{width:100%;height:110px;display:block;cursor:pointer;touch-action:none}
 #timeline{position:relative;margin:22px 0 0;background:#101417;border-radius:6px;overflow:hidden}
@@ -65,13 +68,20 @@ summary{cursor:pointer}
 <div class="row"><select aria-label="Test" id="test">
 <option value="compare">01 · Overall sound</option><option value="pickup">02 · Pickup position</option>
 <option value="axes">03 · String motion</option><option value="pair">04 · Two strings</option>
-<option value="release" selected>05 · High E release</option><option value="decay">06 · High E decay</option>
+<option value="release">05 · High E release</option><option value="decay">06 · High E decay</option>
+<option value="balance" selected>07 · High E balance</option>
 </select><select aria-label="Note and stroke" id="note">
 <option value="low-down">Low E · Down</option><option value="low-up">Low E · Up</option>
 <option value="high-up" selected>High E · Up</option><option value="high-down">High E · Down</option>
 <option value="pair" disabled>Both Es · Up</option>
 </select></div></div>
 <p id="focus"></p>
+<div class="row" id="lossSettings" hidden>
+<label>A · Damping <select id="lossA"></select></label>
+<label>B · Damping <select id="lossB"></select></label>
+<button id="restore">Reset to 2 &amp; 4</button>
+<small>0 = test 06 A · 6 = test 06 B</small>
+</div>
 <div class="options">
 <button class="card" id="R"><b><kbd>R</kbd>Reference</b><strong></strong><small></small></button>
 <button class="card" id="A"><b><kbd>A</kbd>Model A</b><strong></strong><small></small></button>
@@ -113,6 +123,8 @@ const choices={
   shared:['Shared bridge','The same two strings pull on one flexible support.']
 }
 const tests={
+  balance:['loss2','loss4','Same quick release in both takes. Listen to the first second of ringing. Higher damping lets the brightness fade sooner.',
+    'Which keeps the pluck clear without sounding too bright as it rings? Try step 3 if R falls between A and B.'],
   release:['dual','quick','A is the previous B. Compare the first instant of the high E, then let the whole note ring.',
     'Does the faster release recover the Wolfgang’s pluck, or does it start to sound like a piano string?'],
   decay:['quick','quickLoss','A is the quicker release from test 05. Listen past the attack to how the upper notes fade.',
@@ -126,6 +138,16 @@ const tests={
   pair:['independent','shared','Both notes start together. R is a mix of separate recordings, not a live two-string performance.',
     'Is there a clear improvement when the strings share a bridge? If the change is negligible, choose “Too close to tell”.']
 }
+const lossIds=['quick','loss1','loss2','loss3','loss4','loss5','quickLoss']
+for(const [i,id] of lossIds.entries()){
+  for(const control of ['lossA','lossB'])$(control).add(new Option(String(i),id))
+  if(i>0 && i<6)choices[id]=['Damping '+i+' of 6','Quick release · '+i+'/6 of the extra upper harmonic damping from test 06 B.']
+}
+function setDefaults(){
+  $('lossA').value='loss2'
+  $('lossB').value='loss4'
+}
+setDefaults()
 const ctx=new AudioContext()
 const master=ctx.createGain()
 master.connect(ctx.destination)
@@ -137,8 +159,11 @@ let selected='R', clips={}, nodes=[], running=false, duration=5, start=0, pos=0
 let gen=0, index=0, lastNote='high-up', ready=false, resumeAfterLoad=false
 const record={}, cache=new Map()
 const current=()=>running?Math.min(duration,Math.max(0,ctx.currentTime-start)):pos
-const key=()=>$('test').value+' / '+$('note').value
-const entry=()=>record[key()]??={vote:'',note:''}
+const pairIds=()=>$('test').value==='balance'
+  ?[$('lossA').value,$('lossB').value]:tests[$('test').value].slice(0,2)
+const key=()=>$('test').value+' / '+$('note').value+
+  ($('test').value==='balance'?' / '+pairIds().map(id=>lossIds.indexOf(id)).join(' vs '):'')
+const entry=()=>record[key()]??={vote:'',note:'',ids:pairIds()}
 const order=()=>$('mode').value
 function trackLabel(){
   $('now').textContent=selected+' · '+$(selected).querySelector('strong').textContent+'.'
@@ -251,7 +276,10 @@ async function load(){
   ready=false
   $('play').disabled=true
   const test=$('test').value, pair=test==='pair'
-  const highOnly=test==='release'||test==='decay'
+  const highOnly=test==='release'||test==='decay'||test==='balance'
+  $('lossSettings').hidden=test!=='balance'
+  for(const [left,right] of [['lossA','lossB'],['lossB','lossA']])
+    for(const option of $(left).options)option.disabled=option.value===$(right).value
   const short=$('attack').getAttribute('aria-pressed')==='true'
   const note=$('note')
   if(note.value!=='pair')lastNote=note.value
@@ -261,7 +289,8 @@ async function load(){
   note.value=pair?'pair':lastNote
   note.disabled=pair
   const group=note.value
-  const [a,b,focus,question]=tests[test]
+  const [a,b]=pairIds()
+  const [,,focus,question]=tests[test]
   $('title').textContent=pair?'Two strings together':highOnly?'High E · pick and sustain':'One sustained note'
   $('focus').textContent=focus
   $('question').textContent=question
@@ -296,6 +325,8 @@ async function load(){
   } catch(e){$('status').textContent='Audio unavailable. '+e.message}
 }
 $('test').onchange=$('note').onchange=load
+$('lossA').onchange=$('lossB').onchange=load
+$('restore').onclick=()=>{setDefaults();return load()}
 $('attack').onclick=()=>{
   const button=$('attack')
   button.setAttribute('aria-pressed',button.getAttribute('aria-pressed')!=='true')
@@ -323,10 +354,10 @@ for(const v of document.querySelectorAll('.vote button'))v.onclick=()=>{
   votes()
 }
 $('copy').onclick=async()=>{
-  const report=['Guitar AG · 0112']
+  const report=['Guitar AG · 0113']
   for(const [id,v] of Object.entries(record)){
     if(!v.vote&&!v.note)continue
-    const [a,b]=tests[id.split(' / ')[0]]
+    const [a,b]=v.ids
     report.push(id+' (A = '+a+', B = '+b+') — '+(v.vote||'No preference')+' '+v.note)
   }
   if(report.length===1){$('status').textContent='Choose a result or enter a note first.';return}

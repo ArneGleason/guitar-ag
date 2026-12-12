@@ -2,6 +2,14 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - High E upstroke listening verdict
+
+The player preferred 05 B but found it brighter than the recorded high E.
+06 B sounded closer but duller than the recording. In the first 25 ms the
+two quick-release models had similar power above 3 kHz (1.90% and 1.84%).
+At 350–650 ms they separated to 2.50% and 0.76% respectively. Use the
+full note for the next pass. The player has not judged the downstroke.
+
 ## 2026-12-12 - Separate high E attack from sustained brightness
 
 The player heard a piano-string quality in the stripped low E and preferred

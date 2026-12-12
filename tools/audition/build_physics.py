@@ -91,7 +91,10 @@ def build(root, exe):
                 'dual': model([string], direction)[:n],
             }
             if part == 'high':
-                for label, loss in [('quick', 0.0), ('quickLoss', .012)]:
+                # Re-solve the same physical string at each loss setting.
+                for step in range(7):
+                    label = {0: 'quick', 6: 'quickLoss'}.get(step, f'loss{step}')
+                    loss = .002 * step
                     groups[key][label] = model([replace(HIGH, extra_loss=loss)],
                                                direction, release_samples=7)[:n]
 

@@ -8,6 +8,8 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added String Physics test 07 with seven high E damping settings and
+  separate listening notes for each A/B pairing. Tests 01–06 are unchanged.
 - Added two offline high E tests for release speed and upper harmonic decay
   and an optional 0.8-second attack loop. All 23 previous clips are unchanged.
 - Added Plan 0111's String Physics listening page. Compare a sustained
