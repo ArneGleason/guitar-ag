@@ -2,6 +2,12 @@
 
 Use this file for durable Studio Pattern project events and meaningful workflow decisions. Keep entries short and chronological.
 
+## 2026-12-12
+
+- Plan 0110 added a local VST3 audition host, editable two-bar grid and
+  standalone listening copy. The first feedback requested is the player's
+  preference on pick layers and interpretation of quantized notes.
+
 ## 2026-05-09
 
 - Adopted the Studio Pattern from `the-studio-pattern`.
