@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from harbour import BALANCE, BPM, FRAMES, GAUGES, SCORE, magnetic_area, string_track
+from harbour import BALANCE, BPM, FRAMES, GAUGES, SCORE, TUNING, magnetic_area, string_track
 from identity import POSITIONS, fretted
 from pick import Stroke, pluck
 from physics import RATE
@@ -15,17 +15,17 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DIST = ROOT/'dist'
 CACHE = DIST/'gen2-stems.json'
-LEADS = DIST/'gen2-leads.json'
+LEADS = DIST/'gen2-strings.json'
 
 
 def lead_bank():
-    """Independent Gen 2 plucks for the interpreter's two-bar examples."""
+    """Share a small set of physical string positions across all scores."""
     pick,pickup = POSITIONS['Pickup closer']
     notes = {}
-    # Fifth position. The explicit two-string example keeps A3 and E4
-    # on separate strings. Leave room for a two-semitone bend at 80 BPM.
-    for pitch,index,open_note in [(55,2,50),(57,2,50),(60,3,55),(62,3,55),(64,4,59)]:
-        string,length = fretted(open_note,pitch-open_note)
+    # Include the exact fifth-position lead notes from 0127.
+    frets = ((0,5),(0,5),(0,5,7),(0,5,7,10),(0,5,10),(0,5,10,15))
+    for index,fret in ((i,f) for i,row in enumerate(frets) for f in row):
+        string,length = fretted(TUNING[index],fret)
         takes = []
         for depth in range(0,101,25):
             x = pluck(string,'down',round(3.25*RATE),pickup=pickup,length=length,
@@ -35,8 +35,8 @@ def lead_bank():
                 raise ValueError('Invalid lead pluck')
             pcm = np.rint(x*(32767/peak)).astype('<i2')
             takes.append(dict(peak=peak,pcm=base64.b64encode(pcm).decode('ascii')))
-        notes[pitch] = dict(index=index,takes=takes,
-                            balance=[BALANCE[index],magnetic_area(*GAUGES[index])*.54,1.12])
+        notes.setdefault(index,[]).append(dict(pitch=TUNING[index]+fret,takes=takes,
+                 balance=[BALANCE[index],magnetic_area(*GAUGES[index])*.54,1.12]))
     return notes
 
 
@@ -79,7 +79,8 @@ def main():
     if not args.reuse or not LEADS.exists():
         LEADS.write_text(json.dumps(lead_bank(),separators=(',',':')),encoding='utf8')
     page = (HERE/'controls.html').read_text(encoding='utf8')
-    for key,file in [('STYLE','controls.css'),('MODEL','controls-model.js'),('UI','controls.js')]:
+    for key,file in [('STYLE','controls.css'),('MODEL','controls-model.js'),('UI','controls.js'),
+                     ('CATALOG','catalog.js')]:
         page = page.replace('/*'+key+'*/',(HERE/file).read_text(encoding='utf8'))
     interpreter = (HERE/'performance.mjs').read_text(encoding='utf8').replace('export ','')
     page = page.replace('/*INTERPRETER*/',interpreter)

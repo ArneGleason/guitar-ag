@@ -5,11 +5,49 @@ import {runInNewContext} from 'node:vm'
 
 const model=readFileSync(new URL('controls-model.js',import.meta.url),'utf8')
 const interpreter=readFileSync(new URL('performance.mjs',import.meta.url),'utf8').replaceAll('export ','')
-const api=runInNewContext(interpreter+'\n'+model+'\n;({factory,patch,valid,base,adjust,effective,render,performanceNotes})',{atob,Uint8Array})
+const catalog=readFileSync(new URL('catalog.js',import.meta.url),'utf8')
+const api=runInNewContext([interpreter,catalog,model,';({catalog,factory,patch,valid,base,adjust,effective,render,performanceNotes})'].join('\n'),{atob,Uint8Array})
 const cache=new URL('../../dist/gen2-stems.json',import.meta.url)
 const bank=existsSync(cache)?JSON.parse(readFileSync(cache,'utf8')):null
-const leadFile=new URL('../../dist/gen2-leads.json',import.meta.url)
+const leadFile=new URL('../../dist/gen2-strings.json',import.meta.url)
 const lead=existsSync(leadFile)?{rate:44100,leads:JSON.parse(readFileSync(leadFile,'utf8'))}:null
+
+test('catalog covers six groups with legal string assignments and independent scores',()=>{
+  const groups=new Map(),scores=new Set()
+  const p=api.patch(api.factory[0])
+  for(const [name,d] of api.catalog){
+    groups.set(d.group,(groups.get(d.group)??0)+1)
+    if(!d.events&&!d.sentences)continue
+    const notes=api.performanceNotes(p,name)
+    const ends=Array(6).fill(0)
+    const key=JSON.stringify(notes.map(n=>[n.start,n.pitch,n.end]))
+    assert.ok(!scores.has(key),name)
+    scores.add(key)
+    for(const n of notes){
+      assert.ok(n.start>=ends[n.index]&&n.end>n.start&&n.end<=d.ticks,name)
+      ends[n.index]=n.end
+    }
+    if(d.events){
+      const funky=api.performanceNotes({...p,style:1},name)
+      assert.deepEqual(funky.map(n=>n.pitch),notes.map(n=>n.pitch))
+      assert.ok(funky.some((n,i)=>n.v!==notes[i].v),name)
+    }
+  }
+  assert.equal(groups.size,6)
+  assert.ok([...groups.values()].every(n=>n>=5))
+})
+
+test('catalog loops use their own meters and stay near the reference level',{skip:!lead},()=>{
+  const p=api.patch(api.factory[0])
+  for(const [name,d] of api.catalog){
+    if(!d.events&&!d.sentences)continue
+    const x=api.render(lead,p,name)
+    assert.equal(x.length,Math.round(44100*15*d.ticks/d.bpm),name)
+    assert.ok(rms(x)>.075&&rms(x)<.115,name)
+    assert.equal(x[0],0,name)
+    assert.equal(x.at(-1),0,name)
+  }
+})
 
 test('player style is independent of timing and protects authored notes',()=>{
   const p=api.patch(api.factory[0])

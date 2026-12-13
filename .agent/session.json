@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0127 Gen 2 player styles",
-  "status": "Player styles and lead passages in browser preview. Existing VST3 unchanged. Commit field identifies the verified 0126 baseline.",
-  "updatedAt": "2026-12-12T21:28:50-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0127-player.md",
+  "lastTask": "Plan 0128 Gen 2 demo catalog",
+  "status": "31 demos in the browser preview. Existing VST3 unchanged. Commit field identifies the verified 0127 baseline.",
+  "updatedAt": "2026-12-12T21:46:50-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0128-catalog.md",
   "branch": "codex/0111-string-physics",
-  "commit": "81bcf640918d5590fba200264341c425cde457a5",
+  "commit": "7475e06b13a6136fee3855e943b808e811c859b7",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Gen2.cmd opens the player strip and macro controls. Try blues lead demonstrates the shared interpreter on modeled plucks. Plan 0125 covers the separate real-time engine work."
+    "summary": "Gen2.cmd opens the preview. Choose Group and Demo to compare 31 passages. Plan 0125 covers the separate real-time engine work."
   }
 }

@@ -12,7 +12,8 @@ auditioned through offline renders in String Physics. See the
 [development plan](plans/0125-new-engine.md) and [listening guide](tools/audition/README.md).
 
 The [Gen 2 control preview](plans/0126-controls.md) lets you try the
-workflow on Glass Harbour. Open **Gen2.cmd** after building the preview.
+controls on 31 loops. Open **Gen2.cmd** after building the preview,
+then select a **Group** and **Demo** beside Play.
 
 ## Latest Release
 

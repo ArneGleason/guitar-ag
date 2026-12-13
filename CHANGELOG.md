@@ -8,6 +8,8 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added 27 original loops and Group and Demo menus to the Gen 2
+  preview. All 31 demos share the existing sound and player controls.
 - Added player styles, Expression, Freedom and three lead passages to
   the Gen 2 preview. Try blues lead demonstrates bends, vibrato and a
   held note over a quiet cue. A/B and saved sounds retain player settings.

@@ -4,6 +4,19 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0128 demo catalog
+
+The browser shares 18 modeled string positions at five side-mode depths
+across the score-based demos. It reads the closest position on the
+assigned string at the required rate. Timing is shared across a brush,
+then offsets follow pick order. The next stroke ends the previous
+note on that string. These are independent plucks with short fades.
+Glass Harbour retains its original continuous string renders.
+
+Each new demo has a fixed trim derived from the neutral Written sound
+around 0.095 RMS. Changes in touch, tone and note length remain audible.
+Meter sets loop length and the tempo unit is always the quarter note.
+
 ## 2026-12-12 - Plan 0127 player styles
 
 The Gen 2 browser preview uses the audition interpreter for three lead

@@ -20,9 +20,12 @@
 </header>
 <section class="transport">
 <button id="play" aria-label="Play loop" title="Play or stop · Space"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 2 22 12 5 22Z"/></svg></button>
-<div class="song"><select id="passage" aria-label="Test passage"></select><small id="tempo"></small></div>
+<div class="song">
+<label for="category">Group</label><select id="category"></select>
+<label for="passage">Demo</label><select id="passage"></select>
+</div>
 <div id="strip" aria-label="Play from a chord"><canvas id="waves" width="1040" height="74"></canvas><div id="bars"></div><i id="needle" hidden></i></div>
-<div class="gain"><label for="volume">OUTPUT <span id="gainValue"></span></label><input type="range" id="volume" min="0" max="100" value="55"></div>
+<div class="gain"><small id="tempo"></small><label for="volume">OUTPUT <span id="gainValue"></span></label><input type="range" id="volume" min="0" max="100" value="55"></div>
 </section>
 <section id="player">
 <div class="playerRow">
@@ -52,7 +55,8 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Save preset</button></div>
 </form></dialog>
 <dialog id="guide"><h2>Guitar AG · Gen 2</h2>
-<p>Choose a passage beside Play. Try blues lead switches to Hold the bend with Soulful blues. Choose Written to compare the same notes. The amber line traces performed pitch over the gray written notes. Click the strip to jump to a beat.</p>
+<p>Choose a Group, then a Demo beside Play. Each group remembers your last selection. Switch demos during playback to start a new loop with the same settings. Click the strip to jump to a bar, or a beat in a two-bar solo. Tempo counts quarter notes.</p>
+<p>Try blues lead switches to Hold the bend with Soulful blues. Choose Written to compare the same notes. The amber line traces performed pitch over the gray written notes.</p>
 <p>Player style interprets the notes. Expression shapes vibrato, phrasing and attack. In Hold the bend, Soulful blues at 60% Freedom or more can hold the bend through a quiet cue. One bent string preserves the written bend in every style. Feel adjusts timing and touch independently.</p>
 <p>Start with a preset. Drag a dial up or down, or use its arrow keys. Hold Shift for fine movement. Double-click a dial to return it to its starting value.</p>
 <p>Open a dial’s detail panel to refine its settings. An amber dot marks a manual offset that follows the dial. Double-click a fine slider to remove its offset. Clear tweaks resets just the selected group.</p>
@@ -61,6 +65,7 @@
 <button id="closeGuide" class="primary">Close</button></dialog>
 <script id="workerModel" type="text/plain">
 /*INTERPRETER*/
+/*CATALOG*/
 /*MODEL*/
 let bank
 self.onmessage=({data})=>{
@@ -73,6 +78,7 @@ self.onmessage=({data})=>{
 const audioData=/*BANK*/{}
 audioData.leads=/*LEADS*/{}
 /*INTERPRETER*/
+/*CATALOG*/
 /*MODEL*/
 /*UI*/
 </script>

@@ -27,11 +27,23 @@ const bound=(x,min,max)=>Math.min(max,Math.max(min,x))
 const copy=x=>JSON.parse(JSON.stringify(x))
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const playerDefaults={style:0,expression:75,freedom:75}
-const harbourName='Glass Harbour'
-const passages=[harbourName,'Hold the bend','Room to breathe','One bent string']
 function performanceNotes(p,name){
-  return interpret({notes:phrases[name],bpm:80,style:p.style,
-    expression:p.expression,freedom:p.freedom,pick:0})
+  const {events,sentences,bpm}=catalog.get(name)
+  if(events){
+    // Keep chord voicings fixed. Shape accents and note gates only.
+    return events.map(n=>{
+      const accent=p.style===1?(n.start%4>=2?.18:-.06):p.style===2?(n.start%4?-.15:.07):0
+      const gate=p.style===3?1-.45*p.expression/100:1
+      return {...n,v:n.v*(1+accent*p.expression/100),end:n.start+(n.end-n.start)*gate}
+    })
+  }
+  return sentences.flatMap((notes,i)=>{
+    const offset=32*i
+    return interpret({notes,bpm,style:p.style,expression:p.expression,freedom:p.freedom,pick:0})
+      .map(n=>({...n,start:n.start+offset,end:n.end+offset,
+        index:n.pitch<55?1:n.pitch<60?2:n.pitch<64?3:n.pitch<69?4:5,
+        curve:n.curve.map(([t,d])=>[t+offset,d])}))
+  })
 }
 function patch([name,macros,depth,pickup]){
   return {name,macros:macros.slice(),depth,pickup,bypass:false,...playerDefaults,
@@ -152,23 +164,40 @@ function dryTake(take){
 }
 
 function renderLead(data,p,name){
-  const rate=data.rate, step=rate*15/80, ms=rate/1000
-  const out=new Float32Array(step*32)
+  const {bpm,ticks,events}=catalog.get(name)
+  const rate=data.rate, step=rate*15/bpm, ms=rate/1000
+  const out=new Float32Array(Math.round(step*ticks))
   const depth=p.bypass?0:p.depth,lo=Math.floor(depth/25),hi=Math.min(4,lo+1),t=depth/25-lo
   const [bite,width,brush,contrast]=p.trims[1].map((_,i)=>effective(p,1,i))
   const [bass,treble,mute,lift]=p.trims[2].map((_,i)=>effective(p,2,i))
   const [timing,strum,late,scatter]=p.trims[3].map((_,i)=>effective(p,3,i))
   const notes=performanceNotes(p,name)
+  const last=[]
   for(const n of notes){
-    const {index,takes,balance}=data.leads[n.pitch]
+    const index=n.index
+    const seed=(n.start+1)*53+index*67
+    if(!events){
+      const chord=notes.filter(o=>o.start===n.start)
+      n.order=chord.indexOf(n)
+      n.count=chord.length
+    }
+    // Keep each brush in pick order, even with a loose timing setting.
+    const clock=events?(n.start+1)*53:seed
+    const offset=timing*Math.sin(clock*33)+(n.start%4>=2?late:0)+n.order*(strum-1)
+    n.first=Math.max(0,Math.round(step*n.start+ms*offset))
+    n.stop=Math.min(out.length,Math.round(n.first+step*(n.end-n.start)))
+    if(last[index])last[index].stop=Math.min(last[index].stop,n.first)
+    last[index]=n
+  }
+  for(const n of notes){
+    const {index,first:start,stop:end}=n
+    const {takes,balance,pitch:root}=data.leads[index].reduce((a,b)=>
+      Math.abs(b.pitch-n.pitch)<Math.abs(a.pitch-n.pitch)?b:a)
+    const speed=2**((n.pitch-root)/12)
     const a=dryTake(takes[lo]), b=dryTake(takes[hi])
     const ga=takes[lo].peak*(1-t)/32767, gb=takes[hi].peak*t/32767
-    const chord=notes.filter(o=>o.start===n.start)
     const seed=(n.start+1)*53+index*67
-    const offset=timing*Math.sin(seed*33)+(n.start%4>=2?late:0)+chord.indexOf(n)*(strum-1)
-    const start=Math.max(0,Math.round(step*n.start+ms*offset))
-    const end=Math.min(out.length,Math.round(start+step*(n.end-n.start)))
-    const gain=.305*balance[p.pickup]*db(effective(p,0,index)+(chord.length>1?brush:0)+
+    const gain=.305*(demoTrim[name]??1)*balance[p.pickup]*db(effective(p,0,index)+(n.count>1?brush:0)+
       (n.v-90)*contrast*.0018)*(n.v/100)*(1+scatter*.01*Math.sin(seed*71))
     const decay=bass+(treble-bass)*index/5
     const attack=db(bite)-1
@@ -190,7 +219,7 @@ function renderLead(data,p,name){
       const env=(1+attack*Math.max(0,1-age/width)**2)*(1-.008*mute*Math.min(1,age/85))
       const fade=Math.min(1,(i-start)/22,(end-i-1)/((12+lift)*ms))
       out[i]+=sample*gain*env*fade*db(-decay*Math.min(age*.001,1.4))
-      pos+=2**(pitch/12)
+      pos+=pitch?speed*2**(pitch/12):speed
     }
   }
   return headroom(out)

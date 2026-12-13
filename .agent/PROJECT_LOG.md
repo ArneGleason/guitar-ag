@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0128 expands Gen 2 to 31 demos in six groups, with individual
+  meters, fixed mix trims and recall of the last demo in each group.
 - Plan 0127 brings the shared lead interpreter into the Gen 2 preview.
   Compare Written and Soulful blues on Hold the bend. Feel remains
   independent of player decisions. The VST3 is unchanged.

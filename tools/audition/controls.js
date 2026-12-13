@@ -10,6 +10,12 @@ const storageKey='guitar-ag/gen2/controls/1'
 const presets=factory.map(patch)
 let slots=[copy(presets[0]),copy(presets[1])], active=0, group=0
 let stored=true, passage=harbourName
+const groups=new Map()
+const recent=new Map()
+for(const {group,name} of catalog.values()){
+  if(!groups.has(group))groups.set(group,[])
+  groups.get(group).push(name)
+}
 const withPlayer=p=>({...playerDefaults,...p})
 try{
   const last=JSON.parse(localStorage.getItem(storageKey))
@@ -17,6 +23,7 @@ try{
     if(Array.isArray(last.user))presets.push(...last.user.map(withPlayer).filter(valid))
     if(last.slots?.length===2 && last.slots.map(withPlayer).every(valid))slots=last.slots.map(withPlayer)
     if(passages.includes(last.passage))passage=last.passage
+    for(const [key,names] of groups)if(names.includes(last.recent?.[key]))recent.set(key,last.recent[key])
     active=last.active===1?1:0
   }
 }catch{stored=false}
@@ -24,7 +31,8 @@ const sound=()=>slots[active]
 const message=text=>$('status').textContent=text
 const saveSession=()=>{
   try{
-    localStorage.setItem(storageKey,JSON.stringify({user:presets.slice(factory.length),slots,active,passage}))
+    localStorage.setItem(storageKey,JSON.stringify({user:presets.slice(factory.length),slots,active,passage,
+      recent:Object.fromEntries(recent)}))
     stored=true
   }catch{stored=false;message('Storage unavailable · session only')}
 }
@@ -216,19 +224,31 @@ function refresh(){
   })
 }
 
-for(const name of passages)$('passage').add(new Option(name,name))
+for(const [key,names] of groups)$('category').add(new Option(key+'  ·  '+names.length,key))
+$('category').onchange=e=>{
+  const key=e.target.value
+  choosePassage(recent.get(key)??groups.get(key)[0])
+}
 styles.forEach((s,i)=>$('style').add(new Option(s,i)))
 $('style').onchange=e=>edit(p=>p.style=+e.target.value)
 for(const key of ['expression','freedom']){
   $(key).oninput=e=>edit(p=>p[key]=+e.target.value,key)
 }
 function refreshPlayer(p){
+  const demo=catalog.get(passage)
+  if($('passage').dataset.group!==demo.group){
+    $('passage').dataset.group=demo.group
+    $('category').value=demo.group
+    $('passage').replaceChildren()
+    for(const name of groups.get(demo.group))$('passage').add(new Option(name,name))
+  }
+  recent.set(demo.group,passage)
   $('passage').value=passage
   $('style').value=String(p.style)
   const harbour=passage===harbourName, lead=passage==='Hold the bend'
   const writtenBend=passage==='One bent string'
   const enabled=p.style>0 && !writtenBend
-  const free=lead && p.style===1 && p.expression>0
+  const free=(lead||passage==='Blue Hour') && p.style===1 && p.expression>0
   for(const key of ['expression','freedom']){
     const available=key==='expression'?enabled:free
     $(key).disabled=!available
@@ -238,13 +258,8 @@ function refreshPlayer(p){
   const notes=harbour?[]:performanceNotes(p,passage)
   let summary
   if(writtenBend)summary='Written bend · E4 rises to F♯4 while A3 stays steady in every style.'
-  else if(harbour)summary=[
-    'Ringing chords · Try a lead passage for bends and vibrato.',
-    'Accented offbeats · Chord pitches stay fixed. Try a lead passage for bends.',
-    'Lighter offbeats · Chord pitches stay fixed. Try a lead passage for vibrato.',
-    'Shorter chord tails · Expression controls damping.'
-  ][p.expression?p.style:0]
-  else if(!p.style||!p.expression)summary='As written · '+notes.length+' attacks · Choose a lead style for bends and vibrato.'
+  else if(!demo.sentences)summary=demo.hint+['',' · Accented offbeats',' · Lighter offbeats',' · Shorter tails'][p.expression?p.style:0]
+  else if(!p.style||!p.expression)summary=(demo.hint||'As written')+' · '+notes.length+' attacks · Try a lead style.'
   else if(p.style===3)summary='Tight rhythm · Shorter notes with a separate attack on every cue.'
   else {
     const bends=notes.filter(n=>n.auto).map(n=>pitchName(n.pitch)+' → '+pitchName(n.pitch+n.bend))
@@ -254,25 +269,39 @@ function refreshPlayer(p){
   }
   $('gesture').textContent=summary
   $('demo').hidden=lead&&p.style===1&&p.expression>0
-  $('tempo').textContent=harbour?'112 BPM · 8 bars':'80 BPM · 2 bars'
+  $('tempo').textContent=demo.meter+' · '+demo.bpm+' BPM'
+  $('tempo').title=demo.bars+' bars · Quarter notes per minute'
   $('strip').classList.toggle('lead',!harbour)
-  $('strip').setAttribute('aria-label',harbour?'Play from a chord':'Play from a beat')
+  const beats=demo.bars===2
+  const count=beats?8:demo.bars
+  $('strip').setAttribute('aria-label','Play from a '+(beats?'beat':'bar'))
+  if(chords.length!==count){
+    $('bars').replaceChildren()
+    $('bars').style.gridTemplateColumns='repeat('+count+',minmax(0,1fr))'
+    chords=Array.from({length:count},(_,i)=>{
+      const bar=make('button','',$('bars'))
+      bar.onclick=()=>play(i)
+      return bar
+    })
+  }
   chords.forEach((bar,i)=>{
     bar.textContent=harbour?audioData.chords[i]:''
-    bar.title='Start at '+(harbour?'bar ':'beat ')+(i+1)
+    bar.title='Start at '+(beats?'beat ':'bar ')+(i+1)
     bar.setAttribute('aria-label',bar.title)
   })
-  if(!harbour)pitchStrip(notes)
+  if(!harbour)pitchStrip(notes,demo)
 }
-function pitchStrip(notes){
+function pitchStrip(notes,demo){
   const canvas=$('waves'),w=canvas.width,h=canvas.height
   const g=canvas.getContext('2d')
   const low=Math.min(...notes.map(n=>n.pitch))-1
   const high=Math.max(...notes.map(n=>n.pitch+n.bend))+1
-  const x=t=>w*t/32, y=p=>h*(high-p)/(high-low)
+  const x=t=>w*t/demo.ticks, y=p=>h*(high-p)/(high-low)
   g.clearRect(0,0,w,h)
   g.fillStyle='#627275'
-  for(const [start,pitch,len] of phrases[passage])g.fillRect(x(start),y(pitch)-4,x(len)-4,8)
+  const score=demo.events??demo.sentences.flatMap((part,i)=>part.map(([t,pitch,len])=>
+    ({start:t+i*32,end:t+i*32+len,pitch})))
+  for(const {start,end,pitch} of score)g.fillRect(x(start),y(pitch)-3,x(end-start)-3,6)
   for(const n of notes){
     g.beginPath()
     g.moveTo(x(n.start),y(n.pitch))
@@ -283,12 +312,7 @@ function pitchStrip(notes){
     g.fillRect(x(n.start),y(n.pitch)-4,5,8)
   }
 }
-const chords=audioData.chords.map((label,i)=>{
-  const bar=make('button','',$('bars'),label)
-  bar.title='Start at bar '+(i+1)
-  bar.onclick=()=>play(i)
-  return bar
-})
+let chords=[]
 let ctx,master,voice,epoch=0,playing=false,buffer=null,queued=false,busy=false,rev=0,pendingBar=0
 let seconds=audioData.frames/audioData.rate
 function choosePassage(name){
@@ -331,7 +355,7 @@ function fadeOut(){
 }
 function switchVoice(bar){
   const start=ctx.currentTime+.012
-  const offset=bar===null?(start-epoch+seconds)%seconds:bar*seconds/8
+  const offset=bar===null?(start-epoch+seconds)%seconds:bar*seconds/chords.length
   const source=ctx.createBufferSource(),g=ctx.createGain()
   source.buffer=buffer
   source.loop=true
@@ -352,7 +376,7 @@ function draw(){
     const pos=Math.max(0,ctx.currentTime-epoch)%seconds/seconds
     $('needle').hidden=false
     $('needle').style.left=(100*pos)+'%'
-    chords.forEach((b,i)=>b.classList.toggle('active',Math.floor(8*pos)===i))
+    chords.forEach((b,i)=>b.classList.toggle('active',Math.floor(chords.length*pos)===i))
   }
   requestAnimationFrame(draw)
 }

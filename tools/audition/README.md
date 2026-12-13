@@ -10,6 +10,24 @@ Use **A → B**, switch to B and make a change. Compare A and B while
 the loop plays. **Save as** stores the sound in this browser if permitted.
 The question mark opens the gesture guide.
 
+Choose **Group**, then **Demo** beside Play. Changing either during
+playback starts the selected loop from the beginning. Your current
+sound and player stay in place. Each group remembers its last demo
+when browser storage is available. Tempo counts quarter notes.
+
+| Group | Demos | Try first |
+| --- | ---: | --- |
+| Picking | 5 | Porch Light for an alternating thumb under a melody |
+| Strumming | 5 | Open Road for a full brush alternating with lighter upstrokes |
+| Solos | 6 | Blue Hour with Soulful blues for bends and a held cue |
+| Rock | 5 | Breaker for low E chugs between power chords |
+| Funk & soul | 5 | Pocket Change for syncopated ninth chords |
+| Angular prog | 5 | Split Prism for 7/8 or Fault Line for tritones in 11/8 |
+
+In the rhythm groups, player styles change accents and note lengths.
+The solo group uses the lead interpreter. Click the strip to start at
+a bar, or a beat in the short two-bar solos.
+
 Choose **Try blues lead** under the waveform. It starts **Hold the bend**
 with **Soulful blues**. Compare **Written** in the Player style menu.
 Gray bars show the score and the amber line traces the performed pitch.

@@ -24,8 +24,10 @@ header{padding:16px 21px;background:linear-gradient(175deg,#313538,#25282a);bord
 .transport{background:#15191b;padding:14px 21px;gap:15px;border-bottom:1px solid #111}
 #play{color:#142521;background:var(--mint);border:none;width:43px;height:43px;display:grid;place-items:center;border-radius:50%;flex:none;padding:0}
 #play:hover{color:black;filter:brightness(1.1)}
-.song{display:grid;gap:5px;white-space:nowrap}
-.song strong{font-size:15px}.song small,.gain label{color:var(--muted);font:12px var(--mono)}
+.song{display:grid;grid-template-columns:auto 151px;align-items:center;gap:4px 9px;white-space:nowrap}
+.song label,.gain label,#tempo{color:var(--muted);font:12px var(--mono)}
+.song label{font:600 12px "Segoe UI",sans-serif}
+#tempo{color:var(--mint);white-space:nowrap}
 #strip{position:relative;flex:1;height:56px;overflow:hidden;border-radius:4px;background:#192324}
 #waves,#bars{width:100%;position:absolute;bottom:0;left:0}
 #waves{height:35px}
@@ -100,7 +102,8 @@ header,.transport,.sides,footer{flex-wrap:wrap}.presets{order:2;width:100%}
 @media(max-width:440px){header{gap:4px}header button{padding-inline:7px}.brand{font-size:16px}.brand span{display:none}.macro .value{font-size:12px}#fields{gap:7px}.sides{gap:8px}}
 @media(max-width:370px){.brand svg,#description{display:none}.brand{font-size:14px}.gain{width:92px}.song strong{font-size:12px}.field{font-size:12px}#bars button{font-size:8px}}
 
-#passage{background:#1d2325;height:29px;width:149px;font-size:13px;padding:0 6px}
+.song select{background:#1d2325;height:28px;width:100%;font-size:13px;padding:0 6px}
+#category{color:var(--mint)}
 #player{background:#1e2326;padding:10px 21px 9px;border-bottom:1px solid #141719}
 .playerRow,.playerSlider{display:flex;align-items:center;gap:10px}
 .playerRow>label{font-weight:600}
@@ -114,6 +117,7 @@ header,.transport,.sides,footer{flex-wrap:wrap}.presets{order:2;width:100%}
 #demo:hover{color:white}
 #strip.lead canvas{height:100%}
 #strip.lead #bars button{padding:0}
-@media(max-width:800px){#player{padding-inline:12px}.playerRow,.playerSlider{gap:6px}.playerSlider{margin:0}#style{padding-left:5px}#passage{width:130px}}
-@media(max-width:690px){.playerRow{display:grid;grid-template-columns:auto 1fr}.playerSlider{grid-column:1/-1}.playerSlider label{width:82px}.playerHint{flex-wrap:wrap}#passage{max-width:37vw}}
+@media(max-width:800px){#player{padding-inline:12px}.playerRow,.playerSlider{gap:6px}.playerSlider{margin:0}#style{padding-left:5px}.gain{width:100px}#tempo{font-size:11px}}
+@media(max-width:690px){.playerRow{display:grid;grid-template-columns:auto 1fr}.playerSlider{grid-column:1/-1}.playerSlider label{width:82px}.playerHint{flex-wrap:wrap}}
+@media(max-width:380px){.song{grid-template-columns:1fr;width:calc(100% - 145px)}.song label{position:absolute;clip-path:inset(100%)}.song select{font-size:12px;padding:0 1px}.gain{width:88px}#tempo{font-size:10px}}
 @media(min-width:691px) and (max-height:700px){body{padding:4px}header{padding-block:9px}.transport{padding-block:9px}#macros{padding-top:9px}.dial{width:110px}#fine{padding-block:9px}.sides,footer{padding-block:8px}.ends{margin-top:-4px}}
