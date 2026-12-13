@@ -4,6 +4,10 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-13
 
+- Preserved Six String Theory 0143 at 51e0038 before any edits. Removed
+  Felt Piano in 1adea1d. Plan 0144 added Full and Economy at 5a5fd49.
+  Full matched the checkpoint exactly in the 47-sound comparison.
+
 - Plans 0130–0131 introduce Six Strings, a separate instrument. The
   browser prototype plays live notes with fretboard and model feedback.
   The Gen 2 guitar checkpoint is preserved. No plug-in build changed.

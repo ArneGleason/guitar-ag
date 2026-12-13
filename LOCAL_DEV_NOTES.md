@@ -13,6 +13,12 @@ This is the Studio Pattern local workflow memory for Guitar AG. Keep commands, s
 
 ## Local Environment
 
+For Six String Theory, run `node tools/six-strings/serve.mjs` and open
+http://127.0.0.1:3188/ in Chrome. Run `node tools/six-strings/benchmark.mjs`
+for timings or add `--verify` for stereo sample equality. Use a checkout
+with 51e0038 in its history, or set SIX_REFERENCE to the path of the
+original 0143 engine.js. Keep that file separate from the code under test.
+
 - Machine handle: `macbook-pro-m5`
 - Primary agent/tool here: Codex
 - Local checkout: `/Users/arnegleason/code/github.com/arnegleason/guitar-ag`

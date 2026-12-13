@@ -4,6 +4,13 @@ Use this file to give reviewers a focused starting point. Add known risks, open 
 
 ## Next Review
 
+For Six String Theory, see the [0144 handoff](handoffs/20261213-codex-six-string-performance.md).
+Compare bright attacks and side modes across qualities. Test small buffers
+and idle-to-chord transitions on a lower-power machine before considering
+an automatic quality recommendation.
+
+## Guitar AG Gen 2
+
 Start with the [Gen 2 checkpoint](handoffs/20261212-codex-gen2-checkpoint.md).
 The open question is what makes the clean DI sound synthetic across
 phrases. No winner has been chosen between Original, Fresh and Continuous.

@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Six Strings browser instrument and roadmap, Plans 0130 and 0131",
-  "status": "Ready for browser audition. Commit identifies the preceding Guitar AG checkpoint. Six Strings is a separate instrument with no VST3 build yet.",
-  "updatedAt": "2026-12-13T13:19:20-05:00",
-  "lastHandoff": ".agent/handoffs/20261213-codex-six-strings.md",
-  "branch": "codex/0111-string-physics",
-  "commit": "adaaa5f4c2f7bfdc9909b35eebd0faa435a43fcd",
+  "lastTask": "Six String Theory 0143 checkpoint and 0144 browser performance pass",
+  "status": "Browser audition ready. Commit identifies the tested code before this handoff. No native build yet.",
+  "updatedAt": "2026-12-13T16:41:31.1382041-05:00",
+  "lastHandoff": ".agent/handoffs/20261213-codex-six-string-performance.md",
+  "branch": "codex/0144-six-string-performance",
+  "commit": "5a5fd4995c534e20c592ae4b64a9e461eb1c527b",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Open SixStrings.html for the live web instrument. OnePluck.html isolates sustained drive. Keep the Guitar AG Gen 2 realism work separate."
+    "summary": "Six String Theory 0144 has 47 factory sounds, optimized Full and optional Economy. The complete 0143 listening reference is on codex/0143-six-string-theory. Keep the Guitar AG Gen 2 realism work separate."
   }
 }
