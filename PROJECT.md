@@ -1,5 +1,13 @@
 # Project Brief: Physical Model Electric Guitar Instrument
 
+## Current direction
+
+Build the next generation of Guitar AG as a new VST3 instrument with
+a new real-time string engine. The [String Physics experiments](tools/audition/README.md)
+are its working sound reference. The existing 0.3.1 instrument stays as
+it is. There is no requirement to reproduce its sound in old sessions.
+See the [Gen 2 plan](plans/0125-new-engine.md).
+
 ## Vision
 
 Build a virtual electric guitar instrument that uses physical modeling rather than sample playback.
@@ -30,6 +38,6 @@ A full amp, cabinet, and effects suite is out of scope for the MVP.
 
 Start simple and make it playable.
 
-A Karplus-Strong or digital waveguide-style string model is acceptable for the first version. Improve realism later through better damping, pickup modeling, string stiffness, fret interaction, and guitar-specific behavior.
+Start with a single playable voice based on the String Physics work. Test it against the dry listening examples before expanding the new engine to six strings.
 
 Avoid large speculative systems before the core voice, MPE, and plugin state are working.

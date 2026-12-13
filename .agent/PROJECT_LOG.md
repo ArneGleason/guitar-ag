@@ -4,6 +4,9 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0125 directs String Physics toward a new VST3. Arne wants the
+  existing instrument left as it is and does not require old-session
+  sound matching. Updated audition labels. No engine changes.
 - Arne chose 9–10% for Glass Harbour and likes 100% as an effect.
   Retain the entire range in the VST3 requirements.
 - Plan 0124 makes side-mode intensity adjustable during Glass Harbour,

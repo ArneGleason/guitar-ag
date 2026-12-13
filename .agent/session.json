@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0124 dry phrase preference and VST3 side-mode requirement",
-  "status": "Explorer updated. VST3 requirement recorded. Production unchanged. Commit field identifies the verified 0124 slider baseline.",
-  "updatedAt": "2026-12-12T21:06:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0124-depth.md",
+  "lastTask": "Plan 0125 new instrument direction and audition labels",
+  "status": "Existing VST3 unchanged. Gen 2 is an offline prototype. Commit field identifies the verified 0124 preference baseline.",
+  "updatedAt": "2026-12-12T21:09:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0125-generation.md",
   "branch": "codex/0111-string-physics",
-  "commit": "d507527638c14ea1bb81433253a85014f991aa33",
+  "commit": "1769d74345db48d0f8b5e5b7b3d706df2f94ccf4",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Glass Harbour starts at 10% unless a setting was saved. Single notes retain 50%. Keep full range for the eventual VST3 control."
+    "summary": "Build a new real-time instrument from the String Physics work. No legacy sound matching. First port a playable string and its re-picks for direct comparison."
   }
 }

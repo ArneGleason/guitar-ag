@@ -4,6 +4,13 @@ Guitar AG is an experimental **source-available physical-model electric guitar V
 
 It is **not sample based**. It synthesizes a clean DI-style electric guitar voice from modeled string behavior, pickup readout, and performance controls. The goal is a lightweight virtual instrument that can sit before a normal amp/cab simulator and respond more like a playable guitar-style synth than a static sample library.
 
+## Instrument generations
+
+**Guitar AG 0.3.1** is the existing VST3. **Gen 2** is the working name
+for a new instrument in development. Its new string engine is currently
+auditioned through offline renders in String Physics. See the
+[development plan](plans/0125-new-engine.md) and [listening guide](tools/audition/README.md).
+
 ## Latest Release
 
 **v0.3.1 - Fretboard Assignment and Diagnostics** is the current release. It focuses the v0.3 series on dependable guitar-style string assignment in real DAW/MPE sessions: input-octave selection, auto drop tuning, chord-aware same-sample assignment, panic reset tools, and a copyable assignment diagnostics log.

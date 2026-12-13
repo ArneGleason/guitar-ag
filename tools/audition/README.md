@@ -1,12 +1,21 @@
 # Guitar AG audition
 
+## Guitar AG 0.3.1
+
+The VST3 and offline engine choices in Performance audition both use
+the existing generation. For the new engine, open **Gen 2 · String Physics**.
+
 Double-click **Audition.cmd** in the project root on Windows. Leave the
 console open while editing. It serves only this computer at
 http://127.0.0.1:3187/ and opens your browser. Close the console to stop.
 The VST3 loads for each render, then releases the bundle. Playback uses
 the browser's audio output. No DAW, plug-in scan or installation is needed.
 
-## String Physics
+## Gen 2 · String Physics
+
+The explorer and Glass Harbour play offline renders of the new model.
+Earlier tests also contain references and old-engine comparisons. The
+new real-time VST3 is still to come.
 
 Run **StringPhysics.cmd** or open **dist/Guitar-AG-Physics.html** directly.
 The top of Audition also links to it when available. Restart the local

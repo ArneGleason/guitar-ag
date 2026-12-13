@@ -1,5 +1,14 @@
 # Architecture Notes
 
+## Gen 2
+
+The new instrument needs its own real-time string engine. Keep the
+existing GuitarAG target and its voices unchanged. The offline model
+under tools/audition provides listening references. The next C++ voice
+should run in both an offline comparison renderer and the new VST3 so
+those two paths exercise the same implementation. Keep the performance
+interpreter separate from string mechanics. See [Plan 0125](../plans/0125-new-engine.md).
+
 ## Goal
 
 Keep the project organized so the sound engine, MPE handling, plugin wrapper, UI, and state management can evolve without becoming tangled.

@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-12 - Build a new generation of the instrument
+
+Arne wants the existing Guitar AG left as it is. Direct the String Physics
+work toward a new VST3 with its own real-time engine. Use the current
+listening references to judge it. Old sessions do not need to reproduce
+their previous sound. Legacy session migration, a compatibility voice
+and matching old presets are outside the goal. Gen 2 is a working name.
+
 ## 2026-12-12 - Retain the full Side modes range for the VST3
 
 Arne wants subtle movement for clean playing and enjoys the chorus-like

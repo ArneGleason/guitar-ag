@@ -2,6 +2,10 @@
 
 ## 1. Product Goal
 
+Active development targets a new generation of Guitar AG. The existing
+0.3.1 VST3 stays unchanged. The new VST3 should save and restore its own
+sessions. Matching the earlier instrument in old sessions is unnecessary.
+
 Build a virtual electric guitar instrument that uses physical modeling rather than sample playback.
 
 The instrument should respond like a playable guitar-style synth: each note should behave like an independently vibrating string, with expressive control over pitch bend, pluck behavior, damping, muting, and tone.
@@ -45,11 +49,13 @@ The instrument should synthesize guitar-like sound using a physical model.
   - pressure/expression modulation
   - release behavior
 
-### Recommended first model
+### Gen 2 model
 
-Start with a **digital waveguide / Karplus-Strong-style string model**, then improve from there.
-
-The first version does not need to be a perfect scientific model. It should be musically playable, stable, and expressive.
+Build a new real-time voice using the String Physics experiments as
+references. Preserve the audible behavior of moving pick contact,
+two-axis vibration, re-picking a ringing string, adjustable side modes
+and magnetic pickup response. Evaluate the result on sustained notes
+and musical phrases. See [the development plan](../plans/0125-new-engine.md).
 
 ### Future physical-model extensions
 
@@ -91,7 +97,7 @@ The plugin should include a simple electric guitar signal path:
 - pluck position
 - pick hardness
 
-### Side modes in the VST3
+### Side modes in the Gen 2 VST3
 
 Expose one continuous, host-automatable **Side modes** control from 0%
 to 100%. Preserve its value with the preset and session. Smooth changes
