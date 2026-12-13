@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0122 separates side-mode amount from beat speed. C starts at
+  half participation with settling. A and B retain their 0121 audio.
 - Plan 0121 sets 0120 aside at Arne's request. Explore the same line on
   different strings, nearby resonances and stiffness without scores.
 - Plan 0120 follows the tied 6.5/10 phrase scores with a physical

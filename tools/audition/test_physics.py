@@ -8,12 +8,42 @@ import numpy as np
 
 from build_physics import DIST, TAKES, rms
 from physics import HIGH, LOW, LENGTH, NECK, RATE, SAMPLES, energy_drag, free_motion, model, modes, system
-from strings import REGIONS, SUSTAIN
+from physics import beat_curve, settling_motion
+from strings import BEATS, REGIONS, SUSTAIN, VARIANTS
 from pick import GESTURE, PHRASE_SAMPLES, Stroke, contact, pluck, repick
 from identity import COUNT, FRETTED, PLACEMENT, POSITIONS, TONE_POSITIONS, fretted
 
 
 class PhysicsTests(unittest.TestCase):
+    def test_beat_rate_and_phase(self):
+        t = np.linspace(0, 1, 100001)
+        for tau in (BEATS['slow'], BEATS['settle']):
+            delay, drift = beat_curve(t, tau)
+            self.assertEqual(delay[0], 0.)
+            self.assertEqual(drift[0], 0.)
+            self.assertTrue(np.all(np.diff(drift) <= 0))
+            self.assertAlmostEqual(1+drift[-1], .125, places=3)
+            np.testing.assert_allclose(np.gradient(delay, t)[1:-1], drift[1:-1], atol=5e-7)
+        self.assertLess(1+beat_curve(.03, BEATS['slow'])[1], .14)
+        self.assertGreater(1+beat_curve(.03, BEATS['settle'])[1], .8)
+
+    def test_settling_pairs(self):
+        # Isolate the eighth upper pole. Check relative phase against a
+        # known partner and velocity against the displacement derivative.
+        freq = np.r_[100*np.arange(1,18),100*np.arange(4,17)+8]
+        poles = -.5 + 2j*np.pi*freq
+        weights = np.zeros_like(poles)
+        weights[freq==808] = poles[freq==808]
+        rate = 4*RATE
+        side,(v,x) = settling_motion(poles, weights, rate, rate, .125)
+        np.testing.assert_array_equal(freq[side], freq[17:])
+        self.assertAlmostEqual(x[0],1)
+        self.assertAlmostEqual(v[0],-.5)
+        t = np.arange(rate)/rate
+        phase = 2*np.pi*(801*t + 7*.125*(1-np.exp(-t/.125)))
+        np.testing.assert_allclose(x,np.cos(phase)*np.exp(-.5*t),atol=1e-10)
+        self.assertLess(rms(np.gradient(x,1/rate)[1:-1]-v[1:-1])/rms(v),.0002)
+
     def test_split_mode_participation(self):
         for plane in (0,1):
             base = modes(HIGH, .06, .8, plane)
@@ -27,6 +57,8 @@ class PhysicsTests(unittest.TestCase):
                 a,b = base[index],split[index]
                 np.testing.assert_array_equal(a[:3],b[:3])
                 np.testing.assert_allclose(a[3:16]**2,b[3:16]**2+b[n:]**2)
+                half = modes(HIGH, .06, .8, plane, split=.5)[index]
+                np.testing.assert_allclose(half[n:]**2,.11*a[3:16]**2)
 
     @unittest.skipUnless((DIST/'Guitar-AG-Physics.html').exists(), 'Build the listening page first')
     def test_string_explorer(self):
@@ -41,10 +73,10 @@ class PhysicsTests(unittest.TestCase):
                     keys.add(f'{midi}/{pitch}')
         self.assertEqual(len(keys),20)
         self.assertEqual(set(data['clips']),keys)
-        self.assertEqual(len({v for group in data['clips'].values() for v in group.values()}),60)
+        self.assertEqual(len({v for group in data['clips'].values() for v in group.values()}),220)
         for key,group in data['clips'].items():
             hz = 440*2**((int(key.split('/')[1])-69)/12)
-            self.assertEqual(set(group),{'current','split','flexible'})
+            self.assertEqual(set(group),set(VARIANTS))
             for audio in group.values():
                 with wave.open(io.BytesIO(base64.b64decode(audio))) as w:
                     self.assertEqual((w.getframerate(),w.getnchannels(),w.getsampwidth()),(RATE,1,2))

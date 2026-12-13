@@ -52,7 +52,11 @@ def modes(string, pickup, angle, plane, length=LENGTH, pick=PICK, split=False):
         # Split participation, not the output signal. Normalised projections
         # keep the original coupling when both poles have identical frequency.
         use = (n >= 4) & (n <= 16)
-        share = .22
+        # True preserves the original 0121 experiment. A fractional split
+        # scales participation in both the driving and sensing projections.
+        if not 0 < split <= 1:
+            raise ValueError('Side-mode amount must be between zero and one')
+        share = .22*split
         def project(x):
             return np.r_[x*np.where(use, np.sqrt(1-share), 1.), x[use]*np.sqrt(share)]
         ratio = 1.0035 + .00025*n[use]
@@ -131,8 +135,41 @@ def motion(strings, direction, plane, pickup, shared, oversample=1, energy_loss=
                        energy_loss if plane == 0 else 0.)
 
 
+def beat_curve(time, tau):
+    """Integrated relative time and rate for the side of each modal pair."""
+    if not np.isfinite(tau) or tau <= 0:
+        raise ValueError('Settling time must be positive')
+    change = np.expm1(-time/tau)
+    return -.875*(time + tau*change), .875*change
+
+
+def settling_motion(poles, weights, rate, length, tau):
+    """One-shot approximation with fixed mode shapes after the pick slips.
+
+    The sorted positive poles start with three singles, followed by pairs
+    4–16. Only the higher member moves. Keep its initial displacement and
+    velocity, then ease the spacing toward 1/8 of its actual coupled gap.
+    """
+    order = np.argsort(poles.imag)
+    side = order[4:29:2]
+    gaps = (poles[side] - poles[order[3:28:2]]).imag
+    if len(side) != 13 or np.any(gaps <= 0) or np.any(gaps > .03*poles[side].imag):
+        raise ValueError('Expected thirteen ordered side-mode pairs')
+    time = np.arange(length)/rate
+    delay, drift = beat_curve(time, tau)
+    vx = np.zeros((2, length))
+    for i, gap in zip(side, gaps):
+        # Integrate frequency to preserve phase, then differentiate the
+        # displacement for pickup velocity including its changing frequency.
+        p = poles[i]
+        q = (weights[i]/p)*np.exp(p*time + 1j*gap*delay)
+        vx[0] += p.real*q.real - (p.imag + gap*drift)*q.imag
+        vx[1] += q.real
+    return side, vx
+
+
 def free_motion(stiffness, loss, sensor, initial, oversample, energy_loss, samples=SAMPLES,
-                *, until_contact=None):
+                *, until_contact=None, settle=None):
     """Solve the free ring. For re-picks return the full state after exactly
     until_contact oversampled steps, excluding that boundary from the audio.
     """
@@ -152,17 +189,26 @@ def free_motion(stiffness, loss, sensor, initial, oversample, energy_loss, sampl
     weights = excitation * (sensor @ vectors[count:])
     positive = poles.imag > 0
     poles, weights = poles[positive], 2*weights[positive]
+    if settle is not None:
+        if until_contact is not None or energy_loss:
+            raise ValueError('Settling is for a single linear release')
+        side, moving = settling_motion(poles, weights, rate, length, settle)
+        weights[side] = 0
     # Factor the exact exponential solution into blocks for fast offline evaluation.
     block = 512
     starts = np.arange(0, length, block)
     outer = np.exp(np.outer(starts/rate, poles)) * weights
     inner = np.exp(np.outer(poles, np.arange(block)/rate))
     velocity = (outer @ inner).real.ravel()[:length]
+    if settle is not None:
+        velocity += moving[0]
     if oversample == 1 and not energy_loss and until_contact is None:
         return velocity
     # Each mode's velocity coefficient is its displacement coefficient times
     # its complex pole. Recover excursion without integrating a finite clip.
     position = ((outer/poles) @ inner).real.ravel()[:length]
+    if settle is not None:
+        position += moving[1]
     if until_contact is not None:
         return np.stack((velocity, position)), next_state
     if energy_loss:

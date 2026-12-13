@@ -2,6 +2,15 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - Separating metallic colour from fast beating
+
+Arne likes 0121 A and the metallic direction of B. The effect is too
+strong and the phase changes cycle too fast. He suggested half the
+effect and a faster start that slows as the string settles. On B fret 7
+the original primary-axis eighth pair is about 18 Hz apart and the
+sixteenth pair about 48 Hz apart. Linear beating can explain rapid
+motion here. Whether that explains the impression remains open.
+
 ## 2026-12-12 - Which sound follows the string?
 
 Arne is skipping 0120. All 0119 F#4 examples used B fret 7. A lower

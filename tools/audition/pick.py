@@ -102,14 +102,16 @@ def repick(string, length, pick, pickup, *, gesture=GESTURE, samples=PHRASE_SAMP
 
 
 def pluck(string, direction, samples, *, pickup, length, neck_mode=False,
-          energy_loss=0., field_gradient=0., stroke=Stroke(), split=False):
+          energy_loss=0., field_gradient=0., stroke=Stroke(), split=False, settle=None):
+    if settle is not None and not split:
+        raise ValueError('Settling requires side modes')
     if not 0 < stroke.pick*LENGTH < length:
         raise ValueError('Pick outside the speaking length')
     planes = [system([string], direction, axis, pickup, False, length=length,
                      neck_mode=neck_mode, pick=stroke.pick, split=split) for axis in range(2)]
     attack, q, v, _ = contact(planes, stroke)
     ring = sum(free_motion(k, loss, sensor, np.r_[q[i], v[i]], 4,
-                           energy_loss if i == 0 else 0., samples)
+                           energy_loss if i == 0 else 0., samples, settle=settle)
                for i, (k, loss, _, sensor) in enumerate(planes))
     velocity, position = np.concatenate((attack, ring), axis=1)[:, :4*samples]
     return pickup_4x(velocity, position, field_gradient)

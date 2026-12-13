@@ -4,6 +4,25 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0122 adjustable side modes
+
+Scale the 0121 participation share of 0.22 by 25%, 50% or 100% before
+solving the pick contact. Half means 0.11 in the projection weights
+squared. Perceived intensity can vary by fingering and beat speed.
+
+Hold the mode shapes and losses from the release solve fixed. On each
+axis, move only the higher pole of each 4–16 pair toward its partner.
+For coupled angular gap g, prescribe g(t) = g (1 + 7 exp(-t/tau))/8.
+Integrate this rate for continuous phase and include its instantaneous
+value when differentiating displacement. Both displacement and velocity
+match the contact solution at release. Slow uses tau = 6 ms and Settling
+uses 125 ms. Original retains constant spacing.
+
+This is an empirical motion trial for one free ring. It does not derive
+detuning from string energy or propagate a changed state to a re-pick.
+The two axes can still beat against each other. No extra pickup
+nonlinearity, noise, modulation of the whole signal or EQ was added.
+
 ## 2026-12-12 - Plan 0121 string explorer
 
 Two possible sources of a metallic impression are stretched partial

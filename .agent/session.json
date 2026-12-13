@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0121 clean DI string explorer",
-  "status": "0120 skipped. Listen by pitch, string and mechanism. Production unchanged. Commit field identifies the verified 0120 baseline.",
-  "updatedAt": "2026-12-12T20:33:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0121-strings.md",
+  "lastTask": "Plan 0122 side-mode amount and settling beats",
+  "status": "Waiting for listening impressions. Production unchanged. Commit field identifies the verified 0121 baseline.",
+  "updatedAt": "2026-12-12T20:42:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0122-settling.md",
   "branch": "codex/0111-string-physics",
-  "commit": "ad05bc95e2f913e8a0594789cdb2b9e2d610d084",
+  "commit": "5e1e360e55e6c3c6ce68bfaf1f6b9ce517b158de",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Compare three pitches across three strings in two registers. A is current, B adds side modes, C removes bending stiffness. Open Es restores the 0111 stripped model and Wolfgang reference."
+    "summary": "C opens at 50% with Settling. Compare Original, Slow and Settling on a sustained fret. Original A and B retained. Former C is D."
   }
 }

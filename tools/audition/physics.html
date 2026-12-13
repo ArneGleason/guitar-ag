@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guitar AG · String explorer · 0121</title>
+<title>Guitar AG · String explorer · 0122</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#eef2f5;--muted:#acb5c2;--line:#333941;--track:#70dfb4}
@@ -115,6 +115,10 @@ summary{cursor:pointer}
 #explore .choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
 #explore .choice button{text-align:left;padding:12px 14px;line-height:1.3}
 #explore .choice small{display:block;font-weight:400;margin-top:4px}
+#sideControls{display:flex;gap:10px 24px;flex-wrap:wrap;margin:0 0 12px}
+#sideControls .row{gap:5px}
+#sideControls button{font-size:13px;padding:6px 10px}
+#sideControls small{margin-right:5px}
 #explore [aria-pressed=true],#board .selected{color:#70dfb4;background:#19342c;border-color:#70dfb4}
 #board{display:grid;grid-template-columns:1.15fr repeat(3,1fr);gap:7px;margin:12px 0 15px}
 #board button{padding:10px 3px}
@@ -138,7 +142,7 @@ summary{cursor:pointer}
 <header><div class="row brand"><svg width="34" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M4 16v4M10 10v16M16 4v28M22 9v18M28 14v8M34 17v2"/></svg>Guitar AG <span>/ String Physics</span></div>
 <div class="row"><span class="meta">Clean DI · 44.1 kHz · Mono</span><a id="back" href="Guitar-AG-Audition.html">Performance audition ↗</a></div></header>
 <main id="explore">
-<div class="title"><div><p class="eyebrow">Clean DI · 0121</p><h1>String explorer</h1></div>
+<div class="title"><div><p class="eyebrow">Clean DI · 0122</p><h1>String explorer</h1></div>
 <button id="pastTests">Earlier tests →</button></div>
 <div class="row bar">
 <div class="row"><button id="upper">Upper strings</button><button id="lower">Lower strings</button><button id="openEs">Open Es</button></div>
@@ -155,19 +159,28 @@ summary{cursor:pointer}
 </section>
 <div class="choice">
 <button id="current">A · Current<small>Two axes, moving pick</small></button>
-<button id="split">B · Side modes<small>Nearby upper resonances</small></button>
-<button id="flexible">C · No stiffness<small>Switch off bending stiffness</small></button>
+<button id="split">B · Original side modes<small>100% · Original speed</small></button>
+<button id="tuned">C · Adjusted side modes<small id="tunedLabel">50% · Settling</small></button>
 </div>
+<div id="sideControls">
+<div class="row" role="group" aria-label="C side mode amount"><small>C · Amount</small>
+<button id="amount25">25%</button><button id="amount50">50%</button><button id="amount100">100%</button></div>
+<div class="row" role="group" aria-label="C beat speed"><small>Beat speed</small>
+<button id="speedoriginal">Original</button><button id="speedslow">Slow</button><button id="speedsettle">Settling</button></div>
+</div>
+<p class="hint">Changing either control plays C. A and B stay fixed. Try a single fret to hear the full decay.</p>
+<div class="row"><button id="flexible">D · No stiffness</button>
 <div id="historic" class="row" hidden><button id="bare">0111 · Stripped modal</button><button id="real">Wolfgang · Recorded DI</button></div>
-<p class="hint">Choose A, B or C to replay the same selection. Open Es adds the earlier piano-like sound and the Wolfgang recording.</p>
+</div>
 <label for="stringNote" id="stringLabel">Listening notes</label><textarea id="stringNote" rows="2" placeholder="Optional. What changes as you move along or across strings?"></textarea>
-<div class="row bar"><button id="stringCopy">Copy all listening notes</button><small>Space to play or stop · A, B, C to compare</small></div>
+<div class="row bar"><button id="stringCopy">Copy all listening notes</button><small>Space to play or stop · A, B, C, D to compare</small></div>
 <details style="margin-top:14px"><summary>How the models differ</summary>
-<p><b>A · Current.</b> A flexible pick pushes the string until it slips free. The string vibrates in two directions. A virtual humbucker senses the motion. All three models use the same pick and pickup locations as 0119’s “Pickup closer”.</p>
+<p><b>A · Current.</b> A flexible pick pushes the string until it slips free. The string vibrates in two directions. A virtual humbucker senses the motion. All four models use the same pick and pickup locations as 0119’s “Pickup closer”.</p>
 <p><b>B · Side modes.</b> Part of each of the fourth through sixteenth modes moves at a nearby frequency. Both resonances respond to the pick. Listen for a changing metallic ring as the note settles.</p>
-<p><b>C · No stiffness.</b> Keeps the tension and removes the extra pitch stretch caused by bending stiffness. Compare C with A to hear how much that stretch contributes.</p>
+<p><b>C · Adjusted side modes.</b> Amount sets the share of the vibration assigned to nearby resonances. At 50% the share drops from 22% to 11%. Original keeps each pair’s spacing constant. Slow brings it down to one eighth almost immediately. Settling starts at the original speed and eases toward the same slow rate over about half a second. At 100% and Original you hear B.</p>
+<p><b>D · No stiffness.</b> The previous C keeps tension and removes the pitch stretch caused by bending stiffness.</p>
 <p><b>0111 · Stripped modal.</b> The earlier C++ oscillator model with extra pick layers disabled. It has its own excitation and pickup geometry. Use it as a memory check. B tests one idea from that family.</p>
-<p>Every fret starts with an independent downstroke. The sequence separates the notes with a short fade. Open high E uses an upstroke. Levels are matched over 30–450 ms. No amp, compression or added pick noise in A, B or C. Guitar-TECHS is absent from these comparisons.</p>
+<p>Every fret starts with an independent downstroke. The sequence separates the notes with a short fade. Open high E uses an upstroke. Levels are matched over 30–450 ms. No amp, compression or added pick noise in A through D. Guitar-TECHS is absent from these comparisons.</p>
 </details>
 </main>
 <main id="solo" hidden>
@@ -583,7 +596,7 @@ for(const v of document.querySelectorAll('.vote button'))v.onclick=()=>{
   votes()
 }
 async function copyNotes(button,status){
-  const report=['Guitar AG · 0121', ...stringReport(), ...soloReport(), ...blindReport()]
+  const report=['Guitar AG · 0122', ...stringReport(), ...soloReport(), ...blindReport()]
   for(const [id,v] of Object.entries(record)){
     if(!v.vote&&!v.note)continue
     const [a,b]=v.ids

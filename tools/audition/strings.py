@@ -13,6 +13,14 @@ REGIONS = {
     'upper': ((55, 59, 64), (66, 68, 69)),
 }
 SUSTAIN = 2*RATE
+# Time constants in seconds. The short ramp keeps velocity continuous
+# through release while reaching the slow rate within the attack.
+BEATS = {'original': None, 'slow': .006, 'settle': .125}
+VARIANTS = {'current': (0, None), 'flexible': (0, None), 'split': (1, None)}
+for amount in (25, 50, 100):
+    for label, tau in BEATS.items():
+        if amount != 100 or label != 'original':
+            VARIANTS[f'{amount}-{label}'] = (amount/100, tau)
 
 
 def string_trials(encode):
@@ -31,10 +39,10 @@ def string_trials(encode):
         string,length = fretted(midi,pitch-midi)
         direction = 'up' if key == '64/64' else 'down'
         versions = {}
-        for name in ('current', 'split', 'flexible'):
+        for name,(amount, tau) in VARIANTS.items():
             trial = replace(string, stiffness=0.) if name == 'flexible' else string
             raw = pluck(trial, direction, SUSTAIN, pickup=pickup, length=length,
-                        stroke=Stroke(pick=pick), split=name=='split')
+                        stroke=Stroke(pick=pick), split=amount, settle=tau)
             rms = np.sqrt(np.mean(raw[1323:19845]**2))
             if not np.isfinite(raw).all() or rms < 1e-7:
                 raise ValueError(f'Invalid motion for {key}/{name}')

@@ -2,12 +2,16 @@
 // source clip whether played by itself, across its row or down its column.
 const stringNames={40:'Low E',45:'A',50:'D',55:'G',59:'B',64:'High E'}
 const pitchName=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1)
-const stringVersions=['current','split','flexible','bare','real']
+const stringVersions=['current','split','tuned','flexible','bare','real']
+const beatNames={original:'Original',slow:'Slow',settle:'Settling'}
+let sideAmount=50,beatSpeed='settle'
+const tunedName=()=>sideAmount+'% · '+beatNames[beatSpeed]
+const tunedClip=()=>sideAmount===100&&beatSpeed==='original'?'split':sideAmount+'-'+beatSpeed
 const observations=new Map()
 const explorerCells=new Map()
-let region='upper',version='current',pathKeys=[],pathTitle='',selectedAxis=null
+let region='upper',version='tuned',pathKeys=[],pathTitle='',selectedAxis=null
 let stringGeneration=0,stringNodes=[],stringTimers=[],stringPlaying=false
-const observationKey=()=>pathTitle+' / '+version
+const observationKey=()=>pathTitle+' / '+(version==='tuned'?'C · '+tunedName():version)
 function stringReport(){
   return [...observations].filter(([,text])=>text.trim()).map(([key,text])=>key+' — '+text)
 }
@@ -17,6 +21,9 @@ function lightCell(key){
   }
 }
 function showSelection(){
+  $('tunedLabel').textContent=tunedName()
+  for(const amount of [25,50,100])$('amount'+amount).setAttribute('aria-pressed',amount===sideAmount)
+  for(const speed of Object.keys(beatNames))$('speed'+speed).setAttribute('aria-pressed',speed===beatSpeed)
   $('stringPath').textContent=pathTitle
   $('stringLabel').textContent='Notes · '+observationKey()
   $('stringNote').value=observations.get(observationKey())||''
@@ -54,7 +61,7 @@ async function stringBuffer(key,id){
 }
 async function playStrings(){
   stopStrings()
-  const token=stringGeneration,keys=pathKeys.slice(),id=version
+  const token=stringGeneration,keys=pathKeys.slice(),id=version==='tuned'?tunedClip():version
   const gap=Number($('spacing').value)
   stringPlaying=true
   try{
@@ -158,6 +165,14 @@ for(const id of stringVersions)$(id).onclick=()=>{
   showSelection()
   return playStrings()
 }
+for(const amount of [25,50,100])$('amount'+amount).onclick=()=>{
+  sideAmount=amount
+  return $('tuned').onclick()
+}
+for(const speed of Object.keys(beatNames))$('speed'+speed).onclick=()=>{
+  beatSpeed=speed
+  return $('tuned').onclick()
+}
 $('openLow').onclick=()=>selectOpen(40)
 $('openHigh').onclick=()=>selectOpen(64)
 $('replayString').onclick=playStrings
@@ -182,7 +197,7 @@ $('backExplorer').onclick=()=>{
 }
 function stringKey(e){
   if(e.target.matches('select,input'))return
-  const i=['a','b','c'].indexOf(e.key.toLowerCase())
+  const i=['a','b','c','d'].indexOf(e.key.toLowerCase())
   if(i>=0){e.preventDefault();$(stringVersions[i]).click()}
   if(e.code==='Space'){e.preventDefault();stringPlaying?stopStrings():playStrings()}
 }

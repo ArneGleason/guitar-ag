@@ -12,7 +12,7 @@ Run **StringPhysics.cmd** or open **dist/Guitar-AG-Physics.html** directly.
 The top of Audition also links to it when available. Restart the local
 launcher to pick up server changes. Performance mode remains separate.
 
-### 0121 · String explorer
+### 0122 · String explorer
 
 Press **Play selection** for F♯4, G♯4 and A4 on the B string. Click a
 string name for its line, a pitch above the grid to follow that pitch
@@ -21,8 +21,11 @@ line down an octave. Each note starts from rest. Set the spacing and
 repeat as desired.
 
 **A** plays the moving pick on a two-axis string. **B** adds nearby
-resonances to some upper partials. **C** removes bending stiffness from
-A. The buttons and letter keys replay the selected notes. **Open Es**
+resonances to some upper partials. **C** starts at 50% with Settling.
+Click an amount or beat speed to replay C. At 50%, try Original to hear
+the reduced strength alone, then Slow and Settling to compare how quickly
+the beats slow down. **D** removes bending stiffness from A (formerly C).
+The buttons and letter keys replay the selected notes. **Open Es**
 also offers the original 0111 stripped model and the Wolfgang DI.
 Listening notes are optional and local to this page until you refresh.
 Use **Copy all listening notes** to keep them.
