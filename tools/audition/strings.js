@@ -14,15 +14,60 @@ let stringGeneration=0,stringNodes=[],stringTimers=[],stringPlaying=false
 let harbourPlaying=false,harbourMix='audio'
 const mixButtons={balancedMix:'audio',magneticMix:'magnetic',rawMix:'raw'}
 const harbourKeys=Object.values(mixButtons)
+const harbourParts=Object.keys(harbourLoop.renders).flatMap(amount=>
+  harbourKeys.map(key=>({key,amount:Number(amount),tag:'harbour/'+amount+'/'+key})))
+const depthKey='guitar-ag/glass-harbour/side-modes'
+let harbourDepth=50,harbourBypassed=false
+try{
+  const saved=localStorage.getItem(depthKey)
+  if(saved!==null && /^([0-9]{1,2}|100)$/.test(saved))harbourDepth=Number(saved)
+}catch{} // Some browsers disable storage for standalone files.
+
+function harbourWeight(part){
+  if(part.key!==harbourMix)return 0
+  // These are highly correlated renders. Linear weights keep the
+  // shared signal at unity throughout a sweep.
+  const depth=harbourBypassed?0:harbourDepth
+  return Math.max(0,1-Math.abs(depth-part.amount)/25)
+}
+function updateHarbour(){
+  $('harbourDepth').value=String(harbourDepth)
+  $('harbourDepth').setAttribute('aria-valuetext',harbourDepth+'%')
+  $('harbourValue').textContent=harbourDepth+'%'
+  $('harbourBypass').setAttribute('aria-pressed',harbourBypassed)
+  $('harbourBypass').textContent=harbourBypassed?'Bypassed':'Bypass'
+  if(!harbourPlaying)return
+  const now=ctx.currentTime
+  for(const node of stringNodes){
+    node.gain.gain.setTargetAtTime(harbourWeight(node),Math.max(now,node.start),.008)
+  }
+}
+function saveDepth(){
+  try{localStorage.setItem(depthKey,String(harbourDepth))}catch{}
+}
+$('harbourDepth').oninput=()=>{
+  harbourDepth=Number($('harbourDepth').value)
+  harbourBypassed=false
+  updateHarbour()
+}
+$('harbourDepth').onchange=saveDepth
+$('harbourBypass').onclick=()=>{
+  harbourBypassed=!harbourBypassed
+  updateHarbour()
+}
+$('harbourReset').onclick=()=>{
+  harbourDepth=50
+  harbourBypassed=false
+  updateHarbour()
+  saveDepth()
+}
+updateHarbour()
 for(const [id,key] of Object.entries(mixButtons)){
   $(id).onclick=()=>{
     harbourMix=key
     for(const [button,mix] of Object.entries(mixButtons))$(button).setAttribute('aria-pressed',key===mix)
     if(!harbourPlaying)return playHarbour()
-    for(const node of stringNodes){
-      const time=Math.max(ctx.currentTime,node.start)
-      node.gain.gain.setTargetAtTime(node.key===key?1:0,time,.008)
-    }
+    updateHarbour()
   }
 }
 const chordButtons=harbourLoop.chords.map((name,i)=>{
@@ -42,10 +87,10 @@ async function playHarbour(bar=0){
   try{
     await ctx.resume()
     if(token!==stringGeneration)return
-    const buffers=await Promise.all(harbourKeys.map(key=>{
-      const tag='harbour/'+key
+    const buffers=await Promise.all(harbourParts.map(({amount,key,tag})=>{
       if(!cache.has(tag)){
-        const bytes=Uint8Array.from(atob(harbourLoop[key]),c=>c.charCodeAt(0))
+        const data=harbourLoop.renders[amount][key]
+        const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0))
         cache.set(tag,ctx.decodeAudioData(bytes.buffer))
       }
       return cache.get(tag)
@@ -53,13 +98,13 @@ async function playHarbour(bar=0){
     if(token!==stringGeneration)return
     const start=ctx.currentTime+.015,seconds=buffers[0].duration/chordButtons.length
     buffers.forEach((buffer,i)=>{
-      const source=ctx.createBufferSource(),gain=ctx.createGain(),key=harbourKeys[i]
+      const source=ctx.createBufferSource(),gain=ctx.createGain(),part=harbourParts[i]
       source.buffer=buffer
       source.loop=true
       source.connect(gain).connect(master)
       gain.gain.setValueAtTime(0,start)
-      gain.gain.setTargetAtTime(key===harbourMix?1:0,start,.002)
-      stringNodes.push({source,gain,key,start})
+      gain.gain.setTargetAtTime(harbourWeight(part),start,.002)
+      stringNodes.push({source,gain,...part,start})
       source.start(start,bar*seconds)
     })
     let last=-1
@@ -77,7 +122,7 @@ async function playHarbour(bar=0){
   }catch(error){
     if(token!==stringGeneration)return
     stopStrings()
-    for(const key of harbourKeys)cache.delete('harbour/'+key)
+    for(const {tag} of harbourParts)cache.delete(tag)
     $('harbourStatus').textContent='Audio unavailable. '+error.message
   }
 }

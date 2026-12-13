@@ -41,6 +41,23 @@ class PhysicsTests(unittest.TestCase):
         page = (DIST/'Guitar-AG-Physics.html').read_text(encoding='utf8')
         data = json.loads(page.split('const harbourLoop=',1)[1].split('\n',1)[0])
         self.assertEqual(data['chords'],[name for name,_,_ in SCORE])
+        renders = data['renders']
+        self.assertEqual(set(renders),{'0','25','50','75','100'})
+        for key in ('audio','magnetic','raw'):
+            previous = None
+            for depth in range(0,101,25):
+                binary = base64.b64decode(renders[str(depth)][key])
+                with wave.open(io.BytesIO(binary)) as w:
+                    self.assertEqual((w.getframerate(),w.getnchannels(),w.getnframes()),
+                                     (RATE,1,FRAMES))
+                    x = np.frombuffer(w.readframes(FRAMES),'<i2')/32768.
+                self.assertAlmostEqual(rms(x),.085,places=5)
+                self.assertLess(abs(x).max(),.86)
+                if previous is not None:
+                    self.assertGreater(rms(previous-x),.001)
+                    self.assertLess(abs(20*np.log10(rms((previous+x)/2)/.085)),.02)
+                previous = x
+        data = renders['50']
         audio = base64.b64decode(data['audio'])
         self.assertEqual(audio,(DIST/'Glass-Harbour.wav').read_bytes())
         with wave.open(io.BytesIO(audio)) as w:

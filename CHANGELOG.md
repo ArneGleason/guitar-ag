@@ -8,6 +8,8 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added live side-mode amount, bypass and reset for Glass Harbour across
+  all three pickup mixes. The browser can remember the loop setting.
 - Added Glass Harbour, an eight-bar dry cross-picked loop with sustained
   re-picks, chord navigation and three synchronized pickup mixes.
 - Added independent side-mode amount and beat speed controls to the

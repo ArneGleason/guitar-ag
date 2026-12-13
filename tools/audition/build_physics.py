@@ -173,8 +173,9 @@ def main():
     page = page.replace('/*HARBOUR*/{}',json.dumps(loop,separators=(',',':')))
     page = page.replace('/*STRINGS_JS*/', (HERE/'strings.js').read_text(encoding='utf8'))
     DIST.mkdir(exist_ok=True)
-    (DIST/'Glass-Harbour.wav').write_bytes(base64.b64decode(loop['audio']))
-    (DIST/'Glass-Harbour-Core-Wrap.wav').write_bytes(base64.b64decode(loop['magnetic']))
+    default = loop['renders']['50']
+    (DIST/'Glass-Harbour.wav').write_bytes(base64.b64decode(default['audio']))
+    (DIST/'Glass-Harbour-Core-Wrap.wav').write_bytes(base64.b64decode(default['magnetic']))
     target = DIST/'Guitar-AG-Physics.html'
     target.write_text(page,encoding='utf8',newline='\n')
     print(target)

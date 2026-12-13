@@ -88,13 +88,13 @@ def holds(index):
         yield int(fret), start, stop, [(t-start,*stroke) for t,*stroke in strokes]
 
 
-def string_track(index):
+def string_track(index, amount=50):
     pick, pickup = POSITIONS['Pickup closer']
     track = np.zeros(FRAMES)
     for fret,start,stop,gesture in holds(index):
         string,length = fretted(TUNING[index], fret)
         x = repick(string,length,pick,pickup,gesture=gesture,samples=stop-start,
-                   split=.5,step_samples=1)
+                   split=amount/100,step_samples=1)
         # The hand lifts for a different fret or mute. A held common note
         # can continue ringing through a chord change and the loop boundary.
         x[:22] *= np.linspace(0,1,22)
@@ -113,10 +113,16 @@ def level(mix):
     return mix*min(.085/rms,.85/abs(mix).max())
 
 
-def harbour(encode):
-    tracks = [string_track(i) for i in range(6)]
+def mixes(amount):
+    tracks = [string_track(i, amount) for i in range(6)]
     balanced = sum(g*x for g,x in zip(BALANCE,tracks))
     magnetic = sum(magnetic_area(*g)*x for g,x in zip(GAUGES,tracks))
-    return dict(audio=encode(level(balanced)), magnetic=encode(level(magnetic)),
-                raw=encode(level(sum(tracks))),
-                bpm=BPM, chords=[name for name,_,_ in SCORE])
+    return dict(audio=level(balanced), magnetic=level(magnetic), raw=level(sum(tracks)))
+
+
+def harbour(encode):
+    # Keep the score, stroke timing and pickup geometry identical. Each
+    # amount gets a full contact and free-motion solve on each string.
+    renders = {str(amount): {key: encode(x) for key,x in mixes(amount).items()}
+               for amount in range(0,101,25)}
+    return dict(renders=renders, bpm=BPM, chords=[name for name,_,_ in SCORE])

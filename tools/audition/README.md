@@ -12,15 +12,24 @@ Run **StringPhysics.cmd** or open **dist/Guitar-AG-Physics.html** directly.
 The top of Audition also links to it when available. Restart the local
 launcher to pick up server changes. Performance mode remains separate.
 
-### 0123 · Glass Harbour
+### 0124 · Glass Harbour
 
 Press **Play loop** for eight bars of cross-picking at 112 BPM, or click
 a chord to start from that bar. Switch between **Balanced** (fixed gains),
 **Core + wrap** (estimated magnetic sensitivity) and **Raw model** (unit
-sensitivity) at the same position. All use 50% Original and the same
-performance. **Stop loop** or playing a separate note ends playback.
+sensitivity) at the same position. **Stop loop** or playing a separate
+note ends playback.
+
+Drag **Side modes** while the loop plays. The initial 50% matches 0123.
+0% removes the extra resonances and 100% uses their full strength.
+**Bypass** toggles them off and back at the selected amount. Moving the
+slider also exits bypass. **Reset to 50%** restores the original sound.
+The browser remembers the amount for Glass Harbour when local storage
+is available. Original beat speed stays fixed. Intermediate settings
+blend adjacent renders at 25% intervals.
+
 The build also writes Glass-Harbour.wav and Glass-Harbour-Core-Wrap.wav
-in dist. The single-note controls apply only to the explorer below.
+at 50% in dist. The single-note controls apply only to the explorer below.
 
 ### 0122 · String explorer
 

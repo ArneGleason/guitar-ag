@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0123 Glass Harbour cross-picking loop",
-  "status": "Ready for listening. Production unchanged. Commit field identifies the verified 0122 preference baseline.",
-  "updatedAt": "2026-12-12T20:54:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0123-harbour.md",
+  "lastTask": "Plan 0124 live side-mode control",
+  "status": "Available in the explorer. Production unchanged. Commit field identifies the verified 0123 loop baseline.",
+  "updatedAt": "2026-12-12T21:01:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0124-depth.md",
   "branch": "codex/0111-string-physics",
-  "commit": "c7bb4377723f94e59f7e7d1682116d46714103df",
+  "commit": "d3f3edf965892588a41ce09ee6fa6f4b8a0e85c6",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Glass Harbour uses 50% Original with continuous re-picks. Compare Balanced, Core + wrap and Raw model without restarting the loop."
+    "summary": "Adjust Glass Harbour side modes from 0% to 100%. The browser remembers the amount for this loop. Reset to 50% for the 0123 reference."
   }
 }

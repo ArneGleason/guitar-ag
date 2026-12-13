@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0124 makes side-mode intensity adjustable during Glass Harbour,
+  retaining the existing 50% render and the three pickup mixes.
 - Plan 0123 plays the chosen tone on a looping cross-picked score. The
   first six-string render prompted a magnetic sensitivity comparison.
 - Arne selected 0122 C at 50% with Original beat speed. The explorer

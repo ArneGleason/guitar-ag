@@ -4,6 +4,21 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0124 variable side modes
+
+Glass Harbour uses five full string solves per pickup mix at 0, 25, 50,
+75 and 100 percent. Zero omits the extra poles. The full setting assigns
+22% participation to them. Beat speed stays at Original. All buffers
+run from the same audio clock. A linear blend preserves the common signal
+between adjacent renders, with an 8 ms gain time constant during changes.
+The 50% renders remain byte-identical to 0123.
+
+Across the three mixes, blends halfway between these settings were
+within 0.02 dB of the target whole-loop RMS. Subtracting each corresponding
+direct render gave residual RMS 35.7 to 38.9 dB below target. Intermediate
+levels approximate a fixed-depth render. Sweeping during playback does
+not feed a new state back into the physical solver.
+
 ## 2026-12-12 - Plan 0123 Glass Harbour
 
 The eight-bar score drives six independent 50% Original strings.
