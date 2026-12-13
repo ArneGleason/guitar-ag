@@ -8,6 +8,9 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added player styles, Expression, Freedom and three lead passages to
+  the Gen 2 preview. Try blues lead demonstrates bends, vibrato and a
+  held note over a quiet cue. A/B and saved sounds retain player settings.
 - Added the standalone Gen 2 control preview with macro dials, fine
   offsets, synchronized A/B comparison and browser-local presets.
 - Labeled the existing 0.3.1 audition sources and the Gen 2 offline

@@ -7,12 +7,37 @@ from pathlib import Path
 import numpy as np
 
 from harbour import BALANCE, BPM, FRAMES, GAUGES, SCORE, magnetic_area, string_track
+from identity import POSITIONS, fretted
+from pick import Stroke, pluck
 from physics import RATE
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DIST = ROOT/'dist'
 CACHE = DIST/'gen2-stems.json'
+LEADS = DIST/'gen2-leads.json'
+
+
+def lead_bank():
+    """Independent Gen 2 plucks for the interpreter's two-bar examples."""
+    pick,pickup = POSITIONS['Pickup closer']
+    notes = {}
+    # Fifth position. The explicit two-string example keeps A3 and E4
+    # on separate strings. Leave room for a two-semitone bend at 80 BPM.
+    for pitch,index,open_note in [(55,2,50),(57,2,50),(60,3,55),(62,3,55),(64,4,59)]:
+        string,length = fretted(open_note,pitch-open_note)
+        takes = []
+        for depth in range(0,101,25):
+            x = pluck(string,'down',round(3.25*RATE),pickup=pickup,length=length,
+                      stroke=Stroke(pick=pick),split=depth/100)
+            peak = float(abs(x).max())
+            if not np.isfinite(peak) or peak<=0:
+                raise ValueError('Invalid lead pluck')
+            pcm = np.rint(x*(32767/peak)).astype('<i2')
+            takes.append(dict(peak=peak,pcm=base64.b64encode(pcm).decode('ascii')))
+        notes[pitch] = dict(index=index,takes=takes,
+                            balance=[BALANCE[index],magnetic_area(*GAUGES[index])*.54,1.12])
+    return notes
 
 
 def render_bank():
@@ -51,9 +76,14 @@ def main():
     DIST.mkdir(exist_ok=True)
     if not args.reuse:
         CACHE.write_text(json.dumps(render_bank(),separators=(',',':')),encoding='utf8')
+    if not args.reuse or not LEADS.exists():
+        LEADS.write_text(json.dumps(lead_bank(),separators=(',',':')),encoding='utf8')
     page = (HERE/'controls.html').read_text(encoding='utf8')
     for key,file in [('STYLE','controls.css'),('MODEL','controls-model.js'),('UI','controls.js')]:
         page = page.replace('/*'+key+'*/',(HERE/file).read_text(encoding='utf8'))
+    interpreter = (HERE/'performance.mjs').read_text(encoding='utf8').replace('export ','')
+    page = page.replace('/*INTERPRETER*/',interpreter)
+    page = page.replace('/*LEADS*/{}',LEADS.read_text(encoding='utf8'))
     page = page.replace('/*BANK*/{}',CACHE.read_text(encoding='utf8'))
     target = DIST/'Guitar-AG-Gen2.html'
     target.write_text(page,encoding='utf8',newline='\n')

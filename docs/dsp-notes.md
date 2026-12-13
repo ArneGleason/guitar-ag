@@ -4,6 +4,16 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0127 player styles
+
+The Gen 2 browser preview uses the audition interpreter for three lead
+scores. Each picked note reads a modeled pluck at a varying speed based
+on its own pitch curve. This keeps the neighboring A steady during the
+written E to F-sharp bend. Playback speed also changes decay and overtone
+timing, so the preview only approximates a real-time tension change.
+Glass Harbour uses its existing stems with style-dependent accents and
+damping. No bend is applied to the chord mix.
+
 ## 2026-12-12 - Plan 0124 variable side modes
 
 Glass Harbour uses five full string solves per pickup mix at 0, 25, 50,

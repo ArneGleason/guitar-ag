@@ -4,6 +4,9 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0127 brings the shared lead interpreter into the Gen 2 preview.
+  Compare Written and Soulful blues on Hold the bend. Feel remains
+  independent of player decisions. The VST3 is unchanged.
 - Plan 0126 prototypes a compact macro-to-detail workflow over the six
   Glass Harbour strings. No changes to the original plugin or its editor.
 - Plan 0125 directs String Physics toward a new VST3. Arne wants the

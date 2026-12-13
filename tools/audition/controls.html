@@ -20,9 +20,17 @@
 </header>
 <section class="transport">
 <button id="play" aria-label="Play loop" title="Play or stop · Space"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 2 22 12 5 22Z"/></svg></button>
-<div class="song"><strong>Glass Harbour</strong><small>112 BPM · 8 bars</small></div>
+<div class="song"><select id="passage" aria-label="Test passage"></select><small id="tempo"></small></div>
 <div id="strip" aria-label="Play from a chord"><canvas id="waves" width="1040" height="74"></canvas><div id="bars"></div><i id="needle" hidden></i></div>
 <div class="gain"><label for="volume">OUTPUT <span id="gainValue"></span></label><input type="range" id="volume" min="0" max="100" value="55"></div>
+</section>
+<section id="player">
+<div class="playerRow">
+<label for="style">Player style</label><select id="style"></select>
+<div class="playerSlider"><label for="expression">Expression</label><input type="range" min="0" max="100" id="expression"><output id="expressionValue" for="expression"></output></div>
+<div class="playerSlider"><label for="freedom">Freedom</label><input type="range" min="0" max="100" id="freedom"><output id="freedomValue" for="freedom"></output></div>
+</div>
+<div class="row playerHint"><span id="gesture" aria-live="polite"></span><button id="demo">▶ Try blues lead</button></div>
 </section>
 <div id="macros"></div>
 <section id="fine">
@@ -40,26 +48,31 @@
 <form id="saveForm"><h2>Save this sound</h2>
 <label for="saveName">Preset name</label>
 <input id="saveName" type="text" maxlength="40" required autocomplete="off">
-<p id="saveHint">Includes all four macros, fine adjustments, side modes and pickup balance. Stored in this browser.</p>
+<p id="saveHint">Includes player style, expression, freedom, macros, fine adjustments, side modes and pickup balance. Stored in this browser.</p>
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Save preset</button></div>
 </form></dialog>
 <dialog id="guide"><h2>Guitar AG · Gen 2</h2>
+<p>Choose a passage beside Play. Try blues lead switches to Hold the bend with Soulful blues. Choose Written to compare the same notes. The amber line traces performed pitch over the gray written notes. Click the strip to jump to a beat.</p>
+<p>Player style interprets the notes. Expression shapes vibrato, phrasing and attack. In Hold the bend, Soulful blues at 60% Freedom or more can hold the bend through a quiet cue. One bent string preserves the written bend in every style. Feel adjusts timing and touch independently.</p>
 <p>Start with a preset. Drag a dial up or down, or use its arrow keys. Hold Shift for fine movement. Double-click a dial to return it to its starting value.</p>
 <p>Open a dial’s detail panel to refine its settings. An amber dot marks a manual offset that follows the dial. Double-click a fine slider to remove its offset. Clear tweaks resets just the selected group.</p>
 <p>Copy A to B, change B, then switch between them as the loop plays. Undo restores the last edit, including a preset change. Space starts or stops playback. Click a chord to jump to its bar.</p>
-<p>This preview uses six rendered Gen 2 strings. Tone changes string balance. Attack, sustain and feel use playback envelopes and timing. Side modes blend physical renders. The full MIDI and MPE engine is in development.</p>
+<p>This preview uses rendered Gen 2 strings. The lead examples apply pitch curves to individual plucks. Glass Harbour keeps its ringing chord pitches and varies accents or decay. The full MIDI and MPE engine is in development.</p>
 <button id="closeGuide" class="primary">Close</button></dialog>
 <script id="workerModel" type="text/plain">
+/*INTERPRETER*/
 /*MODEL*/
 let bank
 self.onmessage=({data})=>{
   if(data.data){bank=data.data;return}
-  const samples=render(bank,data.patch)
+  const samples=render(bank,data.patch,data.passage)
   self.postMessage({samples,rev:data.rev},[samples.buffer])
 }
 </script>
 <script>
 const audioData=/*BANK*/{}
+audioData.leads=/*LEADS*/{}
+/*INTERPRETER*/
 /*MODEL*/
 /*UI*/
 </script>

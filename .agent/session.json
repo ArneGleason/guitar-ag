@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0126 Gen 2 control preview",
-  "status": "Standalone UI preview on modeled strings. Existing VST3 unchanged. Commit field identifies the verified 0125 baseline.",
-  "updatedAt": "2026-12-12T21:20:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0126-controls.md",
+  "lastTask": "Plan 0127 Gen 2 player styles",
+  "status": "Player styles and lead passages in browser preview. Existing VST3 unchanged. Commit field identifies the verified 0126 baseline.",
+  "updatedAt": "2026-12-12T21:28:50-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0127-player.md",
   "branch": "codex/0111-string-physics",
-  "commit": "100551ccf8a30e04c9031d2790f6cf5e36135ddb",
+  "commit": "81bcf640918d5590fba200264341c425cde457a5",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Gen2.cmd opens a playable four-macro workflow with fine offsets. The UI is a preview. Plan 0125 describes the separate real-time engine work."
+    "summary": "Gen2.cmd opens the player strip and macro controls. Try blues lead demonstrates the shared interpreter on modeled plucks. Plan 0125 covers the separate real-time engine work."
   }
 }

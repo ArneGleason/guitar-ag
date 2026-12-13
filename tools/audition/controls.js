@@ -9,12 +9,14 @@ const make=(tag,cls,parent,text)=>{
 const storageKey='guitar-ag/gen2/controls/1'
 const presets=factory.map(patch)
 let slots=[copy(presets[0]),copy(presets[1])], active=0, group=0
-let stored=true
+let stored=true, passage=harbourName
+const withPlayer=p=>({...playerDefaults,...p})
 try{
   const last=JSON.parse(localStorage.getItem(storageKey))
   if(last){
-    if(Array.isArray(last.user))presets.push(...last.user.filter(valid))
-    if(last.slots?.length===2 && last.slots.every(valid))slots=last.slots
+    if(Array.isArray(last.user))presets.push(...last.user.map(withPlayer).filter(valid))
+    if(last.slots?.length===2 && last.slots.map(withPlayer).every(valid))slots=last.slots.map(withPlayer)
+    if(passages.includes(last.passage))passage=last.passage
     active=last.active===1?1:0
   }
 }catch{stored=false}
@@ -22,7 +24,7 @@ const sound=()=>slots[active]
 const message=text=>$('status').textContent=text
 const saveSession=()=>{
   try{
-    localStorage.setItem(storageKey,JSON.stringify({user:presets.slice(factory.length),slots,active}))
+    localStorage.setItem(storageKey,JSON.stringify({user:presets.slice(factory.length),slots,active,passage}))
     stored=true
   }catch{stored=false;message('Storage unavailable · session only')}
 }
@@ -178,6 +180,7 @@ $('bypass').onclick=()=>edit(p=>p.bypass=!p.bypass)
 for(const [id,d] of [['dry',10],['half',50],['full',100]])$(id).onclick=()=>edit(p=>{p.depth=d;p.bypass=false})
 function refresh(){
   const p=sound()
+  refreshPlayer(p)
   const idx=presets.findIndex(x=>x.name===p.name)
   Array.from($('preset').options).forEach((opt,i)=>{
     opt.textContent=presets[i].name+(idx===i&&!same(p,presets[i])?'  *':'')
@@ -213,6 +216,73 @@ function refresh(){
   })
 }
 
+for(const name of passages)$('passage').add(new Option(name,name))
+styles.forEach((s,i)=>$('style').add(new Option(s,i)))
+$('style').onchange=e=>edit(p=>p.style=+e.target.value)
+for(const key of ['expression','freedom']){
+  $(key).oninput=e=>edit(p=>p[key]=+e.target.value,key)
+}
+function refreshPlayer(p){
+  $('passage').value=passage
+  $('style').value=String(p.style)
+  const harbour=passage===harbourName, lead=passage==='Hold the bend'
+  const writtenBend=passage==='One bent string'
+  const enabled=p.style>0 && !writtenBend
+  const free=lead && p.style===1 && p.expression>0
+  for(const key of ['expression','freedom']){
+    const available=key==='expression'?enabled:free
+    $(key).disabled=!available
+    setRange($(key),p[key])
+    $(key+'Value').textContent=available?p[key]+'%':'Off'
+  }
+  const notes=harbour?[]:performanceNotes(p,passage)
+  let summary
+  if(writtenBend)summary='Written bend · E4 rises to F♯4 while A3 stays steady in every style.'
+  else if(harbour)summary=[
+    'Ringing chords · Try a lead passage for bends and vibrato.',
+    'Accented offbeats · Chord pitches stay fixed. Try a lead passage for bends.',
+    'Lighter offbeats · Chord pitches stay fixed. Try a lead passage for vibrato.',
+    'Shorter chord tails · Expression controls damping.'
+  ][p.expression?p.style:0]
+  else if(!p.style||!p.expression)summary='As written · '+notes.length+' attacks · Choose a lead style for bends and vibrato.'
+  else if(p.style===3)summary='Tight rhythm · Shorter notes with a separate attack on every cue.'
+  else {
+    const bends=notes.filter(n=>n.auto).map(n=>pitchName(n.pitch)+' → '+pitchName(n.pitch+n.bend))
+    const moves=[notes.length+' attacks',...bends,p.style===1?'Wide vibrato':'Light vibrato']
+    if(free)moves.push(notes.some(n=>n.skipped)?'Holding through the soft D4':'Soft D4 picked · Hold at 60% freedom')
+    summary=moves.join(' · ')
+  }
+  $('gesture').textContent=summary
+  $('demo').hidden=lead&&p.style===1&&p.expression>0
+  $('tempo').textContent=harbour?'112 BPM · 8 bars':'80 BPM · 2 bars'
+  $('strip').classList.toggle('lead',!harbour)
+  $('strip').setAttribute('aria-label',harbour?'Play from a chord':'Play from a beat')
+  chords.forEach((bar,i)=>{
+    bar.textContent=harbour?audioData.chords[i]:''
+    bar.title='Start at '+(harbour?'bar ':'beat ')+(i+1)
+    bar.setAttribute('aria-label',bar.title)
+  })
+  if(!harbour)pitchStrip(notes)
+}
+function pitchStrip(notes){
+  const canvas=$('waves'),w=canvas.width,h=canvas.height
+  const g=canvas.getContext('2d')
+  const low=Math.min(...notes.map(n=>n.pitch))-1
+  const high=Math.max(...notes.map(n=>n.pitch+n.bend))+1
+  const x=t=>w*t/32, y=p=>h*(high-p)/(high-low)
+  g.clearRect(0,0,w,h)
+  g.fillStyle='#627275'
+  for(const [start,pitch,len] of phrases[passage])g.fillRect(x(start),y(pitch)-4,x(len)-4,8)
+  for(const n of notes){
+    g.beginPath()
+    g.moveTo(x(n.start),y(n.pitch))
+    for(const [tick,delta] of n.curve)g.lineTo(x(tick),y(n.pitch+delta))
+    g.lineTo(x(n.end)-2,y(n.pitch+(n.curve.at(-1)?.[1]||0)))
+    g.strokeStyle='#ffb361';g.lineWidth=3;g.stroke()
+    g.fillStyle='#ffda9c'
+    g.fillRect(x(n.start),y(n.pitch)-4,5,8)
+  }
+}
 const chords=audioData.chords.map((label,i)=>{
   const bar=make('button','',$('bars'),label)
   bar.title='Start at bar '+(i+1)
@@ -220,7 +290,24 @@ const chords=audioData.chords.map((label,i)=>{
   return bar
 })
 let ctx,master,voice,epoch=0,playing=false,buffer=null,queued=false,busy=false,rev=0,pendingBar=0
-const seconds=audioData.frames/audioData.rate
+let seconds=audioData.frames/audioData.rate
+function choosePassage(name){
+  if(name===passage)return
+  passage=name
+  fadeOut()
+  buffer=null
+  pendingBar=0
+  $('needle').hidden=true
+  refresh()
+  saveSession()
+  queueAudio()
+}
+$('passage').onchange=e=>choosePassage(e.target.value)
+$('demo').onclick=()=>{
+  choosePassage('Hold the bend')
+  edit(p=>Object.assign(p,playerDefaults,{style:1}))
+  play()
+}
 function waveform(samples){
   const canvas=$('waves'),w=canvas.width,h=canvas.height
   const g=canvas.getContext('2d')
@@ -313,10 +400,11 @@ const worker=new Worker(workerURL)
 worker.onerror=e=>{stop();message('Loop preview unavailable');console.error(e.message)}
 worker.postMessage({data:audioData})
 audioData.bank=null
+audioData.leads=null
 function sendPatch(){
   if(busy)return
   queued=false;busy=true
-  worker.postMessage({patch:sound(),rev})
+  worker.postMessage({patch:sound(),rev,passage})
 }
 function queueAudio(){
   rev++
@@ -326,8 +414,9 @@ function queueAudio(){
 worker.onmessage=({data})=>{
   busy=false
   if(data.rev===rev){
-    waveform(data.samples)
-    buffer=new AudioBuffer({length:audioData.frames,numberOfChannels:1,sampleRate:audioData.rate})
+    if(passage===harbourName)waveform(data.samples)
+    buffer=new AudioBuffer({length:data.samples.length,numberOfChannels:1,sampleRate:audioData.rate})
+    seconds=buffer.duration
     buffer.copyToChannel(data.samples,0)
     if(playing){
       switchVoice(voice?null:pendingBar)

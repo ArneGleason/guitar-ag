@@ -4,9 +4,61 @@ import {readFileSync,existsSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 
 const model=readFileSync(new URL('controls-model.js',import.meta.url),'utf8')
-const api=runInNewContext(model+'\n;({factory,patch,valid,base,adjust,effective,render})',{atob,Uint8Array})
+const interpreter=readFileSync(new URL('performance.mjs',import.meta.url),'utf8').replaceAll('export ','')
+const api=runInNewContext(interpreter+'\n'+model+'\n;({factory,patch,valid,base,adjust,effective,render,performanceNotes})',{atob,Uint8Array})
 const cache=new URL('../../dist/gen2-stems.json',import.meta.url)
 const bank=existsSync(cache)?JSON.parse(readFileSync(cache,'utf8')):null
+const leadFile=new URL('../../dist/gen2-leads.json',import.meta.url)
+const lead=existsSync(leadFile)?{rate:44100,leads:JSON.parse(readFileSync(leadFile,'utf8'))}:null
+
+test('player style is independent of timing and protects authored notes',()=>{
+  const p=api.patch(api.factory[0])
+  const name='Hold the bend'
+  assert.equal(api.performanceNotes(p,name).length,9)
+  p.style=1
+  const notes=api.performanceNotes(p,name)
+  assert.equal(notes.length,7)
+  assert.equal(notes[2].skipped,10)
+  assert.equal(notes[2].bend,2)
+  p.macros[3]=100
+  assert.deepEqual(api.performanceNotes(p,name),notes)
+  p.freedom=59
+  assert.equal(api.performanceNotes(p,name).length,8)
+  p.expression=0
+  assert.equal(api.performanceNotes(p,name).length,9)
+  assert.equal(api.valid({...p,style:4}),false)
+})
+
+function strength(samples,time,hz){
+  let x=0,y=0
+  for(let i=0;i<8820;i++){
+    const phase=i*2*Math.PI*hz/44100
+    const v=samples[Math.round(time*44100)+i]
+    x+=v*Math.cos(phase)
+    y+=v*Math.sin(phase)
+  }
+  return Math.hypot(x,y)
+}
+test('Gen 2 lead bends, vibrato, independent dyad and release',{skip:!lead},()=>{
+  const p=api.patch(api.factory[0])
+  const play=(style,name='Hold the bend',options={})=>api.render(lead,{...p,style,...options},name)
+  const plain=play(0), blues=play(1)
+  assert.equal(blues.length,6*44100)
+  assert.ok(strength(plain,1.95,294)>3*strength(plain,1.95,330))
+  assert.ok(strength(blues,1.95,330)>3*strength(blues,1.95,294))
+  assert.equal(rms(plain,play(1,'Hold the bend',{expression:0})),0)
+  assert.ok(rms(blues,play(1,'Hold the bend',{freedom:0}))>.005)
+  assert.ok(rms(blues.slice(-44100),plain.slice(-44100))>.005)
+  const dyad=play(0,'One bent string')
+  assert.ok(strength(dyad,1,220)>3*strength(dyad,1,247))
+  assert.ok(strength(dyad,1,370)>3*strength(dyad,1,330))
+  for(const style of [1,2,3]){
+    assert.equal(rms(dyad,play(style,'One bent string')),0)
+    const other=play(style,'Room to breathe')
+    assert.ok(rms(other)>.01&&other.every(v=>Math.abs(v)<=.951))
+  }
+  assert.ok(rms(play(3).slice(12500,15000))<.001)
+})
 
 test('fine offsets follow macros, including round trips through a limit',()=>{
   const p=api.patch(api.factory[0])

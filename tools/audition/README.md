@@ -10,6 +10,17 @@ Use **A → B**, switch to B and make a change. Compare A and B while
 the loop plays. **Save as** stores the sound in this browser if permitted.
 The question mark opens the gesture guide.
 
+Choose **Try blues lead** under the waveform. It starts **Hold the bend**
+with **Soulful blues**. Compare **Written** in the Player style menu.
+Gray bars show the score and the amber line traces the performed pitch.
+Expression shapes phrasing and vibrato. With Soulful blues, lower Freedom
+below 60% to hear the quiet D picked again. Feel controls timing and
+touch independently. **One bent string** keeps the written bend in all
+four styles. Glass Harbour keeps chord pitches intact.
+
+Player settings follow the sound in A/B and saved presets. Both slots
+play the same selected passage. Older presets open with Written selected.
+
 Run `python tools/audition/build_controls.py` with NumPy to generate the
 standalone page. For interface-only changes add `--reuse` to keep the
 existing stems. Run `node --test tools/audition/test-controls.mjs` after

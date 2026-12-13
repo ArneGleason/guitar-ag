@@ -36,9 +36,10 @@ Only the preview column describes audible controls available today.
 
 Use a separate setup view for input and MPE so switching sounds does
 not unexpectedly remap the player's controller. Keep per-note bends
-and explicit directions independent of the Feel macro. Retain the
-performance interpreter's style, expression and freedom controls for
-the later player panel. Keep diagnostics out of the playing surface.
+and explicit directions independent of the Feel macro. The 0127 player
+strip exposes style, expression and freedom directly under the timeline.
+Each A/B slot carries its own player settings. The passage is shared.
+Keep diagnostics out of the playing surface.
 
 ## Audio boundary
 

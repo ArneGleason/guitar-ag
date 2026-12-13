@@ -26,8 +26,15 @@ const factory=[
 const bound=(x,min,max)=>Math.min(max,Math.max(min,x))
 const copy=x=>JSON.parse(JSON.stringify(x))
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+const playerDefaults={style:0,expression:75,freedom:75}
+const harbourName='Glass Harbour'
+const passages=[harbourName,'Hold the bend','Room to breathe','One bent string']
+function performanceNotes(p,name){
+  return interpret({notes:phrases[name],bpm:80,style:p.style,
+    expression:p.expression,freedom:p.freedom,pick:0})
+}
 function patch([name,macros,depth,pickup]){
-  return {name,macros:macros.slice(),depth,pickup,bypass:false,
+  return {name,macros:macros.slice(),depth,pickup,bypass:false,...playerDefaults,
     trims:controls.map(c=>c.fields.map(()=>0))}
 }
 function base(p,k,i){
@@ -44,6 +51,8 @@ function adjust(p,k,i,value){
 }
 function valid(p){
   return p && typeof p.name==='string' && p.name.length<=40 &&
+    Number.isInteger(p.style) && p.style>=0 && p.style<4 &&
+    [p.expression,p.freedom].every(v=>Number.isInteger(v)&&v>=0&&v<=100) &&
     Number.isInteger(p.pickup) && p.pickup>=0 && p.pickup<=2 &&
     typeof p.bypass==='boolean' && Number.isInteger(p.depth) && p.depth>=0 && p.depth<=100 &&
     Array.isArray(p.macros) && p.macros.length===4 && p.macros.every(v=>Number.isInteger(v)&&v>=0&&v<=100) &&
@@ -68,12 +77,16 @@ function gestures(data,p,n){
     const seed=(tick+1)*53+n*67
     const start=Math.round(tick*data.frames/128+data.rate*.009*order)
     const delta=Math.round((order*(strum-9)+timing*Math.sin(seed*33)+(tick%4>=2?late:0))*data.rate/1000)
-    const level=1+scatter*.01*Math.sin(seed*71)
+    // Shape the accents of the ringing chord arrangement without
+    // imposing a solo pitch curve on a whole chord.
+    const accent=p.style===1?(tick%4===2?.17:-.06):p.style===2?(tick%4?-.14:.06):0
+    const level=(1+scatter*.01*Math.sin(seed*71))*(1+accent*p.expression/100)
     return {start,delta,level,count,velocity}
   })
 }
 
-function render(data,p){
+function render(data,p,passage=harbourName){
+  if(passage!==harbourName)return renderLead(data,p,passage)
   const {rate,frames}=data, ms=rate/1000
   const depth=p.bypass?0:p.depth, lo=Math.floor(depth/25), hi=Math.min(4,lo+1), t=depth/25-lo
   const out=new Float32Array(frames)
@@ -102,7 +115,8 @@ function render(data,p){
         const transient=1+attack*Math.max(0,1-age/width)**2
         const palm=1-muteGain*Math.min(1,age/85)
         const release=lift?bound((end-time)/(lift*ms),0,1):1
-        return level*transient*palm*release*db(-decay*Math.min(age*.001,1.4))
+        const tight=p.style===3?p.expression*.18:0
+        return level*transient*palm*release*db(-(decay+tight)*Math.min(age*.001,1.4))
       }
       for(let start=begin-fade;start<end;start+=64){
         const stop=Math.min(end,start+64)
@@ -119,8 +133,65 @@ function render(data,p){
       }
     }
   }
+  return headroom(out)
+}
+function headroom(out){
+  const frames=out.length
   let peak=0
   for(let i=0;i<frames;i++)peak=Math.max(peak,Math.abs(out[i]))
   if(peak>.95)for(let i=0;i<frames;i++)out[i]*=.95/peak
   return out
+}
+
+function dryTake(take){
+  if(typeof take.pcm==='string'){
+    const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(take.pcm):Uint8Array.from(atob(take.pcm),c=>c.charCodeAt(0))
+    take.pcm=new Int16Array(bytes.buffer)
+  }
+  return take.pcm
+}
+
+function renderLead(data,p,name){
+  const rate=data.rate, step=rate*15/80, ms=rate/1000
+  const out=new Float32Array(step*32)
+  const depth=p.bypass?0:p.depth,lo=Math.floor(depth/25),hi=Math.min(4,lo+1),t=depth/25-lo
+  const [bite,width,brush,contrast]=p.trims[1].map((_,i)=>effective(p,1,i))
+  const [bass,treble,mute,lift]=p.trims[2].map((_,i)=>effective(p,2,i))
+  const [timing,strum,late,scatter]=p.trims[3].map((_,i)=>effective(p,3,i))
+  const notes=performanceNotes(p,name)
+  for(const n of notes){
+    const {index,takes,balance}=data.leads[n.pitch]
+    const a=dryTake(takes[lo]), b=dryTake(takes[hi])
+    const ga=takes[lo].peak*(1-t)/32767, gb=takes[hi].peak*t/32767
+    const chord=notes.filter(o=>o.start===n.start)
+    const seed=(n.start+1)*53+index*67
+    const offset=timing*Math.sin(seed*33)+(n.start%4>=2?late:0)+chord.indexOf(n)*(strum-1)
+    const start=Math.max(0,Math.round(step*n.start+ms*offset))
+    const end=Math.min(out.length,Math.round(start+step*(n.end-n.start)))
+    const gain=.305*balance[p.pickup]*db(effective(p,0,index)+(chord.length>1?brush:0)+
+      (n.v-90)*contrast*.0018)*(n.v/100)*(1+scatter*.01*Math.sin(seed*71))
+    const decay=bass+(treble-bass)*index/5
+    const attack=db(bite)-1
+    // Integrate each interpreter curve into that note's read position.
+    // A held neighbour keeps its independent clock throughout a bend.
+    const curve=n.curve
+    let pos=0,j=0
+    for(let i=start;i<end;i++){
+      const age=(i-start)/ms, tick=n.start+(i-start)/step
+      while(j+1<curve.length && curve[j+1][0]<=tick)j++
+      let pitch=0
+      if(curve.length && tick>=curve[j][0]){
+        const [at,st]=curve[j], next=curve[j+1]
+        pitch=next?st+(next[1]-st)*(tick-at)/(next[0]-at):st
+      }
+      const k=Math.floor(pos), f=pos-k
+      if(k+1>=a.length)throw Error('Lead render too short')
+      const sample=(a[k]*(1-f)+a[k+1]*f)*ga+(b[k]*(1-f)+b[k+1]*f)*gb
+      const env=(1+attack*Math.max(0,1-age/width)**2)*(1-.008*mute*Math.min(1,age/85))
+      const fade=Math.min(1,(i-start)/22,(end-i-1)/((12+lift)*ms))
+      out[i]+=sample*gain*env*fade*db(-decay*Math.min(age*.001,1.4))
+      pos+=2**(pitch/12)
+    }
+  }
+  return headroom(out)
 }
