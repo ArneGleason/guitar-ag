@@ -14,12 +14,16 @@ fret click pins the string. The synthesized sound and displayed fingering
 come from the same assignment. Preview mode simulates the first voicing
 without starting audio.
 
-The temporary model uses 32 partials per string, one vibration plane,
+The temporary model uses 32 primary partials and 13 side modes per string, one vibration plane,
 an initial deflection or velocity impulse, and energy-dependent modal
 drive. Repeated notes on the same string can retain motion. A new fret
 replaces that state. The display uses a slower illustrative phase for
 the string shape. It reads the vibration amplitudes from the solver.
 The drive symbol indicates strength, not a measured actuator location.
+The violet overlay uses measured side amplitudes with 64× display gain
+before compression. It illustrates the separation by integrating the
+gap at 1/20 speed. The Hz readout uses the actual audio rotation angles.
+Hovering on the logarithmic bars isolates a partner in the display only.
 
 ## Transition to JUCE
 

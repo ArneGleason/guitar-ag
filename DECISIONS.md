@@ -1,5 +1,63 @@
 # Decisions
 
+## 2026-12-13 - Six String Theory presets
+
+Keep factory patches immutable. A preset stores the sound, performance
+settings and modulation. The selected phrase, playback, output level
+and MIDI device stay with the player. Each loop offers three optional
+sounds from different banks. Preserve the starting patch per A/B slot
+while browsing. Store personal presets in browser local storage and use
+versioned JSON files for explicit backup and transfer between machines.
+
+## 2026-12-13 - Six String Theory listening guide
+
+Render each chapter on demand with a separate instance of the browser
+instrument. Collect model snapshots alongside stereo audio so a paused
+or repeated comparison keeps the same sound and diagram. Temporarily
+mute the live monitor while the guide is open. Leave the live patch,
+MIDI routing and transport alone. Keep the SixStrings.html entry point
+and local origin stable across the name change.
+
+## 2026-12-13 - Six Strings resonator
+
+Model a plate at the bridge. Shared connects sounding strings through
+the same plate. Separate gives each its own copy for comparison. Off
+disconnects the plate. Keep the strength of mechanical coupling separate
+from the audible mix of plate and string motion. Mount spread changes
+the mechanical connection independently of stereo placement.
+
+## 2026-12-13 - Independent modulation
+
+Give each continuous control its own sine oscillator. One editor row
+follows the selected control. Closing the editor leaves its oscillator
+running. A/B and presets store the amounts, speeds and bypass states.
+Duplicate controls such as the two Swell level sliders share a parameter.
+Keep output level global and store its modulation with the sound.
+
+## 2026-12-13 - Pick direction and cues
+
+Treat each playable note or collected chord as one stroke. Separate
+direction from the choice to wait for a complete voicing. Alternate
+starts down at each demo loop. A one-shot cue sets the next stroke
+and the alternating pattern follows the direction actually played.
+On the selected MIDI input, CC 20 values 1–63 cue down and 64–127 cue
+up. Ignore zero so a pulse can reset before the next cue. This mapping
+belongs to the Six Strings browser prototype.
+
+## 2026-12-13 - Live chord collection
+
+Offer an immediate first note for responsive playing. It commits one
+string before the rest of the voicing is known. Strict downstrokes and
+upstrokes need the full 5 or 30 ms window to determine the starting
+string. Keep the gathering time independent of the stroke speed.
+
+## 2026-12-13 - Independent feedback level in Six Strings
+
+Preserve the touch response of Hold and Climb. Use a separate Feedback
+mode so that a gentle tap can grow into a strong, bounded sustain.
+Separate held-note damping from excluding fret zero. A held MIDI key
+can legitimately map to an open string.
+
 ## 2026-12-13 - Six Strings as a separate instrument
 
 Keep the six-string fretboard and expressive playing model while making

@@ -1,0 +1,50 @@
+#help{border-radius:6px;color:var(--mint)}
+#theory{padding:0;width:min(900px,96vw);max-width:100%;max-height:96dvh;box-shadow:0 22px 80px #000b}
+.lessonHead{padding:12px 18px;border-bottom:1px solid #41484b;background:linear-gradient(#343b3d,#2c3133)}
+#theoryTitle{font-size:18px;letter-spacing:-.5px;color:#f7f2e8}
+#exitTheory{font-size:19px;padding:0;width:32px}
+.lessonLayout{display:grid;grid-template-columns:174px minmax(0,1fr)}
+#lessons{background:#191e20;display:flex;flex-direction:column;gap:4px;padding:15px 9px;border-right:1px solid var(--line)}
+#lessons button{flex:none;display:flex;align-items:center;gap:10px;height:36px;background:transparent;box-shadow:none;border:1px solid transparent;color:#c3ccce;padding-inline:9px}
+#lessons button:hover{background:#ffffff0d}
+#lessons span{color:#809495;font:12px var(--mono)}
+#lessons button[aria-current=true]{color:var(--mint);background:#273d3b;border-color:#44655e}
+#lessons button[aria-current=true] span{color:inherit}
+#theory article{padding:16px 20px;display:flex;flex-direction:column;min-width:0}
+.figHead,#lessonClock{font:12px var(--mono);color:#a5baba;white-space:nowrap}
+.figHead{margin-bottom:9px;letter-spacing:.8px}
+#figIndex{color:var(--mint)}
+#illustration{display:block;width:100%;height:auto;border-radius:8px;border:1px solid #415254;background:#10191b}
+#scenes{margin-top:10px;gap:6px}
+#scenes button{flex:1;padding:0 3px;background:#191f21;color:#b3c0c2;font-size:12px;border-color:#434e50}
+#scenes button:hover{color:white}
+#scenes button[aria-current=true]{color:#ffc992;background:#43362c;border-color:#ba8451}
+.explanation{padding:14px 0 12px;min-height:111px;flex:1}
+#lessonTitle{color:#f5f2eb;font-size:20px;line-height:1.25;letter-spacing:-.35px}
+#lessonText{margin:5px 0 0;color:#c3ccce;line-height:1.48}
+.playback{border-top:1px solid var(--line);padding-top:12px}
+#lessonPlay{width:34px;height:34px;background:var(--mint);color:#102320;border:none;border-radius:50%;padding:0;flex:none;font-size:16px}
+#lessonTime{flex:1;accent-color:var(--mint);width:60px}
+#lessonSound{min-width:90px}
+#lessonSound[aria-pressed=true]{background:#273c39;color:var(--mint);border-color:#426760}
+#lessonNext{min-width:76px}
+@media(max-width:730px){
+  .lessonLayout{display:block}
+  #lessons{flex-direction:row;overflow-x:auto;border:none;scrollbar-width:thin;padding:7px}
+  #lessons button{gap:5px;height:32px}
+  #theory article,.lessonHead{padding:11px}
+  #lessonTitle{font-size:17px}
+  #lessonText{font-size:13px}
+  .figHead{letter-spacing:0;font-size:11px}
+}
+@media(max-width:490px){
+  #theoryTitle{font-size:15px}
+  #theory button{font-size:12px;padding-inline:6px}
+  #theory #scenes{flex-wrap:wrap;gap:4px}
+  #theory #scenes button{flex-basis:30%;padding:0;font-size:11px}
+  #theory #scenes button:nth-last-child(4),#theory #scenes button:nth-last-child(4)~button{flex-basis:45%}
+  .playback{flex-wrap:wrap}
+  #lessonTime{min-width:52%}
+  #lessonSound{margin-left:auto}
+}
+@media(max-width:380px){header{flex-wrap:wrap}.logo{font-size:15px}#help{padding-inline:5px}}

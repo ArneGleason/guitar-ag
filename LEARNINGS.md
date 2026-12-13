@@ -1,5 +1,12 @@
 # Learnings
 
+## 2026-12-13 - Feedback timing and attack strength
+
+At 48 kHz, A3 at velocity 0.1 with Feather Tap and Force 2% reached
+about −21.4 dB RMS after 1.4 s. At 3× build speed the same test reached
+that level in 0.5 s. Comparing short notes alone can make a difference
+in rise time sound like a different volume limit. Compare held notes too.
+
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
 ## 2026-12-12 - Listening after 0129

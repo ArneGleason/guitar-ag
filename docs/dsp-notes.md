@@ -6,6 +6,91 @@ Use this file to capture physical-modeling ideas, experiments, parameter ranges,
 
 ## 2026-12-13 - Six Strings browser models
 
+0140 uses 6 × 4 bending modes of a simply supported rectangular plate
+with length 0.72 times width. See the [rectangular plate mode shapes
+and frequencies](https://ntrs.nasa.gov/api/citations/19760066879/downloads/19760066879.pdf#page=152).
+Frequency varies with thickness, inverse width squared and the square
+root of E / (density × (1 − Poisson ratio squared)). The three material
+anchors are stylized, isotropic choices. Modulus, density and loss
+interpolate geometrically. Wood grain, air cavities, idle sympathetic
+strings and detailed bridge construction are outside this model.
+
+Each joint projects twelve primary string modes and the plate modes at
+its mount. A rotation exchanges energy between the string displacement
+and plate velocity projections at each sample. Its angle depends on
+coupling, modal participation and plate mass. The joint is passive.
+Coupling acts on live strings, including their release tails. A plate
+can ring beyond the strings, with Mute all fading and clearing it.
+The plate pickup reads velocity at (0.31, 0.46) and follows master pan.
+The six points lie at y = 0.39 with x ranging from a common 0.47 to
+0.05–0.89. Body mix is an equal-power blend with the string pickup.
+
+0139 keeps damper timers in milliseconds. For normalized travel x,
+Delay is 10 × (401^x − 1) ms and Duration is 10 × 200^x ms, rounded
+to whole milliseconds. Split rendering at each string's start and lift
+samples, rounded relative to its attack. The 4 ms contact smoothing
+still governs how quickly pressure builds and falls.
+
+0138 advances each active sine by rendered sample count at 0.02–10 Hz,
+independent of frame rate, notes and loop boundaries. At 100% depth the
+offset peaks at half the parameter range. Clamp at physical limits and
+limit output depth to the current gain at low levels so zero stays silent.
+Output smoothing now runs in the worklet. Each pluck or strike samples
+contact position, force and edge. Balance and gap stay fixed per gesture.
+Modulated damper timers latch at contact. Point and pressure continue
+through the existing smoothing and local loss model on held strings.
+The pressure slider maps travel x in [0,1] to (16^x - 1)/15. The engine
+and presets still express pressure in physical percent.
+
+0135 applies force balance before injecting the pluck displacement or
+strike velocity. For balance b in [-100,100], down multiplies the initial
+force by 1 - b/200 and up by 1 + b/200. At full travel the two factors
+are 1.5 and 0.5 before the existing energy limit. The picker latches one
+factor and direction per mapped gesture, including delayed strings.
+Each string retains its own MIDI velocity. The controls leave the feedback
+target, held notes and output gain alone.
+
+The 0134 strum collector uses a fixed deadline from the first live key.
+Input timestamps separate keys delivered together by the browser. A key
+delivered after the audio deadline cannot change a stroke already played.
+First key reserves its string immediately and maps the rest together.
+The second attack follows at the later of the deadline and the first
+spacing interval. Down and Up wait for the entire group. Each scheduled
+attack retains its velocity and release ID. The render loop splits at
+attack times on an audio sample clock independent of phrase looping.
+Written chords need no wait. Note-off cancels a queued attack, and
+transport reset or changing the window clears pending strokes.
+
+The 0133 worklet outputs two channels. For string i (0–5, bass first),
+position x = pan + (2i/5 − 1) × width × (1 − |pan|), using normalized
+controls. This keeps the string positions equally spaced around Pan.
+The gains √(1 − x) and √(1 + x) preserve power before per-channel soft
+limiting and give unity on each side at centre. Changes use 23 ms
+smoothing with per-sample gain ramps. The single-buffer engine call
+still renders the mono reference.
+
+Hold and Climb derive the target energy from the initial string state.
+Feedback uses a fixed reference of 0.65 × (swell level / 100)² and a
+maximum growth contribution of 9 per second times Build speed (0.5–4×).
+Build speed also scales the initial drive ramp. Force and velocity seed the
+motion. At full Feed the driver compensates up to 9 per second of modal
+loss. Very short Ring settings can still suppress growth. The energy
+response changes sign above the target. A resting mode stays silent.
+This is internal modal feedback with no microphone or external audio input.
+
+All modes cut drive at note-off. Held only and Fretted only apply the
+fast damper on release. Fretted only releases existing open strings,
+excludes fret zero in the mapper and skips notes without legal positions.
+
+The movable damper approximates cycle-averaged contact loss per mode.
+At pressure P and fractional position x the additional decay rate for
+partial k and its side partner is 160 P² (sin²(kπx) + 0.08 P⁶) per second.
+The small extra term approximates a wider pad at high pressure. This
+diagonal model omits mode-to-mode energy transfer. Lifting the pad leaves
+the remaining vibration untouched. Drive can regrow surviving partials.
+Automated contact follows each strike's own age at block resolution.
+Full stop latches drive off and damps all modes until the next strike.
+
 The [one-note study](../plans/0130-six-strings.md) uses the Gen 2 pick
 contact state. The [live prototype](../plans/0131-browser-instrument.md)
 uses a smaller independent oscillator bank and simplified excitation.
@@ -13,6 +98,18 @@ Both adjust modal loss according to stored energy and harmonic focus.
 This can sustain a partial that was excited without adding a new attack.
 The two models differ in excitation, polarization and readout. Neither
 is a validated native VST3 renderer.
+
+Six Strings pairs partials 4–16 using the Guitar AG contact experiment's
+frequency ratio `1 + (0.0035 + 0.00025 k) × spacing / 100`. Each partner
+has its own motion, pickup rolloff and energy-dependent drive. Both
+responses run at unit participation, including during bypass. The pickup
+weights each pair by 1 − s and s, where s = 0.22 × amount / 100.
+The 0–200% range keeps the original 22% share at the midpoint and
+reaches 44% at maximum. Increasing the amount deepens the beating at
+unchanged spacing. Depth can change on a ringing note without resetting phase.
+The browser model shares the original spacing law but uses its own
+single-plane excitation and feedback. The amplitude display combines
+each pair as vectors and shows the partner contribution in violet.
 
 ## 2026-12-12 - Plan 0129 contact study
 

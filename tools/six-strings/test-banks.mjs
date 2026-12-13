@@ -1,0 +1,78 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+
+const code=['engine','perform'].map(n=>readFileSync(new URL(n+'.js',import.meta.url),'utf8')).join('\n')
+const {presetStore,loopSounds,scores,sequence,Instrument,ranges}=Function(code+
+  ';return {presetStore,loopSounds,scores,sequence,...sixStringModel()}')()
+const store=presetStore(),factory=store.factory
+const patch=name=>factory.find(x=>x.patch.name===name).patch
+const rate=44100
+
+function checkAudio(s,frames,name){
+  const left=new Float32Array(frames),right=new Float32Array(frames)
+  s.render(left,right)
+  for(const track of [left,right]){
+    const peak=track.reduce((a,x)=>Math.max(a,Math.abs(x)),0)
+    assert.ok(peak>.005&&peak<.95,name+' peak '+peak)
+  }
+  assert.equal(s.dropped,0,name)
+}
+
+test('Each factory preset is complete, unique, playable and bounded',()=>{
+  const names=new Set(),variants=new Set()
+  for(const {bank,patch:p,about} of factory){
+    assert.ok(bank&&about)
+    names.add(p.name.toLowerCase())
+    const settings=store.normalize(p)
+    delete settings.name
+    variants.add(JSON.stringify(settings))
+    const s=new Instrument(rate,p)
+    s.message({type:'on',notes:[{id:1,pitch:52,velocity:.9}]})
+    checkAudio(s,rate,p.name)
+  }
+  assert.equal(names.size,factory.length)
+  assert.equal(variants.size,factory.length)
+  assert.deepEqual(Object.keys(patch('Everything Moves').mods).sort(),Object.keys(ranges).sort())
+})
+test('Every loop has three sounds from distinct banks and renders all three',()=>{
+  for(const [i,[title]] of scores.entries()){
+    const names=loopSounds[title]
+    assert.equal(names.length,3)
+    assert.equal(new Set(names.map(name=>factory.find(s=>s.patch.name===name).bank)).size,3)
+    for(const name of names){
+      const song=sequence(i,rate),s=new Instrument(rate,patch(name))
+      s.message({type:'start',song})
+      checkAudio(s,song.frames+128,title+' / '+name)
+      assert.equal(s.frame,128)
+    }
+  }
+})
+test('Personal banks round trip without transport or output and merge without overwrites',()=>{
+  const source={...patch('Everything Moves'),name:'My sounds 1',volume:22,phrase:5,touching:true,lastGather:30}
+  const sound=store.normalize(source)
+  assert.equal(sound.volume,undefined)
+  assert.equal(sound.phrase,undefined)
+  assert.equal(sound.touching,undefined)
+  assert.deepEqual(sound.mods,source.mods)
+  assert.deepEqual(store.decode(store.encode([sound])),[sound])
+  assert.deepEqual(store.merge([sound],[sound]),[sound])
+  const other={...sound,ring:10}
+  assert.deepEqual(store.merge([sound],[other]),[sound,{...other,name:'My sounds 1 (2)'}])
+  const db=new Map(),storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)}
+  store.write(storage,[],[sound])
+  assert.throws(()=>store.write(storage,[],[other]))
+  assert.deepEqual(store.read(storage),[sound])
+  store.write(storage,[sound],[other])
+  store.write(storage,[other],[])
+  assert.deepEqual(store.read(storage),[])
+})
+test('Invalid files, duplicate names and unsafe settings are refused',()=>{
+  const p={...patch('Bare Wire'),name:'Saved'}
+  for(const invalid of [{name:' '},{name:'wire bloom'},{force:500},{source:'Unknown'},
+      {mods:{pressure:{enabled:true,amount:100,speed:100}}},{mods:{bogus:{}}}]){
+    assert.throws(()=>store.decode(store.encode([{...p,...invalid}])))
+  }
+  assert.throws(()=>store.decode(store.encode([p,p])))
+  assert.throws(()=>store.decode('{}'))
+})

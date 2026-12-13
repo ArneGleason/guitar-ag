@@ -4,10 +4,11 @@ Guitar AG is an experimental **source-available physical-model electric guitar V
 
 It is **not sample based**. It synthesizes a clean DI-style electric guitar voice from modeled string behavior, pickup readout, and performance controls. The goal is a lightweight virtual instrument that can sit before a normal amp/cab simulator and respond more like a playable guitar-style synth than a static sample library.
 
-## Six Strings · Separate instrument
+## Six String Theory · Separate instrument
 
 Open [SixStrings.html](SixStrings.html) in Chrome to play the new
 physical-modeling instrument. It runs locally without a plug-in build.
+Select **▶ Guide** for an animated introduction and ten listening comparisons.
 See the [listening guide](tools/six-strings/README.md) and
 [roadmap](plans/0130-six-strings.md). Guitar AG remains separate.
 
