@@ -172,8 +172,6 @@ function factorySounds(){
     {...brush(36,0),stroke:'Down',edge:36,loss:38,ring:92,position:28,width:94,sideModes:5,coupling:29,bodyMix:26})
   sound('Hammered Dulcimer','Copper Key','Closely beating metal strings under a hard mallet.',
     {...shared(0,44,3.2,35,23),path:'Off',feed:0,sideModes:75,spacing:42,ring:78,edge:95,position:12,loss:18,width:76})
-  sound('Felt Piano','Copper Key','A soft hammer, restrained treble and a little string beating.',
-    {...shared(0,67,6,43,31),path:'Off',feed:0,sideModes:46,spacing:31,ring:72,position:19,edge:10,loss:56,force:98})
   sound('Thumb Piano','Poly Keys','A bright tine over a compact wooden box.',
     {...shared(0,27,4.8,62,52),source:'Pluck',force:97,position:13,edge:82,stiffness:69,ring:55,sideModes:24})
   sound('Pizzicato','Rubber Core','A deep pull stopped just after the attack.',
@@ -260,7 +258,7 @@ const loopSounds={
   'String crossing':['Nylon Parlor','Touch Carousel','Tin Roof'],
   'Bass steps':['Flatwound','Thumb Piano','Glass Insects'],
   'Held single':['Bare Wire','Harmonic Ladder','Bent Antenna'],
-  'Same pitch':['Felt Piano','Side Pairs','Tide Pool'],
+  'Same pitch':['Nylon Parlor','Side Pairs','Tide Pool'],
   'Seven against four':['Hammered Dulcimer','Palm Heel','Broken Chimes']
 }
 

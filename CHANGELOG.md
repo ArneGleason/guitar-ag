@@ -8,6 +8,9 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Retired Felt Piano from the factory bank after listening. Same pitch
+  now offers Nylon Parlor alongside Side Pairs and Tide Pool.
+
 - Six String Theory 0143 groups 48 factory sounds in seven banks. Browse
   and search while a phrase plays, try three suggestions per loop and
   return to the previous patch. My sounds supports local saves, updates,

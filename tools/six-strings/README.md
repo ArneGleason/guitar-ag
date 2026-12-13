@@ -26,7 +26,7 @@ Examples use their own settings and follow the main Output slider.
 ## Preset banks
 
 Open **Banks** beside the sound name. Choose a bank or search across
-all 48 factory sounds and your own. Select a row to load it in the
+all 47 factory sounds and your own. Select a row to load it in the
 active A/B slot. Use Play in the browser to compare while the current
 phrase loops. **Done** keeps your choice. The arrows beside the sound
 selector step through that bank. **Return** restores the starting sound,
