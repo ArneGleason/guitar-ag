@@ -12,7 +12,22 @@ Run **StringPhysics.cmd** or open **dist/Guitar-AG-Physics.html** directly.
 The top of Audition also links to it when available. Restart the local
 launcher to pick up server changes. Performance mode remains separate.
 
-### 0120 · Tone preference
+### 0121 · String explorer
+
+Press **Play selection** for F♯4, G♯4 and A4 on the B string. Click a
+string name for its line, a pitch above the grid to follow that pitch
+across strings, or a fret to hear one note. **Lower strings** moves the
+line down an octave. Each note starts from rest. Set the spacing and
+repeat as desired.
+
+**A** plays the moving pick on a two-axis string. **B** adds nearby
+resonances to some upper partials. **C** removes bending stiffness from
+A. The buttons and letter keys replay the selected notes. **Open Es**
+also offers the original 0111 stripped model and the Wolfgang DI.
+Listening notes are optional and local to this page until you refresh.
+Use **Copy all listening notes** to keep them.
+
+### 0120 · Tone preference (under Earlier tests)
 
 Copy any notes before refreshing with Ctrl+F5. Press **Play** and score
 how much you like the tone. Click 1–10 or use keys 1–9 and 0 for 10. Space

@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0121 sets 0120 aside at Arne's request. Explore the same line on
+  different strings, nearby resonances and stiffness without scores.
 - Plan 0120 follows the tied 6.5/10 phrase scores with a physical
   midpoint and note-by-note replay. Await the 12 dry ratings.
 - Plan 0119 switches to blind tone preference, with five-stroke phrases

@@ -4,6 +4,27 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0121 string explorer
+
+Two possible sources of a metallic impression are stretched partial
+spacing and beating between nearby resonances. Compare each with the
+same dry moving-pick baseline at 14% pick and 6% pickup from the bridge
+on the open scale. Each fret starts from rest. The two-second clips
+match RMS at 0.085 over 30–450 ms. Every listening path reuses those clips.
+
+- B splits modes 4–16 on both axes. Scale the pick, support and sensor
+  projections by sqrt(0.78) and sqrt(0.22), with a second frequency at
+  1.0035 + 0.00025 n times the original. Coincident poles would recover
+  the original coupling. This borrows an idea from the C++ modal family.
+  The extra modes are a hypothesis, with no measured string calibration.
+- C sets the stiff-string dispersion coefficient to zero while retaining
+  tension, support coupling, pick and pickup. Compare B and C separately
+  against A.
+
+The old 0111 stripped C++ render and Wolfgang DI are useful for recalling
+the low E downstroke and high E upstroke. They differ from A in several
+ways, so use the controlled comparisons to investigate the cause.
+
 ## 2026-12-12 - Plan 0120 intermediate placement
 
 The pick and pickup positions for the two preferred 0119 tones were

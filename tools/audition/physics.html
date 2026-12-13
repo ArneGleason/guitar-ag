@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guitar AG · Tone preference · 0120</title>
+<title>Guitar AG · String explorer · 0121</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#eef2f5;--muted:#acb5c2;--line:#333941;--track:#70dfb4}
@@ -109,11 +109,69 @@ summary{cursor:pointer}
 #results table{width:100%;border-collapse:collapse;margin-bottom:18px}
 #results th,#results td{text-align:right;padding:8px;border-bottom:1px solid var(--line)}
 #results th:first-child,#results td:first-child{text-align:left}
+#explore{max-width:920px;margin:auto}
+#explore .title{margin-top:18px}
+#explore .bar{justify-content:space-between}
+#explore .choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+#explore .choice button{text-align:left;padding:12px 14px;line-height:1.3}
+#explore .choice small{display:block;font-weight:400;margin-top:4px}
+#explore [aria-pressed=true],#board .selected{color:#70dfb4;background:#19342c;border-color:#70dfb4}
+#board{display:grid;grid-template-columns:1.15fr repeat(3,1fr);gap:7px;margin:12px 0 15px}
+#board button{padding:10px 3px}
+#board .sounding{color:#101417;background:#70dfb4}
+#board .axis{background:#13181c;color:#e4e9ee}
+#board .axis[aria-pressed=true]{color:#70dfb4}
+#board small{margin-left:8px;font-weight:400;color:inherit;opacity:.8}
+#board .corner{align-self:center;text-align:center;color:var(--muted);font-size:12px}
+#explore .panel{padding:16px 20px}
+#explore .hint{margin:8px 0 10px}
+#replayString{background:#70dfb4;color:#101417;border:none}
+#stringVolume{width:90px;accent-color:#70dfb4}
+#stringPath{font-size:14px;margin:5px 0 12px}
+#stringStatus{color:#efb46d}
+#openCompare{margin:14px 0 8px}
+#openCompare button{flex:1}
+#explore textarea{min-height:48px}
+@media(max-width:620px){#board small{display:block;margin:1px 0 0}#board{gap:4px}#board button{font-size:12px}#explore .panel{padding:10px}#explore .choice{gap:5px}#explore .choice button{padding:10px 6px;font-size:13px}#explore .choice small{font-size:11px}}
 </style></head>
 <body>
 <header><div class="row brand"><svg width="34" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M4 16v4M10 10v16M16 4v28M22 9v18M28 14v8M34 17v2"/></svg>Guitar AG <span>/ String Physics</span></div>
 <div class="row"><span class="meta">Clean DI · 44.1 kHz · Mono</span><a id="back" href="Guitar-AG-Audition.html">Performance audition ↗</a></div></header>
+<main id="explore">
+<div class="title"><div><p class="eyebrow">Clean DI · 0121</p><h1>String explorer</h1></div>
+<button id="pastTests">Earlier tests →</button></div>
+<div class="row bar">
+<div class="row"><button id="upper">Upper strings</button><button id="lower">Lower strings</button><button id="openEs">Open Es</button></div>
+<label class="row">Volume <input id="stringVolume" type="range" min="0" max="100" value="55"></label>
+</div>
+<p class="hint" id="gridHint">Click a string on the left for three pitches. Click a pitch at the top for three strings. Click a fret for one note.</p>
+<section class="panel">
+<div id="board" aria-label="Choose a string, pitch or individual fret"></div>
+<div class="row" id="openCompare" hidden><button id="openLow">Low E · Down</button><button id="openHigh">High E · Up</button></div>
+<div class="row bar"><strong id="stringPath" aria-live="polite"></strong><small id="stringStatus" role="status"></small></div>
+<div class="row"><button id="replayString">▶ Play selection</button><button id="stopString">Stop</button>
+<label><input type="checkbox" id="loopString"> Repeat</label>
+<label>Note spacing <select id="spacing"><option value=".5">0.5 s</option><option selected value=".75">0.75 s</option><option value="1.5">1.5 s</option></select></label></div>
+</section>
+<div class="choice">
+<button id="current">A · Current<small>Two axes, moving pick</small></button>
+<button id="split">B · Side modes<small>Nearby upper resonances</small></button>
+<button id="flexible">C · No stiffness<small>Switch off bending stiffness</small></button>
+</div>
+<div id="historic" class="row" hidden><button id="bare">0111 · Stripped modal</button><button id="real">Wolfgang · Recorded DI</button></div>
+<p class="hint">Choose A, B or C to replay the same selection. Open Es adds the earlier piano-like sound and the Wolfgang recording.</p>
+<label for="stringNote" id="stringLabel">Listening notes</label><textarea id="stringNote" rows="2" placeholder="Optional. What changes as you move along or across strings?"></textarea>
+<div class="row bar"><button id="stringCopy">Copy all listening notes</button><small>Space to play or stop · A, B, C to compare</small></div>
+<details style="margin-top:14px"><summary>How the models differ</summary>
+<p><b>A · Current.</b> A flexible pick pushes the string until it slips free. The string vibrates in two directions. A virtual humbucker senses the motion. All three models use the same pick and pickup locations as 0119’s “Pickup closer”.</p>
+<p><b>B · Side modes.</b> Part of each of the fourth through sixteenth modes moves at a nearby frequency. Both resonances respond to the pick. Listen for a changing metallic ring as the note settles.</p>
+<p><b>C · No stiffness.</b> Keeps the tension and removes the extra pitch stretch caused by bending stiffness. Compare C with A to hear how much that stretch contributes.</p>
+<p><b>0111 · Stripped modal.</b> The earlier C++ oscillator model with extra pick layers disabled. It has its own excitation and pickup geometry. Use it as a memory check. B tests one idea from that family.</p>
+<p>Every fret starts with an independent downstroke. The sequence separates the notes with a short fade. Open high E uses an upstroke. Levels are matched over 30–450 ms. No amp, compression or added pick noise in A, B or C. Guitar-TECHS is absent from these comparisons.</p>
+</details>
+</main>
 <main id="solo" hidden>
+<button id="backExplorer" style="margin-top:16px">← String explorer</button>
 <div class="title"><div><p class="eyebrow">Blind listening · 0120</p><h1>Tone preference</h1></div>
 <button id="openGroups">Earlier tests →</button></div>
 <div class="row spread"><select id="soloSet" aria-label="Listening set"><option value="balance">0120 · 12 phrases</option><option value="phrase">0119 · 16 phrases</option><option value="single">0118 · 20 single notes</option></select>
@@ -228,6 +286,7 @@ const bank=/*AUDIO*/{}
 const identityBank=/*TRIALS*/{}
 const placementBank=/*PLACEMENT*/{}
 const toneBank=/*TONES*/{}
+const stringBank=/*STRINGS*/{}
 const $=id=>document.getElementById(id)
 const choices={
   energyLoss:['Variable damping','The extra damping eases as the string settles. Same B in tests 12 and 13.'],
@@ -510,6 +569,7 @@ $('plot').onclick=e=>seek(duration*e.offsetX/$('plot').clientWidth)
 for(const id of names)$(id).onclick=()=>{choose(id);if(!running)play()}
 document.onkeydown=e=>{
   if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('textarea'))return
+  if(!$('explore').hidden){stringKey(e);return}
   if(!$('solo').hidden){soloKey(e);return}
   if(!$('blind').hidden){blindKey(e);return}
   const k=e.key.toUpperCase()
@@ -523,7 +583,7 @@ for(const v of document.querySelectorAll('.vote button'))v.onclick=()=>{
   votes()
 }
 async function copyNotes(button,status){
-  const report=['Guitar AG · 0120', ...soloReport(), ...blindReport()]
+  const report=['Guitar AG · 0121', ...stringReport(), ...soloReport(), ...blindReport()]
   for(const [id,v] of Object.entries(record)){
     if(!v.vote&&!v.note)continue
     const [a,b]=v.ids
@@ -546,5 +606,6 @@ $('copyBlind').onclick=()=>copyNotes($('copyBlind'),$('blindStatus'))
 window.onresize=paint
 /*IDENTITY_JS*/
 /*PLACEMENT_JS*/
+/*STRINGS_JS*/
 frame()
 </script></body></html>

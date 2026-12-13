@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0120 midpoint placement and per-note replay",
-  "status": "Await 12 blind tone scores. Production unchanged. Commit field identifies the verified 0119 baseline.",
-  "updatedAt": "2026-12-12T20:22:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0120-midpoint.md",
+  "lastTask": "Plan 0121 clean DI string explorer",
+  "status": "0120 skipped. Listen by pitch, string and mechanism. Production unchanged. Commit field identifies the verified 0120 baseline.",
+  "updatedAt": "2026-12-12T20:33:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0121-strings.md",
   "branch": "codex/0111-string-physics",
-  "commit": "be85363d1af999d02a2f7c6f4e8c7cb51e725948",
+  "commit": "ad05bc95e2f913e8a0594789cdb2b9e2d610d084",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Both single moves averaged 6.5 in 0119. Compare with the physical midpoint. Keep an eye on F#4, which never exceeded 5."
+    "summary": "Compare three pitches across three strings in two registers. A is current, B adds side modes, C removes bending stiffness. Open Es restores the 0111 stripped model and Wolfgang reference."
   }
 }

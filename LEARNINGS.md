@@ -2,6 +2,19 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - Which sound follows the string?
+
+Arne is skipping 0120. All 0119 F#4 examples used B fret 7. A lower
+score there could follow the pitch, the string, or that combination.
+0121 repeats the same three pitches on three strings per register.
+Holding pitch across strings also changes fret and speaking length.
+Use the pattern to choose where to investigate next.
+
+Revisit the metallic edge of 0111 separately from the earlier KS-017
+ModalCluster preference. Arne hears Wolfgang as a little dead but real
+and questions the dry character of Guitar-TECHS. Keep the latter out of
+this comparison. Processing on that recording is unconfirmed.
+
 ## 2026-12-12 - 0119 dry phrase scores
 
 | Placement | D3 | F3 | B3 | F#4 | Mean |

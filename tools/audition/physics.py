@@ -25,7 +25,7 @@ LOW = String(82.40689, 73, .000105, .21, 2.5)
 HIGH = String(329.62756, 59, .000020, .95, 1.0)
 
 
-def modes(string, pickup, angle, plane, length=LENGTH, pick=PICK):
+def modes(string, pickup, angle, plane, length=LENGTH, pick=PICK, split=False):
     """Mass-normalised stiff-string coordinates, x measured from the saddle."""
     n = np.arange(1, min(60, int(11500 / string.hz)) + 1)
     mass = string.tension / (2 * length * string.hz) ** 2 * length / 2
@@ -47,6 +47,17 @@ def modes(string, pickup, angle, plane, length=LENGTH, pick=PICK):
     aperture = np.sinc(.018*n * scale)
     coil = np.sin(k * pickup * scale) * np.cos(k * .023 * scale) * aperture
     readout = string.flux * coil * (1 if plane == 0 else .32) / np.sqrt(mass)
+    if split:
+        # Test the older modal-cluster idea inside the mechanical solve.
+        # Split participation, not the output signal. Normalised projections
+        # keep the original coupling when both poles have identical frequency.
+        use = (n >= 4) & (n <= 16)
+        share = .22
+        def project(x):
+            return np.r_[x*np.where(use, np.sqrt(1-share), 1.), x[use]*np.sqrt(share)]
+        ratio = 1.0035 + .00025*n[use]
+        return (np.r_[omega, omega[use]*ratio], project(reaction),
+                np.r_[loss,loss[use]], project(force), project(readout))
     return omega, reaction, loss, force, readout
 
 
@@ -70,7 +81,7 @@ def energy_drag(poles, modal_velocity, coefficient, rate, length):
 
 
 def system(strings, direction, plane, pickup, shared, muted=(), listen=None, neck_mode=False,
-           primary_loss=0., length=LENGTH, pick=PICK):
+           primary_loss=0., length=LENGTH, pick=PICK, split=False):
     """Build the mechanical system shared by static and moving plucks.
 
     The massless support deflects under total string reaction. Eliminating
@@ -79,7 +90,9 @@ def system(strings, direction, plane, pickup, shared, muted=(), listen=None, nec
     off-diagonal *between-string* terms change in the shared comparison.
     """
     angle = np.deg2rad(53 if direction == 'down' else -38)
-    sections = [modes(s, pickup, angle, plane, length, pick) for s in strings]
+    if split and (neck_mode or len(strings)!=1):
+        raise ValueError('Split modes are for the single fixed-end trial')
+    sections = [modes(s, pickup, angle, plane, length, pick, split) for s in strings]
     w, g, loss, force, sensor = map(np.concatenate, zip(*sections))
     if plane == 0:
         loss += primary_loss

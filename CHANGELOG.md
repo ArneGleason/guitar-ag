@@ -8,6 +8,9 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added a clean DI string explorer with three pitches per string, the
+  same pitches across strings, independent resonance and stiffness
+  comparisons, and two original open-E references.
 - Added a 12-phrase listening set comparing the two preferred 0119
   placements with their physical midpoint. Replay any note from its score.
 - Added 1–10 tone preference ratings, ranked playback and a separate

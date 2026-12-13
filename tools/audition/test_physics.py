@@ -7,12 +7,56 @@ import wave
 import numpy as np
 
 from build_physics import DIST, TAKES, rms
-from physics import HIGH, LOW, LENGTH, NECK, RATE, SAMPLES, energy_drag, free_motion, model, system
+from physics import HIGH, LOW, LENGTH, NECK, RATE, SAMPLES, energy_drag, free_motion, model, modes, system
+from strings import REGIONS, SUSTAIN
 from pick import GESTURE, PHRASE_SAMPLES, Stroke, contact, pluck, repick
 from identity import COUNT, FRETTED, PLACEMENT, POSITIONS, TONE_POSITIONS, fretted
 
 
 class PhysicsTests(unittest.TestCase):
+    def test_split_mode_participation(self):
+        for plane in (0,1):
+            base = modes(HIGH, .06, .8, plane)
+            split = modes(HIGH, .06, .8, plane, split=True)
+            n = len(base[0])
+            np.testing.assert_array_equal(base[0],split[0][:n])
+            self.assertEqual(len(split[0])-n,13)
+            self.assertTrue(np.all(split[0][n:]>base[0][3:16]))
+            self.assertTrue(np.all(split[0][n:]<base[0][4:17]))
+            for index in (1,3,4):
+                a,b = base[index],split[index]
+                np.testing.assert_array_equal(a[:3],b[:3])
+                np.testing.assert_allclose(a[3:16]**2,b[3:16]**2+b[n:]**2)
+
+    @unittest.skipUnless((DIST/'Guitar-AG-Physics.html').exists(), 'Build the listening page first')
+    def test_string_explorer(self):
+        page = (DIST/'Guitar-AG-Physics.html').read_text(encoding='utf8')
+        data = json.loads(page.split('const stringBank=',1)[1].splitlines()[0])
+        keys = {'40/40','64/64'}
+        for name,(opens,pitches) in REGIONS.items():
+            self.assertEqual(data['regions'][name],[list(opens),list(pitches)])
+            for midi in opens:
+                for pitch in pitches:
+                    self.assertTrue(1<=pitch-midi<=22)
+                    keys.add(f'{midi}/{pitch}')
+        self.assertEqual(len(keys),20)
+        self.assertEqual(set(data['clips']),keys)
+        self.assertEqual(len({v for group in data['clips'].values() for v in group.values()}),60)
+        for key,group in data['clips'].items():
+            hz = 440*2**((int(key.split('/')[1])-69)/12)
+            self.assertEqual(set(group),{'current','split','flexible'})
+            for audio in group.values():
+                with wave.open(io.BytesIO(base64.b64decode(audio))) as w:
+                    self.assertEqual((w.getframerate(),w.getnchannels(),w.getsampwidth()),(RATE,1,2))
+                    self.assertEqual(w.getnframes(),SUSTAIN)
+                    x = np.frombuffer(w.readframes(SUSTAIN),'<i2')/32768.
+                self.assertLess(abs(x).max(),.86)
+                self.assertAlmostEqual(rms(x[1323:19845]),.085,places=4)
+                spectrum = abs(np.fft.rfft(x*np.hanning(len(x))))
+                i = round(1.9*hz)
+                peak = (i+np.argmax(spectrum[i:round(2.1*hz)]))/2
+                self.assertLess(abs(1200*np.log2(peak/hz)),8,key)
+
     def test_repick_uses_both_motion_coordinates(self):
         string, length = fretted(45,5)
         planes = [system([string], 'down', i, .19, False, length=length) for i in range(2)]
