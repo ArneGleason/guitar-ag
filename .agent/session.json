@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Gen 2 listening checkpoint after Plan 0129",
-  "status": "Paused for the day. Keep the UI. Electric guitar realism remains unresolved. Commit identifies the last playable source revision before this documentation checkpoint.",
-  "updatedAt": "2026-12-12T22:18:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-gen2-checkpoint.md",
+  "lastTask": "Six Strings browser instrument and roadmap, Plans 0130 and 0131",
+  "status": "Ready for browser audition. Commit identifies the preceding Guitar AG checkpoint. Six Strings is a separate instrument with no VST3 build yet.",
+  "updatedAt": "2026-12-13T13:19:20-05:00",
+  "lastHandoff": ".agent/handoffs/20261213-codex-six-strings.md",
   "branch": "codex/0111-string-physics",
-  "commit": "2dbafa5c5046bec7de91bb525d06cd16f05bd374",
+  "commit": "adaaa5f4c2f7bfdc9909b35eebd0faa435a43fcd",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Gen2.cmd opens the 33-demo preview. Study clean DI attack, sustain and finger stops before choosing a real-time voice. No preferred solver established. Existing VST3 unchanged."
+    "summary": "Open SixStrings.html for the live web instrument. OnePluck.html isolates sustained drive. Keep the Guitar AG Gen 2 realism work separate."
   }
 }

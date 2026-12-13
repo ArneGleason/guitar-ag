@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-13 - Six Strings as a separate instrument
+
+Keep the six-string fretboard and expressive playing model while making
+new sounds for bass, plucked and sustained roles. Use a browser editor
+and browser synthesis to iterate before building a new VST3. The native
+instrument will own audio and expose state to the web editor. Preserve
+Guitar AG and its Gen 2 listening checkpoint. See Plans 0130 and 0131.
+
 ## 2026-12-12 - Build a new generation of the instrument
 
 Arne wants the existing Guitar AG left as it is. Direct the String Physics

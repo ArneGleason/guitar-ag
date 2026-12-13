@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six Strings · Instrument</title>
+<link rel="stylesheet" href="tools/six-strings/editor.css">
+</head>
+<body>
+<main>
+<header>
+  <div class="logo"><svg viewBox="0 0 44 34" aria-hidden="true"><path d="M2 25l9-17m-3 20L20 5M15 29 28 4M22 29 35 4M30 26l10-19M38 23l5-11"/></svg> Six Strings</div>
+  <div class="joined presets"><button id="prev" aria-label="Previous sound">‹</button><select id="preset" aria-label="Sound"></select><button id="next" aria-label="Next sound">›</button></div>
+  <div class="joined"><button id="a">A</button><button id="b">B</button></div>
+  <button id="copy" title="Copy current sound into other slot">A → B</button>
+  <button id="help" title="How to play" aria-label="How to play">?</button>
+</header>
+<section class="transport">
+  <button id="play" aria-label="Play phrase" title="Space · Play or stop">▶</button>
+  <select id="phrase" aria-label="Phrase"></select>
+  <div class="timeline"><div class="row"><span id="tempo"></span><span id="bar"></span></div><div class="progress"><i></i></div></div>
+  <button id="stop" title="Silence all strings and reset mapper">Mute all</button>
+  <label class="output">OUTPUT <input type="range" id="volume" aria-label="Output" min="0" max="100" value="55"></label>
+</section>
+<section class="neck">
+  <div class="row caption"><strong>Fretboard</strong><span id="mapping">PREVIEW</span><span class="spacer"></span><span id="lastNote"></span></div>
+  <div id="board" aria-label="Click a string and fret to play a note"></div>
+  <div class="row boardFoot"><span id="hand"></span><span id="allocation"></span></div>
+</section>
+<div class="model">
+  <section class="setup">
+    <div class="row"><label for="material">Material</label><select id="material"><option>Fibre</option><option>Wire</option><option>Glass</option><option disabled>Custom</option></select></div>
+    <div class="row"><label for="source">Exciter</label><select id="source"><option>Pluck</option><option>Strike</option></select></div>
+    <div class="row"><label for="path">Sustainer</label><select id="path"><option>Off</option><option>Hold</option><option>Climb</option></select></div>
+  </section>
+  <section class="monitor">
+    <div class="row"><strong id="scopeTitle">Motion</strong><select id="follow" aria-label="Follow string"><option value="-1">Auto</option></select><span class="spacer"></span><span id="scopeTag"></span></div>
+    <canvas id="wave" aria-label="Slow motion view of selected string with attack point and sustained drive"></canvas>
+    <div class="row legend"><span class="orange">◆ Contact</span><span class="mint">◉ Drive</span><span id="motionReadout"></span></div>
+  </section>
+  <section class="monitor partials">
+    <div class="row"><strong>Partials</strong><span class="spacer"></span><span id="dominant"></span></div>
+    <canvas id="spectrum" aria-label="First twelve vibration amplitudes"></canvas>
+    <div class="row legend"><span>Root</span><span class="spacer"></span><span>12th</span></div>
+  </section>
+</div>
+<section id="dials"></section>
+<section id="details" hidden>
+  <div class="row"><strong id="detailTitle"></strong><span id="explain"></span><span class="spacer"></span><button id="reset">Reset section</button></div>
+  <div id="fields"></div>
+</section>
+<footer><span id="status" role="status">Ready</span><span class="spacer"></span><span class="keys">Play keys <kbd>A</kbd> – <kbd>K</kbd> · C3 – C4</span><button id="midi">MIDI input</button></footer>
+</main>
+<dialog id="guide">
+<h2>Play Six Strings</h2>
+<p>Press Play or Space for the selected phrase. The sound menu at the top works independently of the phrase menu. Copy A to B and switch between them while listening.</p>
+<p>Click a fret to pin a note to that string. Play the white keys A S D F G H J K and black keys W E T Y U to hear the automatic mapper. Hold several keys for a chord. Mute all clears the strings and the mapper’s position memory.</p>
+<p>The board shows where each note landed. Amber marks a new attack and mint shows a held note. Set Motion to a string to follow it through the chord. Auto follows the latest held note. The moving line is a slowed illustration built from vibration amplitudes. The bars show the first twelve partials. Drag across the line to move the contact point for the next attack. Preview shows the first voicing.</p>
+<p>Drag dials vertically, use arrow keys, or double-click to reset. Open Fine tune for material stiffness, loss, fret pressure and more. Force and position affect the next contact. Ring and feed can shape a note already in motion.</p>
+<p>MIDI input is optional. The browser asks permission when you enable it. This preview accepts note on, note off and velocity. Select a device in the input menu. The live VST3 and MPE connection are future work.</p>
+<button id="close">Close</button>
+</dialog>
+<script src="tools/six-strings/engine.js"></script>
+<script src="tools/six-strings/perform.js"></script>
+<script src="tools/six-strings/editor.js"></script>
+</body>
+</html>

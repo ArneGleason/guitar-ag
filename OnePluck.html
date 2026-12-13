@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six Strings · One pluck</title>
+<link rel="stylesheet" href="tools/audition/controls.css">
+<style>
+main{width:min(720px,100%)}
+header{gap:12px}header small,footer,output,.label{color:var(--muted);font:12px var(--mono)}
+.brand svg{display:block}
+.brand span{display:inline}
+#panel{padding:20px 22px 10px}
+#panel .row{justify-content:space-between;flex-wrap:wrap}
+#panel p{min-height:36px;margin:10px 0 0;line-height:1.5;color:#d3d9d9}
+#panel .group{flex:1;max-width:235px}
+#panel button{flex:1}
+#panel select{color:var(--mint)}
+#scope{background:#121b1d;border-block:1px solid #101213;padding:16px 22px}
+#chart{width:100%;height:148px;display:block}
+#scope .row{justify-content:space-between;color:var(--mint);font:12px var(--mono)}
+footer{padding-block:16px}#listen{min-width:106px;background:var(--mint);color:#122422}
+#volume{width:95px;--fill:var(--mint)}
+#loop{accent-color:var(--orange)}#counter{color:var(--ink);min-width:80px}
+@media(max-width:560px){#panel,#scope{padding-inline:14px}#panel .group{min-width:100%;order:2}header small{font-size:10px}#scope .row{font-size:10px}footer{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 42 32" aria-hidden="true"><path d="M2 26 10 6m-1 20 8-20m-1 20 8-20m-1 20 8-20m-1 20 8-20m-1 20 8-20" stroke="currentColor" stroke-width="4"/></svg>Six Strings <span>01</span></div>
+<small>ONE PLUCK &nbsp; / &nbsp; A3</small>
+</header>
+<section id="panel" aria-label="Excitation">
+<div class="row">
+<div class="group" aria-label="String drive" role="group">
+<button aria-pressed="false">Pluck</button><button aria-pressed="false">Hold</button><button aria-pressed="true">Climb</button>
+</div>
+<div class="row"><label for="material">Material</label>
+<select id="material"><option>Fibre</option><option selected>Wire</option><option>Glass</option></select></div>
+</div>
+<p id="hint" aria-live="polite"></p>
+</section>
+<section id="scope">
+<div class="row"><span>STRING ENERGY</span><span>D STRING &nbsp; / &nbsp; FRET 7</span></div>
+<canvas id="chart" width="1352" height="296" aria-label="Energy in the first twelve partials from low to high"></canvas>
+<div class="row"><span id="phase">Ready</span><output id="counter">0.0 / 8.0 s</output></div>
+</section>
+<footer>
+<div class="row"><button id="listen">▶ Play</button><button id="again" title="Play from the beginning">Restart</button><label><input type="checkbox" id="loop" checked> Loop</label></div>
+<div class="row"><label for="volume">OUTPUT</label><input type="range" min="0" max="100" id="volume" value="50"></div>
+</footer>
+</main>
+<script src="tools/audition/contact.js"></script>
+<script src="tools/six-strings/study.js"></script>
+<script src="tools/six-strings/player.js"></script>
+</body>
+</html>

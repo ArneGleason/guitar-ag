@@ -2,6 +2,12 @@
 
 Use this file for durable Studio Pattern project events and meaningful workflow decisions. Keep entries short and chronological.
 
+## 2026-12-13
+
+- Plans 0130–0131 introduce Six Strings, a separate instrument. The
+  browser prototype plays live notes with fretboard and model feedback.
+  The Gen 2 guitar checkpoint is preserved. No plug-in build changed.
+
 ## 2026-12-12
 
 - Paused after 0129. Arne likes the compact Gen 2 interface. The sound

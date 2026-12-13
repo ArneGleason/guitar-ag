@@ -4,6 +4,16 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-13 - Six Strings browser models
+
+The [one-note study](../plans/0130-six-strings.md) uses the Gen 2 pick
+contact state. The [live prototype](../plans/0131-browser-instrument.md)
+uses a smaller independent oscillator bank and simplified excitation.
+Both adjust modal loss according to stored energy and harmonic focus.
+This can sustain a partial that was excited without adding a new attack.
+The two models differ in excitation, polarization and readout. Neither
+is a validated native VST3 renderer.
+
 ## 2026-12-12 - Plan 0129 contact study
 
 The Original catalog path reuses isolated strokes except on Glass Harbour.

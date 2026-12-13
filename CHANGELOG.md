@@ -8,6 +8,8 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added the separate Six Strings roadmap, first single-note study,
+  live six-string browser instrument and fretboard and partial displays.
 - Recorded the Gen 2 listening checkpoint, restart instructions and
   unresolved guitar realism questions after Plan 0129.
 - Added Fresh and Continuous string synthesis to the Gen 2 preview,
