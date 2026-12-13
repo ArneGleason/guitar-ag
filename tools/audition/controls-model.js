@@ -1,0 +1,126 @@
+/* The studio is a control study. It mixes the six Gen 2 string renders,
+   with per-stroke preview envelopes for feel, attack and release. */
+const controls = [
+  {name:'Tone',lo:'Warm',hi:'Bright',home:50,description:'Balance the six strings at the pickup.',fields:
+    ['Low E','A','D','G','B','High E'].map((name,i)=>
+      [name,-12,12,.1,'dB',v=>(v-50)*[-.12,-.09,-.045,.035,.08,.12][i]])},
+  {name:'Attack',lo:'Soft',hi:'Firm',home:50,description:'Shape the front of each picked note.',fields:[
+    ['Pick bite',-9,9,.1,'dB',v=>(v-50)*.13],['Attack length',5,95,1,'ms',v=>25+v*.3],
+    ['Chord brush',-6,6,.1,'dB',v=>(v-50)*.042],['Accent contrast',-70,100,1,'%',v=>v-50]]},
+  {name:'Sustain',lo:'Muted',hi:'Open',home:75,description:'Set how each string rings between strokes.',fields:[
+    ['Bass decay',-3,24,.1,'dB/s',v=>v<75?(75-v)*.2:(75-v)*.08],
+    ['Treble decay',-3,24,.1,'dB/s',v=>v<75?(75-v)*.24:(75-v)*.10],
+    ['Palm mute',0,100,1,'%',v=>Math.max(0,(75-v)*1.2)],
+    ['Release',0,90,1,'ms',v=>Math.max(0,75-v)]]},
+  {name:'Feel',lo:'Precise',hi:'Loose',home:0,description:'Move the pick around the written grid.',fields:[
+    ['Timing variation',0,25,1,'ms',v=>.18*v],['Strum spacing',1,21,1,'ms',v=>9+.08*v],
+    ['Offbeat delay',-12,36,1,'ms',v=>v*.17],['Touch variation',0,30,1,'%',v=>v*.2]]}
+]
+const factory=[
+  ['Glass Harbour',[50,50,75,0],10,0],
+  ['Warm fingerstyle',[25,19,82,38],6,1],
+  ['Tight rhythm',[62,70,24,12],4,0],
+  ['Open chords',[45,41,87,52],21,1],
+  ['Silver shimmer',[67,54,82,24],100,0]
+]
+const bound=(x,min,max)=>Math.min(max,Math.max(min,x))
+const copy=x=>JSON.parse(JSON.stringify(x))
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+function patch([name,macros,depth,pickup]){
+  return {name,macros:macros.slice(),depth,pickup,bypass:false,
+    trims:controls.map(c=>c.fields.map(()=>0))}
+}
+function base(p,k,i){
+  const [,,,step,,curve]=controls[k].fields[i]
+  return Math.round(curve(p.macros[k])/step)*step
+}
+function effective(p,k,i){
+  const [,min,max]=controls[k].fields[i]
+  return +bound(base(p,k,i)+p.trims[k][i],min,max).toFixed(2)
+}
+function adjust(p,k,i,value){
+  const [,min,max,step]=controls[k].fields[i]
+  p.trims[k][i]=+(Math.round(bound(value,min,max)/step)*step-base(p,k,i)).toFixed(2)
+}
+function valid(p){
+  return p && typeof p.name==='string' && p.name.length<=40 &&
+    Number.isInteger(p.pickup) && p.pickup>=0 && p.pickup<=2 &&
+    typeof p.bypass==='boolean' && Number.isInteger(p.depth) && p.depth>=0 && p.depth<=100 &&
+    Array.isArray(p.macros) && p.macros.length===4 && p.macros.every(v=>Number.isInteger(v)&&v>=0&&v<=100) &&
+    Array.isArray(p.trims) && p.trims.length===4 && controls.every((c,k)=>Array.isArray(p.trims[k]) &&
+      p.trims[k].length===c.fields.length && p.trims[k].every(v=>Number.isFinite(v)&&Math.abs(v)<=200))
+}
+
+const db=v=>10**(v/20)
+function stem(data,i,n){
+  const b=data.bank[i]
+  if(typeof b.pcm[n]==='string'){
+    const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(b.pcm[n]):Uint8Array.from(atob(b.pcm[n]),c=>c.charCodeAt(0))
+    b.pcm[n]=new Int16Array(bytes.buffer)
+  }
+  return b.pcm[n]
+}
+
+// Build an event list in loop coordinates. Variation is repeatable across A/B.
+function gestures(data,p,n){
+  const [timing,strum,late,scatter]=p.trims[3].map((_,i)=>effective(p,3,i))
+  return data.events[n].map(([tick,order,count,velocity])=>{
+    const seed=(tick+1)*53+n*67
+    const start=Math.round(tick*data.frames/128+data.rate*.009*order)
+    const delta=Math.round((order*(strum-9)+timing*Math.sin(seed*33)+(tick%4>=2?late:0))*data.rate/1000)
+    const level=1+scatter*.01*Math.sin(seed*71)
+    return {start,delta,level,count,velocity}
+  })
+}
+
+function render(data,p){
+  const {rate,frames}=data, ms=rate/1000
+  const depth=p.bypass?0:p.depth, lo=Math.floor(depth/25), hi=Math.min(4,lo+1), t=depth/25-lo
+  const out=new Float32Array(frames)
+  const [bite,width,brush,contrast]=p.trims[1].map((_,i)=>effective(p,1,i))
+  const [bass,treble,mute,lift]=p.trims[2].map((_,i)=>effective(p,2,i))
+  for(let n=0;n<6;n++){
+    const a=stem(data,lo,n), b=stem(data,hi,n)
+    const g=db(effective(p,0,n))
+    const ga=g*(1-t)*data.bank[lo].gain[p.pickup][n], gb=g*t*data.bank[hi].gain[p.pickup][n]
+    const events=gestures(data,p,n)
+    const decay=bass+(treble-bass)*n/5
+    const attack=db(bite)-1, muteGain=.008*mute
+    // Crossfade before an attack if consecutive timing offsets differ.
+    // Read each string continuously across the loop seam and chord changes.
+    for(let j=0;j<events.length;j++){
+      const e=events[j], prev=events[(j+events.length-1)%events.length], next=events[(j+1)%events.length]
+      const gap=next.start-e.start+(j+1===events.length?frames:0)
+      const begin=e.start+Math.min(prev.delta,e.delta)-Math.round(3*ms)
+      const end=e.start+gap+Math.min(e.delta,next.delta)-Math.round(3*ms)
+      const fade=Math.round(6*ms)
+      const level=e.level*db((e.count>1?brush:0)+(e.velocity-90)*contrast*.0018)
+      const origin=e.start+e.delta
+      // Smooth envelope on a short control grid. Never stretch a waveform.
+      const env=time=>{
+        const age=Math.max(0,time-origin)/ms
+        const transient=1+attack*Math.max(0,1-age/width)**2
+        const palm=1-muteGain*Math.min(1,age/85)
+        const release=lift?bound((end-time)/(lift*ms),0,1):1
+        return level*transient*palm*release*db(-decay*Math.min(age*.001,1.4))
+      }
+      for(let start=begin-fade;start<end;start+=64){
+        const stop=Math.min(end,start+64)
+        let v=env(start)
+        const inc=(env(stop)-v)/(stop-start)
+        let dest=(start+frames)%frames, src=(start-e.delta+frames)%frames
+        for(let i=start;i<stop;i++){
+          const f=i<begin?(i-begin+fade)/fade:i>end-fade?(end-i)/fade:1
+          out[dest]+=f*v*(a[src]*ga+b[src]*gb)
+          if(++dest===frames)dest=0
+          if(++src===frames)src=0
+          v+=inc
+        }
+      }
+    }
+  }
+  let peak=0
+  for(let i=0;i<frames;i++)peak=Math.max(peak,Math.abs(out[i]))
+  if(peak>.95)for(let i=0;i<frames;i++)out[i]*=.95/peak
+  return out
+}

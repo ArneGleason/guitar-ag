@@ -1,5 +1,21 @@
 # Guitar AG audition
 
+## Gen 2 · Control preview
+
+Open **Gen2.cmd** or **dist/Guitar-AG-Gen2.html**. No server is needed.
+Play Glass Harbour, select a starting sound, then drag a dial vertically.
+Open **Fine tune** to adjust an individual setting. The amber dot marks
+a manual offset. Double-click a slider to clear just that adjustment.
+Use **A → B**, switch to B and make a change. Compare A and B while
+the loop plays. **Save as** stores the sound in this browser if permitted.
+The question mark opens the gesture guide.
+
+Run `python tools/audition/build_controls.py` with NumPy to generate the
+standalone page. For interface-only changes add `--reuse` to keep the
+existing stems. Run `node --test tools/audition/test-controls.mjs` after
+building. This preview does not need reference recordings, JUCE or the
+old plugin. See [the control map](../../plans/0126-controls.md).
+
 ## Guitar AG 0.3.1
 
 The VST3 and offline engine choices in Performance audition both use

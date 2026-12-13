@@ -11,6 +11,9 @@ for a new instrument in development. Its new string engine is currently
 auditioned through offline renders in String Physics. See the
 [development plan](plans/0125-new-engine.md) and [listening guide](tools/audition/README.md).
 
+The [Gen 2 control preview](plans/0126-controls.md) lets you try the
+workflow on Glass Harbour. Open **Gen2.cmd** after building the preview.
+
 ## Latest Release
 
 **v0.3.1 - Fretboard Assignment and Diagnostics** is the current release. It focuses the v0.3 series on dependable guitar-style string assignment in real DAW/MPE sessions: input-octave selection, auto drop tuning, chord-aware same-sample assignment, panic reset tools, and a copyable assignment diagnostics log.

@@ -216,6 +216,15 @@ The first usable version should comfortably handle:
 
 ## 8. User Interface Requirements
 
+### Gen 2 workflow
+
+Keep the main view compact. Start with a sound, shape it with a few
+musical macros, then open one related detail group at a time. A manual
+change must remain an offset when its parent macro moves. Make changed
+values, individual resets, undo and A/B comparison easy to find.
+Separate setup and expression routing from everyday tone adjustments.
+See the [working control map](../plans/0126-controls.md).
+
 The UI should expose the instrument as a playable guitar model, not as a scientific simulator.
 
 ### MVP UI sections

@@ -1,0 +1,340 @@
+const $=id=>document.getElementById(id)
+const make=(tag,cls,parent,text)=>{
+  const el=document.createElement(tag)
+  el.className=cls
+  if(text!=null)el.textContent=text
+  parent.append(el)
+  return el
+}
+const storageKey='guitar-ag/gen2/controls/1'
+const presets=factory.map(patch)
+let slots=[copy(presets[0]),copy(presets[1])], active=0, group=0
+let stored=true
+try{
+  const last=JSON.parse(localStorage.getItem(storageKey))
+  if(last){
+    if(Array.isArray(last.user))presets.push(...last.user.filter(valid))
+    if(last.slots?.length===2 && last.slots.every(valid))slots=last.slots
+    active=last.active===1?1:0
+  }
+}catch{stored=false}
+const sound=()=>slots[active]
+const message=text=>$('status').textContent=text
+const saveSession=()=>{
+  try{
+    localStorage.setItem(storageKey,JSON.stringify({user:presets.slice(factory.length),slots,active}))
+    stored=true
+  }catch{stored=false;message('Storage unavailable · session only')}
+}
+const back=[]
+let lastEdit='',lastTime=0
+function edit(change,key){
+  const before=copy(slots)
+  change(sound())
+  if(same(slots,before))return
+  const time=performance.now()
+  if(!key||key!==lastEdit||time-lastTime>800){
+    back.push({slots:before,active})
+    if(back.length>60)back.shift()
+  }
+  lastEdit=key
+  lastTime=time
+  refresh()
+  saveSession()
+  queueAudio()
+}
+function presetsMenu(){
+  $('preset').replaceChildren()
+  presets.forEach((p,i)=>$('preset').add(new Option(p.name,i)))
+}
+function loadPreset(i){
+  edit(()=>{slots[active]=copy(presets[i])})
+}
+$('preset').onchange=e=>loadPreset(+e.target.value)
+$('prev').onclick=()=>loadPreset(($('preset').selectedIndex+presets.length-1)%presets.length)
+$('next').onclick=()=>loadPreset(($('preset').selectedIndex+1)%presets.length)
+for(const [i,id] of ['A','B'].entries())$(id).onclick=()=>{
+  active=i;lastEdit='';refresh();saveSession();queueAudio()
+}
+$('copy').onclick=()=>{
+  edit(p=>{slots[1-active]=copy(p)})
+  message(active?'Copied B to A':'Copied A to B')
+}
+$('undo').onclick=()=>{
+  const s=back.pop()
+  if(!s)return
+  active=s.active;slots=s.slots;lastEdit='';refresh();saveSession();queueAudio()
+}
+$('save').onclick=()=>{
+  $('saveName').value=(sound().name+' edit').slice(0,40)
+  $('saveName').setCustomValidity('')
+  $('saveBox').showModal()
+  $('saveName').select()
+}
+$('saveName').oninput=()=>$('saveName').setCustomValidity('')
+$('cancel').onclick=()=>$('saveBox').close()
+$('saveForm').onsubmit=e=>{
+  e.preventDefault()
+  const name=$('saveName').value.trim()
+  if(!name||presets.some(p=>p.name.toLowerCase()===name.toLowerCase())){
+    $('saveName').setCustomValidity('Choose a new preset name.')
+    $('saveName').reportValidity()
+    return
+  }
+  presets.push({...copy(sound()),name})
+  presetsMenu()
+  edit(p=>{p.name=name})
+  $('saveBox').close()
+  if(stored)message('Saved · '+name)
+}
+$('help').onclick=()=>$('guide').showModal()
+$('closeGuide').onclick=()=>$('guide').close()
+function setRange(el,v){
+  el.value=v
+  el.style.setProperty('--x',100*(v-el.min)/(el.max-el.min)+'%')
+}
+function pressed(id,on){$(id).setAttribute('aria-pressed',String(on))}
+const face=controls.map((c,k)=>{
+  const container=make('div','macro',$('macros'))
+  make('h2','',container,c.name)
+  const dial=make('div','dial',container)
+  dial.tabIndex=0
+  dial.setAttribute('role','slider')
+  dial.setAttribute('aria-label',c.name)
+  dial.setAttribute('aria-valuemin','0')
+  dial.setAttribute('aria-valuemax','100')
+  dial.title='Drag vertically · Shift for precision · Double-click to reset'
+  const point=(r,a)=>[64+Math.sin(a*Math.PI/180)*r,64-Math.cos(a*Math.PI/180)*r].join(',')
+  const ticks=Array.from({length:41},(_,i)=>{
+    const a=-135+i*6.75
+    return '<path d="M'+point(i%5?58:55,a)+' L'+point(61,a)+'" stroke="'+(i%5?'#858a8a':'#e0dfd7')+'"/>'
+  }).join('')
+  const arc='M'+point(50,-135)+' A50 50 0 1 1 '+point(50,135)
+  dial.innerHTML='<svg viewBox="0 0 128 128" fill="none">'+ticks+
+    '<g stroke-width="4" stroke-linecap="round"><path stroke="#111417" d="'+arc+'"/><path stroke="var(--orange)" pathLength="100" d="'+arc+'"/></g></svg><i class="rim"></i><i class="cap"></i><i class="pointer"></i>'
+  const sweep=dial.querySelector('g path:last-child')
+  const value=make('span','value',container)
+  const ends=make('div','ends',container)
+  make('span','',ends,c.lo);make('span','',ends,c.hi)
+  const open=make('button','open',container)
+  open.setAttribute('aria-controls','fine')
+  open.setAttribute('aria-label',c.name+' details')
+  open.onclick=()=>details(group===k?-1:k)
+  const turn=v=>edit(p=>p.macros[k]=bound(Math.round(v),0,100),'dial'+k)
+  let drag=null
+  dial.onpointerdown=e=>{
+    if(e.button!==0)return
+    dial.setPointerCapture(e.pointerId)
+    dial.focus()
+    if(group>=0 && group!==k)details(k)
+    lastEdit=''
+    drag={x:e.clientX,y:e.clientY,start:sound().macros[k]}
+  }
+  dial.onpointermove=e=>{
+    if(!drag)return
+    const delta=drag.y-e.clientY+e.clientX-drag.x
+    turn(drag.start+delta/(e.shiftKey?6:1.4))
+  }
+  dial.onlostpointercapture=()=>{drag=null}
+  dial.ondblclick=()=>turn(c.home)
+  dial.onkeydown=e=>{
+    const inc={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageUp:10,PageDown:-10}
+    if(Object.hasOwn(inc,e.key))turn(sound().macros[k]+inc[e.key])
+    else if(e.key==='Home'||e.key==='End')turn(e.key==='End'?100:0)
+    else return
+    e.preventDefault()
+    if(group>=0 && group!==k)details(k)
+  }
+  return {sweep,value,open,dial}
+})
+let fields=[]
+function details(k){
+  group=k
+  $('fine').hidden=k<0
+  $('fields').replaceChildren()
+  fields=[]
+  if(k>=0){
+    $('sectionName').textContent=controls[k].name+' detail'
+    $('description').textContent=controls[k].description
+    fields=controls[k].fields.map(([name,min,max,step,unit],i)=>{
+      const row=make('div','field',$('fields'))
+      const label=make('label','',row,name)
+      const input=make('input','',row)
+      Object.assign(input,{id:'f'+i,type:'range',min,max,step})
+      label.htmlFor=input.id
+      const output=make('output','',row)
+      output.setAttribute('for',input.id)
+      input.oninput=()=>edit(p=>adjust(p,k,i,+input.value),k+'f'+i)
+      input.ondblclick=()=>edit(p=>p.trims[k][i]=0)
+      return {label,input,output,unit,step}
+    })
+  }
+  refresh()
+}
+$('clear').onclick=()=>edit(p=>p.trims[group].fill(0))
+$('pickup').onchange=e=>edit(p=>p.pickup=e.target.selectedIndex)
+$('depth').oninput=e=>edit(p=>{p.depth=+e.target.value;p.bypass=false},'depth')
+$('bypass').onclick=()=>edit(p=>p.bypass=!p.bypass)
+for(const [id,d] of [['dry',10],['half',50],['full',100]])$(id).onclick=()=>edit(p=>{p.depth=d;p.bypass=false})
+function refresh(){
+  const p=sound()
+  const idx=presets.findIndex(x=>x.name===p.name)
+  Array.from($('preset').options).forEach((opt,i)=>{
+    opt.textContent=presets[i].name+(idx===i&&!same(p,presets[i])?'  *':'')
+  })
+  $('preset').selectedIndex=idx
+  pressed('A',!active);pressed('B',!!active)
+  $('copy').textContent=active?'B → A':'A → B'
+  $('undo').disabled=!back.length
+  $('pickup').selectedIndex=p.pickup
+  setRange($('depth'),p.depth)
+  $('depthValue').textContent=p.depth+'%'
+  pressed('bypass',p.bypass)
+  for(const [id,d] of [['dry',10],['half',50],['full',100]])pressed(id,!p.bypass&&p.depth===d)
+  face.forEach(({dial,sweep,value,open},k)=>{
+    const v=p.macros[k]
+    dial.style.setProperty('--angle',(v*2.7-135)+'deg')
+    dial.setAttribute('aria-valuenow',v)
+    sweep.setAttribute('stroke-dasharray',v+' 101')
+    value.textContent=v
+    open.textContent=(group===k?'Hide':'Fine tune')+(group===k?'  −':'  +')
+    open.classList.toggle('manual',p.trims[k].some(Boolean))
+    open.setAttribute('aria-expanded',String(group===k))
+  })
+  if(group<0)return
+  $('clear').disabled=!p.trims[group].some(Boolean)
+  fields.forEach(({label,input,output,unit,step},i)=>{
+    const v=effective(p,group,i)
+    setRange(input,v)
+    output.textContent=(v>0&&+input.min<0?'+':'')+v.toFixed(step===1?0:1)+' '+unit
+    input.setAttribute('aria-valuetext',output.textContent)
+    label.classList.toggle('manual',!!p.trims[group][i])
+    input.title='Offset '+p.trims[group][i]+' '+unit+' · Double-click to clear'
+  })
+}
+
+const chords=audioData.chords.map((label,i)=>{
+  const bar=make('button','',$('bars'),label)
+  bar.title='Start at bar '+(i+1)
+  bar.onclick=()=>play(i)
+  return bar
+})
+let ctx,master,voice,epoch=0,playing=false,buffer=null,queued=false,busy=false,rev=0,pendingBar=0
+const seconds=audioData.frames/audioData.rate
+function waveform(samples){
+  const canvas=$('waves'),w=canvas.width,h=canvas.height
+  const g=canvas.getContext('2d')
+  g.clearRect(0,0,w,h)
+  g.fillStyle='#7ed2c2'
+  for(let x=0;x<w;x+=5){
+    let peak=0
+    for(let i=Math.floor(x*samples.length/w);i<Math.floor((x+5)*samples.length/w);i+=3)peak=Math.max(peak,Math.abs(samples[i]))
+    const y=Math.min(h,Math.max(2,h*peak*1.6))
+    g.fillRect(x,(h-y)/2,3,y)
+  }
+}
+function fadeOut(){
+  if(!voice)return
+  const now=ctx.currentTime
+  const gain=voice.g.gain
+  gain.cancelScheduledValues(now)
+  gain.setTargetAtTime(0,now,.004)
+  voice.source.stop(now+.035)
+  voice=null
+}
+function switchVoice(bar){
+  const start=ctx.currentTime+.012
+  const offset=bar===null?(start-epoch+seconds)%seconds:bar*seconds/8
+  const source=ctx.createBufferSource(),g=ctx.createGain()
+  source.buffer=buffer
+  source.loop=true
+  source.connect(g).connect(master)
+  if(voice){
+    voice.g.gain.setTargetAtTime(0,start,.005)
+    voice.source.stop(start+.04)
+  }
+  g.gain.setValueAtTime(0,start)
+  g.gain.setTargetAtTime(1,start,.005)
+  source.start(start,offset)
+  voice={source,g}
+  epoch=start-offset
+}
+function draw(){
+  if(!playing)return
+  if(voice){
+    const pos=Math.max(0,ctx.currentTime-epoch)%seconds/seconds
+    $('needle').hidden=false
+    $('needle').style.left=(100*pos)+'%'
+    chords.forEach((b,i)=>b.classList.toggle('active',Math.floor(8*pos)===i))
+  }
+  requestAnimationFrame(draw)
+}
+function updateVolume(){
+  const level=+$('volume').value/100
+  $('gainValue').textContent=level?Math.round(20*Math.log10(level))+' dB':'Mute'
+  setRange($('volume'),level*100)
+  if(master)master.gain.setTargetAtTime(level,ctx.currentTime,.008)
+}
+$('volume').oninput=updateVolume
+function stop(){
+  playing=false;fadeOut()
+  $('needle').hidden=true
+  chords.forEach(b=>b.classList.remove('active'))
+  $('play').setAttribute('aria-label','Play loop')
+  $('play').querySelector('path').setAttribute('d','M5 2 22 12 5 22Z')
+  message('Gen 2 · Loop preview')
+}
+async function play(bar=0){
+  try{
+    if(!ctx){
+      ctx=new AudioContext()
+      master=ctx.createGain()
+      master.connect(ctx.destination)
+      master.gain.value=+$('volume').value/100
+    }
+    await ctx.resume()
+    pendingBar=bar
+    if(!playing){playing=true;draw()}
+    $('play').setAttribute('aria-label','Stop loop')
+    $('play').querySelector('path').setAttribute('d','M4 4H20V20H4Z')
+    if(buffer){switchVoice(bar);message('Gen 2 · Playing loop')}
+    else message('Preparing strings…')
+  }catch(err){stop();message(err.message)}
+}
+$('play').onclick=()=>playing?stop():play()
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')||e.target.matches('input,select')||e.repeat)return
+  if(e.code==='Space'){e.preventDefault();$('play').click()}
+})
+// Render control changes away from the UI and audio clocks. Keep only
+// the latest outstanding edit during a quick drag.
+const workerURL=URL.createObjectURL(new Blob([$('workerModel').textContent],{type:'text/javascript'}))
+const worker=new Worker(workerURL)
+worker.onerror=e=>{stop();message('Loop preview unavailable');console.error(e.message)}
+worker.postMessage({data:audioData})
+audioData.bank=null
+function sendPatch(){
+  if(busy)return
+  queued=false;busy=true
+  worker.postMessage({patch:sound(),rev})
+}
+function queueAudio(){
+  rev++
+  queued=true
+  if(!busy)sendPatch()
+}
+worker.onmessage=({data})=>{
+  busy=false
+  if(data.rev===rev){
+    waveform(data.samples)
+    buffer=new AudioBuffer({length:audioData.frames,numberOfChannels:1,sampleRate:audioData.rate})
+    buffer.copyToChannel(data.samples,0)
+    if(playing){
+      switchVoice(voice?null:pendingBar)
+      message('Gen 2 · Playing loop')
+    }
+  }
+  if(queued)sendPatch()
+}
+presetsMenu();details(0);updateVolume();queueAudio()
+

@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0125 new instrument direction and audition labels",
-  "status": "Existing VST3 unchanged. Gen 2 is an offline prototype. Commit field identifies the verified 0124 preference baseline.",
-  "updatedAt": "2026-12-12T21:09:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0125-generation.md",
+  "lastTask": "Plan 0126 Gen 2 control preview",
+  "status": "Standalone UI preview on modeled strings. Existing VST3 unchanged. Commit field identifies the verified 0125 baseline.",
+  "updatedAt": "2026-12-12T21:20:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0126-controls.md",
   "branch": "codex/0111-string-physics",
-  "commit": "1769d74345db48d0f8b5e5b7b3d706df2f94ccf4",
+  "commit": "100551ccf8a30e04c9031d2790f6cf5e36135ddb",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Build a new real-time instrument from the String Physics work. No legacy sound matching. First port a playable string and its re-picks for direct comparison."
+    "summary": "Gen2.cmd opens a playable four-macro workflow with fine offsets. The UI is a preview. Plan 0125 describes the separate real-time engine work."
   }
 }

@@ -8,6 +8,8 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added the standalone Gen 2 control preview with macro dials, fine
+  offsets, synchronized A/B comparison and browser-local presets.
 - Labeled the existing 0.3.1 audition sources and the Gen 2 offline
   prototype separately. Documented the new instrument direction.
 - Added Dry 10%, Original 50% and Full 100% shortcuts to Glass Harbour.

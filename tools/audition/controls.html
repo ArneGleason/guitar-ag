@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guitar AG · Gen 2 control room</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 42 32" aria-hidden="true"><path d="M2 26 10 6m-1 20L17 6m-1 20 8-20m-1 20 8-20m-1 20 8-20" stroke="currentColor" stroke-width="4"/></svg>Guitar AG <span>II</span></div>
+<div class="presets"><button id="prev" aria-label="Previous preset" title="Previous preset">‹</button>
+<select id="preset" aria-label="Starting preset"></select>
+<button id="next" aria-label="Next preset" title="Next preset">›</button></div>
+<button id="save">Save as…</button>
+<div class="group"><button id="A" title="Listen to A">A</button><button id="B" title="Listen to B">B</button></div>
+<button id="copy" title="Copy this sound to the other slot">A → B</button>
+<button id="undo" title="Undo last change" aria-label="Undo last change">↶</button>
+</header>
+<section class="transport">
+<button id="play" aria-label="Play loop" title="Play or stop · Space"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 2 22 12 5 22Z"/></svg></button>
+<div class="song"><strong>Glass Harbour</strong><small>112 BPM · 8 bars</small></div>
+<div id="strip" aria-label="Play from a chord"><canvas id="waves" width="1040" height="74"></canvas><div id="bars"></div><i id="needle" hidden></i></div>
+<div class="gain"><label for="volume">OUTPUT <span id="gainValue"></span></label><input type="range" id="volume" min="0" max="100" value="55"></div>
+</section>
+<div id="macros"></div>
+<section id="fine">
+<div class="fineHead"><strong id="sectionName"></strong><span id="description"></span><button id="clear" title="Return this section to its macro values">Clear tweaks</button></div>
+<div id="fields"></div>
+</section>
+<section class="sides"><label for="depth">Side modes</label><button id="bypass" title="Temporarily switch side modes off">Bypass</button>
+<input type="range" id="depth" min="0" max="100" step="1"><output for="depth" id="depthValue"></output>
+<div class="group"><button id="dry">Dry 10%</button><button id="half">50%</button><button id="full">Full 100%</button></div></section>
+<footer><div class="row"><span class="led"></span><span id="status" role="status">Gen 2 · Loop preview</span></div>
+<div class="row"><label for="pickup">Pickup balance</label><select id="pickup"><option>Balanced</option><option>Core + wrap</option><option>Raw model</option></select>
+<button id="help" title="Preview information and shortcuts" aria-label="Preview information">?</button></div></footer>
+</main>
+<dialog id="saveBox">
+<form id="saveForm"><h2>Save this sound</h2>
+<label for="saveName">Preset name</label>
+<input id="saveName" type="text" maxlength="40" required autocomplete="off">
+<p id="saveHint">Includes all four macros, fine adjustments, side modes and pickup balance. Stored in this browser.</p>
+<div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Save preset</button></div>
+</form></dialog>
+<dialog id="guide"><h2>Guitar AG · Gen 2</h2>
+<p>Start with a preset. Drag a dial up or down, or use its arrow keys. Hold Shift for fine movement. Double-click a dial to return it to its starting value.</p>
+<p>Open a dial’s detail panel to refine its settings. An amber dot marks a manual offset that follows the dial. Double-click a fine slider to remove its offset. Clear tweaks resets just the selected group.</p>
+<p>Copy A to B, change B, then switch between them as the loop plays. Undo restores the last edit, including a preset change. Space starts or stops playback. Click a chord to jump to its bar.</p>
+<p>This preview uses six rendered Gen 2 strings. Tone changes string balance. Attack, sustain and feel use playback envelopes and timing. Side modes blend physical renders. The full MIDI and MPE engine is in development.</p>
+<button id="closeGuide" class="primary">Close</button></dialog>
+<script id="workerModel" type="text/plain">
+/*MODEL*/
+let bank
+self.onmessage=({data})=>{
+  if(data.data){bank=data.data;return}
+  const samples=render(bank,data.patch)
+  self.postMessage({samples,rev:data.rev},[samples.buffer])
+}
+</script>
+<script>
+const audioData=/*BANK*/{}
+/*MODEL*/
+/*UI*/
+</script>
+</body></html>

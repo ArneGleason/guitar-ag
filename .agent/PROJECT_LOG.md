@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0126 prototypes a compact macro-to-detail workflow over the six
+  Glass Harbour strings. No changes to the original plugin or its editor.
 - Plan 0125 directs String Physics toward a new VST3. Arne wants the
   existing instrument left as it is and does not require old-session
   sound matching. Updated audition labels. No engine changes.

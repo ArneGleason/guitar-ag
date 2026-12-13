@@ -1,0 +1,64 @@
+"""Build the self-contained Gen 2 control study from Glass Harbour stems."""
+import argparse
+import base64
+import json
+from pathlib import Path
+
+import numpy as np
+
+from harbour import BALANCE, BPM, FRAMES, GAUGES, SCORE, magnetic_area, string_track
+from physics import RATE
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+DIST = ROOT/'dist'
+CACHE = DIST/'gen2-stems.json'
+
+
+def render_bank():
+    # Keep the exact stroke timing and relative gain of each string.
+    gains = [BALANCE, [magnetic_area(*g) for g in GAUGES], [1.]*6]
+    events = [[] for _ in range(6)]
+    for bar, (_, _, strokes) in enumerate(SCORE):
+        for tick, sweep, velocity in strokes:
+            for order, string in enumerate(str(sweep)):
+                events[6-int(string)].append([bar*16+tick,order,len(str(sweep)),velocity])
+    bank = []
+    for depth in range(0,101,25):
+        tracks = [string_track(i, depth) for i in range(6)]
+        weights = []
+        for gain in gains:
+            mix = sum(g*x for g,x in zip(gain,tracks))
+            scale = min(.085/np.sqrt(np.mean(mix**2)),.85/abs(mix).max())
+            weights.append([g*scale for g in gain])
+        # Independent PCM scaling preserves the quiet strings. Reapply
+        # their calibrated gains before summation in the browser.
+        peaks = [float(abs(x).max()) for x in tracks]
+        if not all(np.isfinite(p) and p>0 for p in peaks):
+            raise ValueError('Invalid string motion')
+        pcm = [base64.b64encode(np.rint(x*(32767/p)).astype('<i2')).decode('ascii')
+               for x,p in zip(tracks,peaks)]
+        bank.append(dict(pcm=pcm, gain=[[v*p/32767 for v,p in zip(row,peaks)]
+                                       for row in weights]))
+    return dict(bpm=BPM, frames=FRAMES, rate=RATE, chords=[c for c,_,_ in SCORE],
+                events=events, bank=bank)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--reuse',action='store_true',help='Reuse local stems for UI edits')
+    args = parser.parse_args()
+    DIST.mkdir(exist_ok=True)
+    if not args.reuse:
+        CACHE.write_text(json.dumps(render_bank(),separators=(',',':')),encoding='utf8')
+    page = (HERE/'controls.html').read_text(encoding='utf8')
+    for key,file in [('STYLE','controls.css'),('MODEL','controls-model.js'),('UI','controls.js')]:
+        page = page.replace('/*'+key+'*/',(HERE/file).read_text(encoding='utf8'))
+    page = page.replace('/*BANK*/{}',CACHE.read_text(encoding='utf8'))
+    target = DIST/'Guitar-AG-Gen2.html'
+    target.write_text(page,encoding='utf8',newline='\n')
+    print(target)
+
+
+if __name__ == '__main__':
+    main()
