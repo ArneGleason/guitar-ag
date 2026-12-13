@@ -4,6 +4,21 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0119 repeated strokes
+
+For each fretted setup in 0118, play five alternating strokes at 0, 250,
+500, 875 and 1000 ms with fixed speed, slip and position variations.
+The first stroke uses the 0118 gesture. Each free ring returns the modal
+position and velocity of both axes at the exact start of the next approach,
+3 ms before the grid point. Continue from those coordinates as the pick
+approaches, makes unilateral contact and slips off. The string can outrun
+the pick before slip. Keep integrating during those gaps.
+
+This path uses the linear free-ring solver and linear pickup of the fretted
+comparisons. Decimate once across the phrase. Apply one gain per dry phrase
+matched over its first two seconds. Preserve natural differences between
+strokes. Compression is optional in playback. Production DSP is unchanged.
+
 ## 2026-12-12 - Plan 0118 spatial cancellation
 
 Cross pick distances of 14% and 7% of open scale with pickup centres

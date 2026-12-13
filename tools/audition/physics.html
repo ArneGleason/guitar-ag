@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guitar AG · Guitar identity · 0118</title>
+<title>Guitar AG · Tone preference · 0119</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#eef2f5;--muted:#acb5c2;--line:#333941;--track:#70dfb4}
@@ -90,8 +90,14 @@ summary{cursor:pointer}
 #soloVolume{accent-color:#70dfb4;width:92px}
 #solo .spread{justify-content:space-between}
 #solo h2{margin:24px 0 14px;font-size:21px}
-#soloVotes{display:flex;gap:10px;margin:0 0 18px}
-#soloVotes button{flex:1;padding:13px 6px;font-size:16px}
+#soloVotes{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(3px,1vw,9px);margin:0 0 7px}
+#soloVotes button{padding:13px 0;font-size:17px;font-variant-numeric:tabular-nums}
+#scaleEnds{margin-bottom:20px}
+#soloSet{max-width:100%}
+#preview{padding:12px}
+#solo .hint{margin-top:9px}
+#soloVotes button:disabled{cursor:default}
+#scores button{padding:4px 9px}
 #soloVotes button[aria-pressed=true]{color:#70dfb4;border-color:#70dfb4;background:#1d322d}
 #soloNote{margin:6px 0 16px}
 #soloStatus{color:#efb46d;font-size:14px}
@@ -104,31 +110,34 @@ summary{cursor:pointer}
 <header><div class="row brand"><svg width="34" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M4 16v4M10 10v16M16 4v28M22 9v18M28 14v8M34 17v2"/></svg>Guitar AG <span>/ String Physics</span></div>
 <div class="row"><span class="meta">Clean DI · 44.1 kHz · Mono</span><a id="back" href="Guitar-AG-Audition.html">Performance audition ↗</a></div></header>
 <main id="solo" hidden>
-<div class="title"><div><p class="eyebrow">Blind listening · 0118</p><h1>One pluck at a time</h1></div>
+<div class="title"><div><p class="eyebrow">Blind listening · 0119</p><h1>Tone preference</h1></div>
 <button id="openGroups">Earlier tests →</button></div>
-<p class="hint">Trust your first impression. Real recordings and modeled notes are mixed together. Rate each sound on its own.</p>
+<div class="row spread"><select id="soloSet" aria-label="Listening set"><option value="phrase">Repeated notes · 16 phrases</option><option value="single">0118 · 20 single notes</option></select>
+<label class="row">Volume <input id="soloVolume" type="range" min="0" max="100" value="55"></label></div>
+<p class="hint" id="setHint"></p>
 <div class="panel" style="margin-top:18px">
 <div class="row spread"><strong id="soloNumber"></strong><small id="soloCount"></small></div>
 <div id="steps" aria-label="Jump to clip"></div>
 <div class="row spread"><button id="soloPlay">▶ Play</button>
-<select id="soloProcessing" aria-label="Listening mode"><option value="dry">Dry DI</option><option value="compressed">Compressed · 8:1</option></select>
-<label class="row">Volume <input id="soloVolume" type="range" min="0" max="100" value="55"></label></div>
+<button id="preview">First pluck only</button>
+<select id="soloProcessing" aria-label="Listening mode"><option value="dry">Dry DI</option><option value="compressed">Compressed · 8:1</option></select></div>
 <p id="soloAnswer" hidden></p>
-<h2>Could this be a real electric guitar?</h2>
-<div id="soloVotes"><button id="voteYes">1 · Yes</button><button id="voteUnsure">2 · Unsure</button><button id="voteNo">3 · No</button></div>
-<label for="soloNote" id="soloPrompt">What stood out? Add a note before rating, or return to this clip later.</label>
+<h2>How much do you like this tone?</h2>
+<div id="soloVotes" role="group" aria-label="Tone score from 1 to 10"></div>
+<div id="scaleEnds" class="row spread"><small>1 · Not for me</small><small>10 · Love it</small></div>
+<label for="soloNote" id="soloPrompt">Add an optional note before scoring, or come back to it later.</label>
 <textarea id="soloNote" rows="2" placeholder="Optional listening note"></textarea>
 <div class="row spread"><button id="soloPrev">← Previous</button>
 <label><input id="advance" type="checkbox" checked> Play next after rating</label>
 <button id="soloNext">Next →</button></div></div>
-<footer><span>Space to replay · 1, 2, 3 to rate · Arrows to navigate</span><span id="soloStatus" role="status"></span></footer>
+<footer><span>Space to replay · 1–9 to score · 0 for 10 · Arrows to navigate</span><span id="soloStatus" role="status"></span></footer>
 <div class="row spread"><button id="soloCopy">Copy all listening notes</button><button id="finish" disabled>Reveal results</button></div>
-<p class="hint">Reveal after rating every clip. Your blind ratings will be locked. The copied report includes the sources of rated clips.</p>
-<section id="results" hidden><h2>Blind ratings</h2><table><thead><tr><th>Source</th><th>Yes</th><th>Unsure</th><th>No</th></tr></thead><tbody id="scores"></tbody></table>
-<p>Closer means toward the bridge. Use the bars above to replay any clip and add a follow-up note.</p></section>
+<p class="hint">Reveal locks this set’s scores and ranks the tones. Copy at any point to save scores and source names before refreshing.</p>
+<section id="results" hidden><h2>Your tone rankings</h2><table><thead><tr><th>Tone</th><th>Average</th><th>Top score</th><th>Replay</th></tr></thead><tbody id="scores"></tbody></table>
+<p>Closer means toward the bridge. Replay the top clip for each tone or select any bar above to review your notes.</p></section>
 </main>
 <main id="blind">
-<button id="backSolo" style="margin-top:16px" hidden>← One pluck at a time</button>
+<button id="backSolo" style="margin-top:16px" hidden>← Tone preference</button>
 <div class="title"><div><p class="eyebrow">Blind listening · 0117</p><h1>Guitar identity</h1></div>
 <button id="classic">Open tests 01–13</button></div>
 <div class="row"><select id="trial" aria-label="Listening group"></select>
@@ -211,6 +220,7 @@ summary{cursor:pointer}
 const bank=/*AUDIO*/{}
 const identityBank=/*TRIALS*/{}
 const placementBank=/*PLACEMENT*/{}
+const toneBank=/*TONES*/{}
 const $=id=>document.getElementById(id)
 const choices={
   energyLoss:['Variable damping','The extra damping eases as the string settles. Same B in tests 12 and 13.'],
@@ -506,7 +516,7 @@ for(const v of document.querySelectorAll('.vote button'))v.onclick=()=>{
   votes()
 }
 async function copyNotes(button,status){
-  const report=['Guitar AG · 0118', ...soloReport(), ...blindReport()]
+  const report=['Guitar AG · 0119', ...soloReport(), ...blindReport()]
   for(const [id,v] of Object.entries(record)){
     if(!v.vote&&!v.note)continue
     const [a,b]=v.ids

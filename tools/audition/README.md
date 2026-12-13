@@ -12,21 +12,25 @@ Run **StringPhysics.cmd** or open **dist/Guitar-AG-Physics.html** directly.
 The top of Audition also links to it when available. Restart the local
 launcher to pick up server changes. Performance mode remains separate.
 
-### 0118 · One pluck at a time
+### 0119 · Tone preference
 
-Refresh with Ctrl+F5. Press **Play**, then rate each pluck as a possible
-real electric guitar. Use 1 for Yes, 2 for Unsure and 3 for No. Space
+Copy any notes before refreshing with Ctrl+F5. Press **Play** and score
+how much you like the tone. Click 1–10 or use keys 1–9 and 0 for 10. Space
 replays the current sound. Rating starts the next unrated clip by default.
 Turn off **Play next after rating** for manual navigation. Use the bars
 or arrows to revisit a clip. Keep the listening mode consistent if possible.
 The report records the modes heard before each vote.
 
-The shuffled run contains 20 clips on four fresh pitches. Both halves
-include each condition twice. **Reveal results** locks all 20 ratings and
-shows counts. Select a bar to review a source and add a separate follow-up.
+**Repeated notes** contains 16 blind phrases. Each plays five strokes on
+one string with the same rhythm and accents. **First pluck only** plays
+the first 240 ms of the selected phrase. **0118 · 20 single notes** uses
+the original bank with separate scores, including the recorded controls.
+The single-note set requires the private Guitar-TECHS P1 file.
+
+**Reveal results** locks the completed set and ranks tones by mean score
+across four pitches. Replay a top clip or add a separate follow-up note.
 **Copy all listening notes** includes rated sources even on a partial run.
-Copy before refreshing. The page needs the private Guitar-TECHS P1 file
-for this run. Without it the earlier groups open directly.
+Scores stay in this tab until refreshed or closed.
 
 ### 0117 · Guitar identity
 

@@ -118,8 +118,11 @@ def motion(strings, direction, plane, pickup, shared, oversample=1, energy_loss=
                        energy_loss if plane == 0 else 0.)
 
 
-def free_motion(stiffness, loss, sensor, initial, oversample, energy_loss, samples=SAMPLES):
-    """Solve the free ring from the displacement and velocity at separation."""
+def free_motion(stiffness, loss, sensor, initial, oversample, energy_loss, samples=SAMPLES,
+                *, until_contact=None):
+    """Solve the free ring. For re-picks return the full state after exactly
+    until_contact oversampled steps, excluding that boundary from the audio.
+    """
     count = len(loss)
     zero = np.zeros_like(stiffness)
     matrix = np.block([[zero, np.eye(count)], [-stiffness, -np.diag(2*loss)]])
@@ -127,21 +130,28 @@ def free_motion(stiffness, loss, sensor, initial, oversample, energy_loss, sampl
     if np.max(poles.real) >= 0 or np.max(poles.imag) >= RATE*np.pi:
         raise ValueError('Unstable or aliased string')
     excitation = np.linalg.solve(vectors, initial)
+    rate, length = RATE*oversample, samples*oversample
+    if until_contact is not None:
+        if energy_loss or until_contact <= 0:
+            raise ValueError('Re-picks require a positive linear free-ring interval')
+        length = until_contact
+        next_state = (vectors @ (excitation*np.exp(poles*(length/rate)))).real
     weights = excitation * (sensor @ vectors[count:])
     positive = poles.imag > 0
     poles, weights = poles[positive], 2*weights[positive]
     # Factor the exact exponential solution into blocks for fast offline evaluation.
     block = 512
-    rate, length = RATE*oversample, samples*oversample
     starts = np.arange(0, length, block)
     outer = np.exp(np.outer(starts/rate, poles)) * weights
     inner = np.exp(np.outer(poles, np.arange(block)/rate))
     velocity = (outer @ inner).real.ravel()[:length]
-    if oversample == 1 and not energy_loss:
+    if oversample == 1 and not energy_loss and until_contact is None:
         return velocity
     # Each mode's velocity coefficient is its displacement coefficient times
     # its complex pole. Recover excursion without integrating a finite clip.
     position = ((outer/poles) @ inner).real.ravel()[:length]
+    if until_contact is not None:
+        return np.stack((velocity, position)), next_state
     if energy_loss:
         # Compute loss from mechanical motion before any pickup weighting.
         modal_velocity = vectors[count:, positive] * excitation[positive]

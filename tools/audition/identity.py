@@ -6,7 +6,7 @@ import wave
 import numpy as np
 
 from physics import HIGH, LOW, LENGTH, NECK, RATE, String, model
-from pick import Stroke, pluck
+from pick import Stroke, pluck, repick
 
 COUNT = round(1.5*RATE)
 TECHS = Path('C:/code/reference-audio/Guitar-TECHS')
@@ -130,6 +130,30 @@ def placement_trials(root, encode):
                 raise ValueError(f'Check placement onset for {title}, {name}')
             sources[name] = np.pad(x, (delay,0))[:COUNT]
         result[title] = prepare(sources, encode)
+    return result
+
+
+def tone_trials(encode):
+    """Apply one fixed gain to the whole phrase, preserving stroke dynamics."""
+    def normalize(x):
+        level = np.sqrt(np.mean(x[:2*RATE]**2))
+        if not np.isfinite(x).all() or level < 1.e-7:
+            raise ValueError('Invalid phrase')
+        return x*(.085/level)
+
+    result = {}
+    for title, _, midi, fret in PLACEMENT:
+        string, length = fretted(midi, fret)
+        result[title] = {}
+        for name, (pick, pickup) in POSITIONS.items():
+            dry = normalize(repick(string, length, pick, pickup))
+            pair = [dry, normalize(compress(dry))]
+            for x in pair:
+                if abs(x).max() > .85:
+                    raise ValueError(f'Insufficient headroom for {title} / {name}')
+                x[:22] *= np.linspace(0,1,22)
+                x[-661:] *= np.linspace(1,0,661)
+            result[title][name] = [encode(x) for x in pair]
     return result
 
 

@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0119 switches to blind tone preference, with five-stroke phrases
+  on a continuously moving string and separate scores for 0118 singles.
 - Plan 0118 follows the bridge-side Yes and identical static and moving
   verdicts. Test pick and pickup position separately in a blind mixed run.
 - Plan 0117 shifts to blind judgments of electric guitar character. The

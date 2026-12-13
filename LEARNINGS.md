@@ -2,6 +2,14 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - Preference after repeated one-shots
+
+Arne found the isolated 0118 plucks broadly plausible. After repeated
+listening the main distinction was how much attack he liked. He also
+wanted to hear the pick meet a string already in motion. No source or
+geometry won that round. Collect 1–10 tone preferences on the same four
+geometries in short sequences, with a separate single-note comparison.
+
 ## 2026-12-12 - First identity verdict and the bridge-side pick
 
 In 0117 Arne marked both static and moving versions Unsure for both

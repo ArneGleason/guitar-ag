@@ -7,12 +7,61 @@ import wave
 import numpy as np
 
 from build_physics import DIST, TAKES, rms
-from physics import HIGH, LOW, LENGTH, NECK, RATE, SAMPLES, energy_drag, model, system
-from pick import Stroke, contact, pluck
+from physics import HIGH, LOW, LENGTH, NECK, RATE, SAMPLES, energy_drag, free_motion, model, system
+from pick import GESTURE, PHRASE_SAMPLES, Stroke, contact, pluck, repick
 from identity import COUNT, FRETTED, PLACEMENT, POSITIONS, fretted
 
 
 class PhysicsTests(unittest.TestCase):
+    def test_repick_uses_both_motion_coordinates(self):
+        string, length = fretted(45,5)
+        planes = [system([string], 'down', i, .19, False, length=length) for i in range(2)]
+        _, q, v, _ = contact(planes, Stroke())
+        states = []
+        for j,(k,loss,_,sensor) in enumerate(planes):
+            args = (k,loss,sensor,np.r_[q[j],v[j]],4,0.)
+            full = free_motion(*args, samples=500)
+            left, boundary = free_motion(*args, until_contact=991)
+            right, _ = free_motion(k,loss,sensor,boundary,4,0.,until_contact=1009)
+            np.testing.assert_allclose(np.hstack((left,right)),full,atol=1e-10)
+            states.append(boundary)
+        state = np.stack(states)
+        attack, _, _, force = contact(planes, Stroke(), state=state, approach=530)
+        sensor = np.stack([p[3] for p in planes])
+        pos, vel = np.split(state,2,axis=1)
+        np.testing.assert_allclose(attack[:,0], [np.sum(vel*sensor),np.sum(pos*sensor)])
+        self.assertEqual(force[0],0)
+        self.assertGreater(force.max(),.6)
+        # With identical strokes, the second strike must still differ from a restart.
+        x = repick(string,length,.14,.19,gesture=(GESTURE[0],(2,*GESTURE[0][1:])))
+        single = pluck(string,'down',PHRASE_SAMPLES,pickup=.19,length=length)
+        np.testing.assert_allclose(x[:RATE//5],single[:RATE//5],atol=1e-9)
+        start = RATE//4
+        self.assertGreater(rms(x[start:start+4410]-single[:4410]), .1*rms(single[:4410]))
+
+    @unittest.skipUnless((DIST/'Guitar-AG-Physics.html').exists(), 'Build the listening page first')
+    def test_tone_bank(self):
+        page = (DIST/'Guitar-AG-Physics.html').read_text(encoding='utf8')
+        trials = json.loads(page.split('const toneBank=',1)[1].splitlines()[0])
+        self.assertEqual(set(trials), {item[0] for item in PLACEMENT})
+        levels = []
+        for group in trials.values():
+            self.assertEqual(set(group),set(POSITIONS))
+            self.assertEqual(len({clip for pair in group.values() for clip in pair}),8)
+            for pair in group.values():
+                for clip in pair:
+                    with wave.open(io.BytesIO(base64.b64decode(clip))) as w:
+                        self.assertEqual((w.getframerate(),w.getnchannels(),w.getsampwidth()),(RATE,1,2))
+                        self.assertEqual(w.getnframes(),PHRASE_SAMPLES)
+                        x = np.frombuffer(w.readframes(PHRASE_SAMPLES),'<i2')/32768.
+                    self.assertEqual((x[0],x[-1]),(0,0))
+                    self.assertLess(abs(x).max(),.86)
+                    levels.append(20*np.log10(rms(x[:2*RATE])))
+                    for step,*_ in GESTURE:
+                        onset = round(step*RATE/8)
+                        self.assertGreater(rms(x[onset:onset+4000]),.01)
+        self.assertLess(np.ptp(levels),.01)
+
     def test_contact_releases_a_moving_string(self):
         for string in [LOW, HIGH]:
             planes = [system([string], 'down', i, NECK, False) for i in range(2)]

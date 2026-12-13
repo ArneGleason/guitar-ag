@@ -86,7 +86,7 @@ function stopBlind(){
   $('sequence').textContent='▶ Play all'
 }
 function decodedBuffer(bank,group,id,processed){
-  const key=JSON.stringify([bank===identityBank,group,id,processed])
+  const key=JSON.stringify([bank===identityBank?'identity':bank===toneBank?'phrase':'single',group,id,processed])
   if(!cache.has(key)){
     const bytes=Uint8Array.from(atob(bank[group][id][processed]),c=>c.charCodeAt(0))
     cache.set(key,ctx.decodeAudioData(bytes.buffer))

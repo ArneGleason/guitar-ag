@@ -8,6 +8,9 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added 1–10 tone preference ratings, ranked playback and a separate
+  repeated-note set. The offline solver carries both vibration axes
+  into each new pick contact. The original single-note clips are unchanged.
 - Added a shuffled single-clip listening pass with four fresh fretted
   notes, crossed pick and pickup positions, and recorded DI controls.
   Source reveal preserves the original votes and notes for review.

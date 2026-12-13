@@ -28,16 +28,37 @@ function makeRun(bank){
   }
   return run
 }
-const runList=makeRun(placementBank)
-const answers=['Yes','Unsure','No']
+const runs={phrase:makeRun(toneBank),single:makeRun(placementBank)}
+const answers=Array.from({length:10},(_,i)=>i+1)
+const saved={phrase:{cursor:0,finished:false},single:{cursor:0,finished:false}}
+let setName='phrase',runList=runs.phrase,steps=[]
 let cursor=0,finished=false,soloGeneration=0,soloAudio=null
 const activeClip=()=>runList[cursor]
-const steps=runList.map((item,i)=>{
-  const b=document.createElement('button')
-  b.onclick=()=>goTo(i)
-  $('steps').append(b)
-  return b
-})
+const promptText=$('soloPrompt').textContent
+function switchSet(name){
+  stopSolo()
+  saved[setName]={cursor,finished}
+  setName=runs[name]?.length?name:'phrase'
+  $('soloSet').value=setName
+  runList=runs[setName]
+  cursor=saved[setName].cursor
+  finished=saved[setName].finished
+  $('steps').replaceChildren()
+  steps=runList.map((item,i)=>{
+    const b=document.createElement('button')
+    b.onclick=()=>goTo(i)
+    $('steps').append(b)
+    return b
+  })
+  $('preview').hidden=setName!=='phrase'
+  $('setHint').textContent=setName==='phrase'?
+    'Five strokes on one ringing string. Listen for the tone you’d want to play.':
+    'The original 0118 clips in a fresh order. These scores are kept separate from the phrases.'
+  $('soloStatus').textContent=''
+  $('results').hidden=!finished
+  if(finished)showRankings()
+  drawSolo()
+}
 function drawSolo(){
   const clip=activeClip()
   const n=runList.filter(c=>c.vote).length
@@ -50,14 +71,14 @@ function drawSolo(){
     button.setAttribute('aria-label',button.title)
   })
   $('soloAnswer').hidden=!finished
-  $('soloAnswer').textContent=finished?clip.note+' · '+clip.source+' · '+clip.vote:''
+  $('soloAnswer').textContent=finished?clip.note+' · '+clip.source+' · '+clip.vote+'/10':''
   for(const value of answers){
     const b=$('vote'+value)
     b.disabled=finished||!clip.heard.size
     b.setAttribute('aria-pressed',clip.vote===value)
   }
   $('soloNote').value=finished?clip.followup:clip.comment
-  if(finished)$('soloPrompt').textContent='Follow-up after reveal. Original note: '+(clip.comment||'none')
+  $('soloPrompt').textContent=finished?'Follow-up after reveal. Original note was “'+(clip.comment||'none')+'”':promptText
   $('soloPrev').disabled=cursor===0
   $('soloNext').disabled=cursor===runList.length-1
   $('finish').disabled=finished||n!==runList.length
@@ -73,15 +94,25 @@ function stopSolo(){
   source.stop(ctx.currentTime+.016)
   soloAudio=null
 }
-async function playSolo(){
+async function playSolo(preview=false){
   stopSolo()
   const token=soloGeneration,clip=activeClip(),mode=$('soloProcessing').value
   $('soloStatus').textContent=''
   try{
     await ctx.resume()
     if(token!==soloGeneration)return
-    const buffer=await decodedBuffer(placementBank,clip.note,clip.source,mode==='compressed'?1:0)
+    const bank=setName==='phrase'?toneBank:placementBank
+    let buffer=await decodedBuffer(bank,clip.note,clip.source,mode==='compressed'?1:0)
     if(token!==soloGeneration)return
+    if(preview){
+      const rate=buffer.sampleRate,length=Math.round(.24*rate)
+      const head=ctx.createBuffer(1,length,rate)
+      const samples=head.getChannelData(0)
+      samples.set(buffer.getChannelData(0).subarray(0,length))
+      const fade=Math.round(.012*rate)
+      for(let j=0;j<fade;j++)samples[length-1-j]*=j/fade
+      buffer=head
+    }
     const source=ctx.createBufferSource(),gain=ctx.createGain()
     source.buffer=buffer
     source.connect(gain).connect(master)
@@ -92,7 +123,7 @@ async function playSolo(){
       $('soloPlay').textContent='▶ Replay'
     }
     source.start(ctx.currentTime+.015)
-    if(!finished)clip.heard.add(mode)
+    if(!finished)clip.heard.add(preview?mode+' attack':mode)
     drawSolo()
   }catch(error){
     if(token===soloGeneration)$('soloStatus').textContent='Audio unavailable. '+error.message
@@ -106,7 +137,7 @@ function goTo(index){
 }
 function rateSolo(value){
   const clip=activeClip()
-  if(finished||!clip.heard.size)return
+  if(finished||!clip.heard.size||!answers.includes(value))return
   clip.vote=value
   clip.mode=Array.from(clip.heard).join('+')
   drawSolo()
@@ -120,33 +151,59 @@ function rateSolo(value){
   }
 }
 function soloReport(){
-  return runList.flatMap((c,i)=>{
+  return Object.entries(runs).flatMap(([name,list])=>list.flatMap((c,i)=>{
     if(!c.vote&&!c.comment)return []
     const label=c.vote?c.note+' / '+c.source+' / '+c.mode:'unrated'
-    return ['Clip '+(i+1)+' / '+label+' — '+(c.vote||'')+' '+c.comment+
+    return [name+' '+(i+1)+' / '+label+' — '+(c.vote?c.vote+'/10':'')+' '+c.comment+
       (c.followup?' (after reveal) '+c.followup:'')]
-  })
+  }))
 }
-$('finish').onclick=()=>{
-  if(finished||!runList.every(c=>c.vote))return
-  finished=true
-  for(const source of Object.keys(placementBank[runList[0].note])){
+function rankings(list){
+  return [...new Set(list.map(c=>c.source))].map(source=>{
+    const clips=list.filter(c=>c.source===source)
+    const top=clips.reduce((a,b)=>a.vote>=b.vote?a:b)
+    return {source,average:clips.reduce((s,c)=>s+c.vote,0)/clips.length,
+            best:top.vote,index:list.indexOf(top)}
+  }).sort((a,b)=>b.average-a.average||b.best-a.best)
+}
+function showRankings(){
+  $('scores').replaceChildren()
+  for(const {source,average,best,index} of rankings(runList)){
     const row=document.createElement('tr')
-    const counts=answers.map(value=>runList.filter(c=>c.source===source&&c.vote===value).length)
-    for(const value of [source,...counts]){
+    for(const value of [source,average.toFixed(2),best+'/10']){
       const cell=document.createElement('td')
       cell.textContent=value
       row.append(cell)
     }
+    const cell=document.createElement('td'),button=document.createElement('button')
+    button.textContent='▶ '+(index+1)
+    button.setAttribute('aria-label','Replay clip '+(index+1)+' · '+source)
+    button.onclick=()=>goTo(index)
+    cell.append(button)
+    row.append(cell)
     $('scores').append(row)
   }
+}
+$('finish').onclick=()=>{
+  if(finished||!runList.every(c=>c.vote))return
+  finished=true
+  showRankings()
   $('soloStatus').textContent='Results below. Select a bar to review.'
   $('results').hidden=false
   drawSolo()
   $('results').scrollIntoView({block:'nearest'})
 }
-for(const value of answers)$('vote'+value).onclick=()=>rateSolo(value)
-$('soloPlay').onclick=$('soloProcessing').onchange=playSolo
+for(const value of answers){
+  const b=document.createElement('button')
+  b.id='vote'+value
+  b.textContent=value
+  b.setAttribute('aria-label',value+' out of 10')
+  b.onclick=()=>rateSolo(value)
+  $('soloVotes').append(b)
+}
+$('soloSet').onchange=()=>switchSet($('soloSet').value)
+$('soloPlay').onclick=$('soloProcessing').onchange=()=>playSolo()
+$('preview').onclick=()=>playSolo(true)
 $('soloNote').oninput=()=>{activeClip()[finished?'followup':'comment']=$('soloNote').value}
 $('soloCopy').onclick=()=>copyNotes($('soloCopy'),$('soloStatus'))
 $('soloNext').onclick=()=>goTo(cursor+1)
@@ -170,12 +227,14 @@ $('backSolo').onclick=()=>{
 }
 function soloKey(e){
   if(e.target.matches('select,input'))return
-  if(['1','2','3'].includes(e.key)){e.preventDefault();rateSolo(answers[Number(e.key)-1])}
+  if(/^[0-9]$/.test(e.key)){e.preventDefault();rateSolo(Number(e.key)||10)}
   if(e.code==='Space'){e.preventDefault();playSolo()}
   if(e.key==='ArrowRight'){e.preventDefault();goTo(cursor+1)}
   if(e.key==='ArrowLeft'){e.preventDefault();goTo(cursor-1)}
 }
 if(runList.length){
+  $('soloSet').options[1].disabled=!runs.single.length
+  switchSet('phrase')
   $('backSolo').hidden=false
   $('backSolo').onclick()
 }
