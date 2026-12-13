@@ -21,10 +21,9 @@ line down an octave. Each note starts from rest. Set the spacing and
 repeat as desired.
 
 **A** plays the moving pick on a two-axis string. **B** adds nearby
-resonances to some upper partials. **C** starts at 50% with Settling.
-Click an amount or beat speed to replay C. At 50%, try Original to hear
-the reduced strength alone, then Slow and Settling to compare how quickly
-the beats slow down. **D** removes bending stiffness from A (formerly C).
+resonances to some upper partials. **C** starts at 50% with Original
+beat speed, the preferred clean tone from 0122. Click an amount or beat
+speed to replay C. **D** removes bending stiffness from A (formerly C).
 The buttons and letter keys replay the selected notes. **Open Es**
 also offers the original 0111 stripped model and the Wolfgang DI.
 Listening notes are optional and local to this page until you refresh.

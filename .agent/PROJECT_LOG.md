@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Arne selected 0122 C at 50% with Original beat speed. The explorer
+  opens on that exact render. The VST is unchanged.
 - Plan 0122 separates side-mode amount from beat speed. C starts at
   half participation with settling. A and B retain their 0121 audio.
 - Plan 0121 sets 0120 aside at Arne's request. Explore the same line on

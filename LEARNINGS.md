@@ -2,6 +2,16 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - 0122 clean tone preference
+
+Arne chose C at 50% with Original beat speed. The phasing gives a
+metal-string feel without the ring-modulated quality he heard at full
+strength. Slow felt too slow. Settling lost too much motion even at
+100%, possibly because it settled too quickly. Keep the original paired
+frequencies and halve their participation for the next comparison.
+The preference is for these independent plucks. Re-picks remain untested
+at this setting.
+
 ## 2026-12-12 - Separating metallic colour from fast beating
 
 Arne likes 0121 A and the metallic direction of B. The effect is too

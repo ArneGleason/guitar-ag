@@ -29,13 +29,13 @@
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
   "lastTask": "Plan 0122 side-mode amount and settling beats",
-  "status": "Waiting for listening impressions. Production unchanged. Commit field identifies the verified 0121 baseline.",
-  "updatedAt": "2026-12-12T20:42:00-05:00",
+  "status": "Clean explorer tone selected. Production unchanged. Commit field identifies the verified 0122 listening build.",
+  "updatedAt": "2026-12-12T20:45:00-05:00",
   "lastHandoff": ".agent/handoffs/20261212-codex-plan0122-settling.md",
   "branch": "codex/0111-string-physics",
-  "commit": "5e1e360e55e6c3c6ce68bfaf1f6b9ce517b158de",
+  "commit": "04606a31b44fbe02c7f87e0aac7df1d8e0f6087a",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "C opens at 50% with Settling. Compare Original, Slow and Settling on a sustained fret. Original A and B retained. Former C is D."
+    "summary": "Arne chose C at 50% with Original beat speed. Preserve this tone for comparisons on a moving string. No more single-note ratings needed."
   }
 }

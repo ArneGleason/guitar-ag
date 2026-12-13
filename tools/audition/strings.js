@@ -4,7 +4,7 @@ const stringNames={40:'Low E',45:'A',50:'D',55:'G',59:'B',64:'High E'}
 const pitchName=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1)
 const stringVersions=['current','split','tuned','flexible','bare','real']
 const beatNames={original:'Original',slow:'Slow',settle:'Settling'}
-let sideAmount=50,beatSpeed='settle'
+let sideAmount=50,beatSpeed='original'
 const tunedName=()=>sideAmount+'% · '+beatNames[beatSpeed]
 const tunedClip=()=>sideAmount===100&&beatSpeed==='original'?'split':sideAmount+'-'+beatSpeed
 const observations=new Map()

@@ -9,7 +9,7 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 ### Added
 
 - Added independent side-mode amount and beat speed controls to the
-  string explorer. C opens at 50% with a settling beat. The old C is D.
+  string explorer. C opens at 50% with Original beat speed. The old C is D.
 - Added a clean DI string explorer with three pitches per string, the
   same pitches across strings, independent resonance and stiffness
   comparisons, and two original open-E references.
