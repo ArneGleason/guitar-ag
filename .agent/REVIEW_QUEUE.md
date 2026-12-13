@@ -4,6 +4,13 @@ Use this file to give reviewers a focused starting point. Add known risks, open 
 
 ## Next Review
 
+Start with the [Gen 2 checkpoint](handoffs/20261212-codex-gen2-checkpoint.md).
+The open question is what makes the clean DI sound synthetic across
+phrases. No winner has been chosen between Original, Fresh and Continuous.
+Preserve the UI and the current listening baseline.
+
+## Earlier reference work
+
 Suggested focus:
 
 - Review Plan 0104's onset selection and aggregate measurements against the

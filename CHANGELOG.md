@@ -8,6 +8,8 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Recorded the Gen 2 listening checkpoint, restart instructions and
+  unresolved guitar realism questions after Plan 0129.
 - Added Fresh and Continuous string synthesis to the Gen 2 preview,
   independent stroke strengths, intonation, fret pressure and forced
   legato. Second Touch and Hammer & Pull bring the catalog to 33 loops.

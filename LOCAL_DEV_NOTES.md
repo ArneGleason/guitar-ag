@@ -21,6 +21,16 @@ This is the Studio Pattern local workflow memory for Guitar AG. Keep commands, s
 
 Machine handles are assigned by the human owner. Do not treat OS hostname, username, serial number, or network name as canonical unless the human explicitly maps it here.
 
+## Gen 2 control room
+
+Use the tip of `codex/0111-string-physics` for the Gen 2 checkpoint.
+On Windows open `Gen2.cmd`. Other platforms can open
+`dist/Guitar-AG-Gen2.html` directly. The old audition server and the
+String Physics page are separate. On a fresh checkout run
+`python tools/audition/build_controls.py` with NumPy first. Generated
+audio and HTML stay local. The control preview needs no VST3 build.
+See the [listening guide](tools/audition/README.md).
+
 ## Windows performance audition
 
 Double-click `Audition.cmd` from the checkout. Requires Node 22+ on PATH

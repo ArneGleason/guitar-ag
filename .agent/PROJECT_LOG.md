@@ -4,6 +4,9 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Paused after 0129. Arne likes the compact Gen 2 interface. The sound
+  still falls well short of a convincing electric guitar. See the
+  [listening checkpoint](handoffs/20261212-codex-gen2-checkpoint.md).
 - Plan 0129 adds an optional browser contact solver, setup controls,
   separate down/up strengths and forced legato. Listen for repeated
   attacks, stopping and finger transitions. Existing VST3 unchanged.

@@ -2,6 +2,15 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - Listening after 0129
+
+Arne likes the Gen 2 interface. The instrument still sounds too synthetic.
+Earlier impressions included an FM-like quality, chirpy or plinky attacks
+and mechanical starts and stops. No specific cause or preferred solver
+has been established. Keep the question of guitar identity separate from
+taste in tone, intonation or side modes. Use phrases and real clean DI
+comparisons to check recognition before optimizing isolated notes.
+
 ## 2026-12-12 - 0124 side modes in a phrase
 
 Arne preferred 9–10% to bypass on Glass Harbour. Higher amounts became
