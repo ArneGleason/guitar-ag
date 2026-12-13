@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0119 tone preference and repeated strokes",
-  "status": "Await tone scores. Production unchanged. Commit field identifies the verified 0118 baseline.",
-  "updatedAt": "2026-12-12T20:15:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0119-taste.md",
+  "lastTask": "Plan 0120 midpoint placement and per-note replay",
+  "status": "Await 12 blind tone scores. Production unchanged. Commit field identifies the verified 0119 baseline.",
+  "updatedAt": "2026-12-12T20:22:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0120-midpoint.md",
   "branch": "codex/0111-string-physics",
-  "commit": "44159669eb8471ce092212285e383bb79172537b",
+  "commit": "be85363d1af999d02a2f7c6f4e8c7cb51e725948",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "16 repeated-note phrases use the four 0118 tones. Rate preference from 1 to 10. The original single-note run has separate scores. Await Arne's listening."
+    "summary": "Both single moves averaged 6.5 in 0119. Compare with the physical midpoint. Keep an eye on F#4, which never exceeded 5."
   }
 }

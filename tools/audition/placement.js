@@ -7,12 +7,12 @@ function shuffled(items){
   }
   return result
 }
-function makeRun(bank){
+function makeRun(bank,conditions){
   const notes=shuffled(Object.keys(bank))
   if(!notes.length)return []
   // Balance both halves by condition, including the recording controls.
   const halves=[[],[]]
-  shuffled(Object.keys(bank[notes[0]])).forEach((source,j)=>{
+  shuffled(conditions??Object.keys(bank[notes[0]])).forEach((source,j)=>{
     notes.forEach((note,i)=>halves[(i+j)%2].push({
       note,source,vote:'',comment:'',followup:'',heard:new Set(),mode:''
     }))
@@ -28,17 +28,22 @@ function makeRun(bank){
   }
   return run
 }
-const runs={phrase:makeRun(toneBank),single:makeRun(placementBank)}
+const controls=['Pick closer','Pickup closer']
+const runs={
+  balance:makeRun(toneBank,[...controls,'Midpoint']),
+  phrase:makeRun(toneBank,[...controls,'Original','Both closer']),
+  single:makeRun(placementBank)
+}
 const answers=Array.from({length:10},(_,i)=>i+1)
-const saved={phrase:{cursor:0,finished:false},single:{cursor:0,finished:false}}
-let setName='phrase',runList=runs.phrase,steps=[]
+const saved=Object.fromEntries(Object.keys(runs).map(name=>[name,{cursor:0,finished:false}]))
+let setName='balance',runList=runs.balance,steps=[]
 let cursor=0,finished=false,soloGeneration=0,soloAudio=null
 const activeClip=()=>runList[cursor]
 const promptText=$('soloPrompt').textContent
 function switchSet(name){
   stopSolo()
   saved[setName]={cursor,finished}
-  setName=runs[name]?.length?name:'phrase'
+  setName=runs[name]?.length?name:'balance'
   $('soloSet').value=setName
   runList=runs[setName]
   cursor=saved[setName].cursor
@@ -50,10 +55,12 @@ function switchSet(name){
     $('steps').append(b)
     return b
   })
-  $('preview').hidden=setName!=='phrase'
-  $('setHint').textContent=setName==='phrase'?
-    'Five strokes on one ringing string. Listen for the tone you’d want to play.':
-    'The original 0118 clips in a fresh order. These scores are kept separate from the phrases.'
+  $('preview').hidden=setName==='single'
+  $('setHint').textContent={
+    balance:'Three tones on four notes. Same five strokes each time. Score the sound you’d want to play.',
+    phrase:'The four 0119 tones in a fresh order. Each set keeps its own scores.',
+    single:'The original 0118 clips in a fresh order. These scores are kept separate from the phrases.'
+  }[setName]
   $('soloStatus').textContent=''
   $('results').hidden=!finished
   if(finished)showRankings()
@@ -101,7 +108,7 @@ async function playSolo(preview=false){
   try{
     await ctx.resume()
     if(token!==soloGeneration)return
-    const bank=setName==='phrase'?toneBank:placementBank
+    const bank=setName==='single'?placementBank:toneBank
     let buffer=await decodedBuffer(bank,clip.note,clip.source,mode==='compressed'?1:0)
     if(token!==soloGeneration)return
     if(preview){
@@ -168,7 +175,8 @@ function rankings(list){
 }
 function showRankings(){
   $('scores').replaceChildren()
-  for(const {source,average,best,index} of rankings(runList)){
+  const ranked=rankings(runList)
+  for(const {source,average,best,index} of ranked){
     const row=document.createElement('tr')
     for(const value of [source,average.toFixed(2),best+'/10']){
       const cell=document.createElement('td')
@@ -183,6 +191,32 @@ function showRankings(){
     row.append(cell)
     $('scores').append(row)
   }
+  // Keep the pitch-by-pitch split visible when equal averages hide different favourites.
+  $('byNote').replaceChildren()
+  const head=document.createElement('tr')
+  const notes=Object.keys(setName==='single'?placementBank:toneBank)
+  for(const label of ['Tone',...notes.map(note=>note.split(' ')[0])]){
+    const th=document.createElement('th')
+    th.textContent=label
+    head.append(th)
+  }
+  $('byNote').append(head)
+  for(const {source} of ranked){
+    const row=document.createElement('tr'),label=document.createElement('th')
+    label.textContent=source
+    row.append(label)
+    for(const note of notes){
+      const i=runList.findIndex(c=>c.note===note&&c.source===source)
+      const cell=document.createElement('td'),button=document.createElement('button')
+      button.textContent=runList[i].vote
+      button.setAttribute('aria-label','Replay '+note+' · '+source+' · '+runList[i].vote+' out of 10')
+      button.onclick=()=>goTo(i)
+      cell.append(button)
+      row.append(cell)
+    }
+    $('byNote').append(row)
+  }
+  $('balanceInfo').hidden=setName!=='balance'
 }
 $('finish').onclick=()=>{
   if(finished||!runList.every(c=>c.vote))return
@@ -233,8 +267,8 @@ function soloKey(e){
   if(e.key==='ArrowLeft'){e.preventDefault();goTo(cursor-1)}
 }
 if(runList.length){
-  $('soloSet').options[1].disabled=!runs.single.length
-  switchSet('phrase')
+  $('soloSet').options[2].disabled=!runs.single.length
+  switchSet('balance')
   $('backSolo').hidden=false
   $('backSolo').onclick()
 }

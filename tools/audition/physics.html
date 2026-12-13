@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guitar AG · Tone preference · 0119</title>
+<title>Guitar AG · Tone preference · 0120</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#eef2f5;--muted:#acb5c2;--line:#333941;--track:#70dfb4}
@@ -98,6 +98,10 @@ summary{cursor:pointer}
 #solo .hint{margin-top:9px}
 #soloVotes button:disabled{cursor:default}
 #scores button{padding:4px 9px}
+#byNote button{padding:6px;min-width:36px;font-variant-numeric:tabular-nums}
+#byNote button:hover{color:#70dfb4;border-color:#70dfb4}
+#results{overflow-x:auto}
+@media(max-width:520px){#results th,#results td{padding:5px 2px;font-size:13px}}
 #soloVotes button[aria-pressed=true]{color:#70dfb4;border-color:#70dfb4;background:#1d322d}
 #soloNote{margin:6px 0 16px}
 #soloStatus{color:#efb46d;font-size:14px}
@@ -110,9 +114,9 @@ summary{cursor:pointer}
 <header><div class="row brand"><svg width="34" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M4 16v4M10 10v16M16 4v28M22 9v18M28 14v8M34 17v2"/></svg>Guitar AG <span>/ String Physics</span></div>
 <div class="row"><span class="meta">Clean DI · 44.1 kHz · Mono</span><a id="back" href="Guitar-AG-Audition.html">Performance audition ↗</a></div></header>
 <main id="solo" hidden>
-<div class="title"><div><p class="eyebrow">Blind listening · 0119</p><h1>Tone preference</h1></div>
+<div class="title"><div><p class="eyebrow">Blind listening · 0120</p><h1>Tone preference</h1></div>
 <button id="openGroups">Earlier tests →</button></div>
-<div class="row spread"><select id="soloSet" aria-label="Listening set"><option value="phrase">Repeated notes · 16 phrases</option><option value="single">0118 · 20 single notes</option></select>
+<div class="row spread"><select id="soloSet" aria-label="Listening set"><option value="balance">0120 · 12 phrases</option><option value="phrase">0119 · 16 phrases</option><option value="single">0118 · 20 single notes</option></select>
 <label class="row">Volume <input id="soloVolume" type="range" min="0" max="100" value="55"></label></div>
 <p class="hint" id="setHint"></p>
 <div class="panel" style="margin-top:18px">
@@ -134,7 +138,10 @@ summary{cursor:pointer}
 <div class="row spread"><button id="soloCopy">Copy all listening notes</button><button id="finish" disabled>Reveal results</button></div>
 <p class="hint">Reveal locks this set’s scores and ranks the tones. Copy at any point to save scores and source names before refreshing.</p>
 <section id="results" hidden><h2>Your tone rankings</h2><table><thead><tr><th>Tone</th><th>Average</th><th>Top score</th><th>Replay</th></tr></thead><tbody id="scores"></tbody></table>
-<p>Closer means toward the bridge. Replay the top clip for each tone or select any bar above to review your notes.</p></section>
+<h2>Scores by note</h2>
+<p>Click any score to replay that phrase or note. Closer means toward the bridge.</p>
+<table aria-label="Scores by note"><tbody id="byNote"></tbody></table>
+<p id="balanceInfo">Midpoint puts both the pick and the pickup halfway between the two settings from 0119.</p></section>
 </main>
 <main id="blind">
 <button id="backSolo" style="margin-top:16px" hidden>← Tone preference</button>
@@ -516,7 +523,7 @@ for(const v of document.querySelectorAll('.vote button'))v.onclick=()=>{
   votes()
 }
 async function copyNotes(button,status){
-  const report=['Guitar AG · 0119', ...soloReport(), ...blindReport()]
+  const report=['Guitar AG · 0120', ...soloReport(), ...blindReport()]
   for(const [id,v] of Object.entries(record)){
     if(!v.vote&&!v.note)continue
     const [a,b]=v.ids

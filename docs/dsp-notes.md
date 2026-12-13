@@ -4,6 +4,15 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0120 intermediate placement
+
+The pick and pickup positions for the two preferred 0119 tones were
+(7%, 19%) and (14%, 6%) of open scale from the bridge. Render a third
+tone at (10.5%, 12.5%) through the unchanged five-stroke solver. This
+midpoint is in physical distance. Its timbre and preference score may
+lie outside the interval between the controls. The two control renders
+are shared with 0119. The previous single-note bank remains independent.
+
 ## 2026-12-12 - Plan 0119 repeated strokes
 
 For each fretted setup in 0118, play five alternating strokes at 0, 250,

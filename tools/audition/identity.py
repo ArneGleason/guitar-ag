@@ -35,6 +35,12 @@ POSITIONS = {
     'Pickup closer': (.14, .06),
     'Both closer': (.07, .06),
 }
+# Reuse the exact 0119 controls. Interpolate physical distances only.
+TONE_POSITIONS = {
+    **POSITIONS,
+    'Midpoint': tuple((a+b)/2 for a,b in zip(POSITIONS['Pick closer'],
+                                              POSITIONS['Pickup closer'])),
+}
 
 
 def reference(path, onset, hz):
@@ -145,7 +151,7 @@ def tone_trials(encode):
     for title, _, midi, fret in PLACEMENT:
         string, length = fretted(midi, fret)
         result[title] = {}
-        for name, (pick, pickup) in POSITIONS.items():
+        for name, (pick, pickup) in TONE_POSITIONS.items():
             dry = normalize(repick(string, length, pick, pickup))
             pair = [dry, normalize(compress(dry))]
             for x in pair:

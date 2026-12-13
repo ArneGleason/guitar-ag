@@ -2,6 +2,22 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - 0119 dry phrase scores
+
+| Placement | D3 | F3 | B3 | F#4 | Mean |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pick closer | 7 | 7 | 7 | 5 | 6.50 |
+| Pickup closer | 8 | 6 | 7 | 5 | 6.50 |
+| Original | 6 | 5 | 6 | 5 | 5.50 |
+| Both closer | 5 | 4 | 5 | 3 | 4.25 |
+
+Arne's highest individual rating was 8 for D3 with the pickup closer.
+The two leading placements tied on B3 and F#4 and traded places by one
+point on D3 and F3. Moving both all the way toward the bridge ranked
+last on all four notes. F#4 never exceeded 5. Pitch, string and fret
+vary together, so these ratings cannot identify which explains that gap.
+Use the two joint leaders as repeat controls before choosing a default.
+
 ## 2026-12-12 - Preference after repeated one-shots
 
 Arne found the isolated 0118 plucks broadly plausible. After repeated

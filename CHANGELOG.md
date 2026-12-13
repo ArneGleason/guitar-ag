@@ -8,6 +8,8 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added a 12-phrase listening set comparing the two preferred 0119
+  placements with their physical midpoint. Replay any note from its score.
 - Added 1–10 tone preference ratings, ranked playback and a separate
   repeated-note set. The offline solver carries both vibration axes
   into each new pick contact. The original single-note clips are unchanged.

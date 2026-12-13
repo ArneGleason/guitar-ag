@@ -9,7 +9,7 @@ import numpy as np
 from build_physics import DIST, TAKES, rms
 from physics import HIGH, LOW, LENGTH, NECK, RATE, SAMPLES, energy_drag, free_motion, model, system
 from pick import GESTURE, PHRASE_SAMPLES, Stroke, contact, pluck, repick
-from identity import COUNT, FRETTED, PLACEMENT, POSITIONS, fretted
+from identity import COUNT, FRETTED, PLACEMENT, POSITIONS, TONE_POSITIONS, fretted
 
 
 class PhysicsTests(unittest.TestCase):
@@ -44,10 +44,11 @@ class PhysicsTests(unittest.TestCase):
         page = (DIST/'Guitar-AG-Physics.html').read_text(encoding='utf8')
         trials = json.loads(page.split('const toneBank=',1)[1].splitlines()[0])
         self.assertEqual(set(trials), {item[0] for item in PLACEMENT})
+        np.testing.assert_allclose(TONE_POSITIONS['Midpoint'], (.105,.125))
         levels = []
         for group in trials.values():
-            self.assertEqual(set(group),set(POSITIONS))
-            self.assertEqual(len({clip for pair in group.values() for clip in pair}),8)
+            self.assertEqual(set(group),set(TONE_POSITIONS))
+            self.assertEqual(len({clip for pair in group.values() for clip in pair}),10)
             for pair in group.values():
                 for clip in pair:
                     with wave.open(io.BytesIO(base64.b64decode(clip))) as w:
