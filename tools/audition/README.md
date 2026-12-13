@@ -17,9 +17,9 @@ when browser storage is available. Tempo counts quarter notes.
 
 | Group | Demos | Try first |
 | --- | ---: | --- |
-| Picking | 5 | Porch Light for an alternating thumb under a melody |
+| Picking | 6 | Second Touch for repeated notes and a fretted unison |
 | Strumming | 5 | Open Road for a full brush alternating with lighter upstrokes |
-| Solos | 6 | Blue Hour with Soulful blues for bends and a held cue |
+| Solos | 7 | Hammer & Pull for a fretting-hand comparison |
 | Rock | 5 | Breaker for low E chugs between power chords |
 | Funk & soul | 5 | Pocket Change for syncopated ninth chords |
 | Angular prog | 5 | Split Prism for 7/8 or Fault Line for tritones in 11/8 |
@@ -27,6 +27,29 @@ when browser storage is available. Tempo counts quarter notes.
 In the rhythm groups, player styles change accents and note lengths.
 The solo group uses the lead interpreter. Click the strip to start at
 a bar, or a beat in the short two-bar solos.
+
+### Picking and fretting
+
+**Second Touch** switches the active slot to Written and Continuous.
+Start with Intonation and Fret pressure at zero. Compare Fresh with
+Continuous during the first bar. The former starts every pick from
+rest. The latter keeps the string moving between adjacent strokes.
+Listen to the stops in bar two and raise Fret pressure in bar four
+to hear the fretted E against an open E.
+
+Try **Down** at 100% and **Up** at 70%. Both range from 0 to 150%.
+Fresh and Continuous change contact with the string. Original scales
+stroke levels on the existing renders. On Glass Harbour, switch away
+from Original to enable pitch offsets. Intonation changes the saddle
+offset by string. Pressure raises fretted pitches. Both spare open notes.
+
+**Hammer & Pull** starts Written and Continuous with Forced legato on.
+Toggle Forced legato while it loops to compare 5 picked starts against
+21. Connected single notes on the same string up to five frets apart
+can join. Repeats, chords, rests, bends and string changes keep their
+attacks. A style that shortens notes may break the connection. The
+player row reports the resulting counts. Both shortcuts retain the
+current tone and hand sliders. Double-click a hand slider to reset it.
 
 Choose **Try blues lead** under the waveform. It starts **Hold the bend**
 with **Soulful blues**. Compare **Written** in the Player style menu.

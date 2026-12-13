@@ -4,6 +4,9 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0129 adds an optional browser contact solver, setup controls,
+  separate down/up strengths and forced legato. Listen for repeated
+  attacks, stopping and finger transitions. Existing VST3 unchanged.
 - Plan 0128 expands Gen 2 to 31 demos in six groups, with individual
   meters, fixed mix trims and recall of the last demo in each group.
 - Plan 0127 brings the shared lead interpreter into the Gen 2 preview.

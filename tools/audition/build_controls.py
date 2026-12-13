@@ -69,6 +69,32 @@ def render_bank():
                 events=events, bank=bank)
 
 
+def harbour_score():
+    """Expose the same grips and stroke directions to the browser solver."""
+    events, directions = [], [[] for _ in TUNING]
+    last = [None]*6
+    for bar, (_,shape,pattern) in enumerate(SCORE):
+        for tick,sweep,v in pattern:
+            route = str(sweep)
+            up = route[0]<route[-1] if len(route)>1 else tick%4>=2
+            start = bar*16+tick
+            for order,s in enumerate(route):
+                i = 6-int(s)
+                grip = 'x02220' if bar==7 and tick>=8 else shape
+                pitch = TUNING[i]+int(grip[i])
+                directions[i].append(up)
+                if last[i]:
+                    last[i]['end'] = min(last[i]['end'],start)
+                end = (bar+1)*16
+                if bar==7 and tick<8 and i==4:
+                    end = bar*16+8
+                event = dict(start=start,end=end,v=v,index=i,pitch=pitch,up=up,
+                             order=order,count=len(route),curve=[],bend=0)
+                events.append(event)
+                last[i] = event
+    return events,directions
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reuse',action='store_true',help='Reuse local stems for UI edits')
@@ -80,10 +106,11 @@ def main():
         LEADS.write_text(json.dumps(lead_bank(),separators=(',',':')),encoding='utf8')
     page = (HERE/'controls.html').read_text(encoding='utf8')
     for key,file in [('STYLE','controls.css'),('MODEL','controls-model.js'),('UI','controls.js'),
-                     ('CATALOG','catalog.js')]:
+                     ('CATALOG','catalog.js'),('CONTACT','contact.js')]:
         page = page.replace('/*'+key+'*/',(HERE/file).read_text(encoding='utf8'))
     interpreter = (HERE/'performance.mjs').read_text(encoding='utf8').replace('export ','')
     page = page.replace('/*INTERPRETER*/',interpreter)
+    page = page.replace('/*HARBOUR*/[]',json.dumps(harbour_score(),separators=(',',':')))
     page = page.replace('/*LEADS*/{}',LEADS.read_text(encoding='utf8'))
     page = page.replace('/*BANK*/{}',CACHE.read_text(encoding='utf8'))
     target = DIST/'Guitar-AG-Gen2.html'

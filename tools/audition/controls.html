@@ -35,6 +35,21 @@
 </div>
 <div class="row playerHint"><span id="gesture" aria-live="polite"></span><button id="demo">▶ Try blues lead</button></div>
 </section>
+<section id="hands">
+<div class="playerRow">
+<label for="motion">Strings</label>
+<select id="motion"><option>Original</option><option>Fresh</option><option>Continuous</option></select>
+<div class="playerSlider"><label for="down">Down</label><input type="range" id="down" min="0" max="150"><output for="down" id="downValue"></output></div>
+<div class="playerSlider"><label for="up">Up</label><input type="range" id="up" min="0" max="150"><output for="up" id="upValue"></output></div>
+<button id="legato" title="Use continuous strings and play connected changes on one string with the fretting hand">Forced legato</button>
+</div>
+<div class="playerRow">
+<button id="tryHands">▶ Second Touch</button>
+<button id="tryLegato">▶ Hammer &amp; Pull</button>
+<div class="playerSlider"><label for="intonation">Intonation</label><input type="range" id="intonation" min="0" max="100"><output for="intonation" id="intonationValue"></output></div>
+<div class="playerSlider"><label for="pressure">Fret pressure</label><input type="range" id="pressure" min="0" max="100"><output for="pressure" id="pressureValue"></output></div>
+</div>
+</section>
 <div id="macros"></div>
 <section id="fine">
 <div class="fineHead"><strong id="sectionName"></strong><span id="description"></span><button id="clear" title="Return this section to its macro values">Clear tweaks</button></div>
@@ -55,17 +70,21 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Save preset</button></div>
 </form></dialog>
 <dialog id="guide"><h2>Guitar AG · Gen 2</h2>
+<p>Original uses the previous renders. Fresh solves each pick from rest. Continuous lets a new stroke meet the same moving string. Both new modes simulate contact and finger damping. Double-click any hand slider to reset.</p>
+<p>Down and Up set stroke strength independently. In Original they scale volume. Intonation offsets the saddles and Fret pressure sharpens fretted notes. Open strings stay unchanged. Glass Harbour needs Fresh or Continuous for pitch offsets.</p>
+<p>Second Touch starts Continuous with repeated notes and a unison. Hammer &amp; Pull turns on Forced legato. Both shortcuts select Written in the current slot. Toggle Forced legato to compare on Continuous. Connected single notes up to five frets apart on the same string use the fretting hand. Rests, bends, repeated notes and string changes get new attacks.</p>
 <p>Choose a Group, then a Demo beside Play. Each group remembers your last selection. Switch demos during playback to start a new loop with the same settings. Click the strip to jump to a bar, or a beat in a two-bar solo. Tempo counts quarter notes.</p>
 <p>Try blues lead switches to Hold the bend with Soulful blues. Choose Written to compare the same notes. The amber line traces performed pitch over the gray written notes.</p>
 <p>Player style interprets the notes. Expression shapes vibrato, phrasing and attack. In Hold the bend, Soulful blues at 60% Freedom or more can hold the bend through a quiet cue. One bent string preserves the written bend in every style. Feel adjusts timing and touch independently.</p>
 <p>Start with a preset. Drag a dial up or down, or use its arrow keys. Hold Shift for fine movement. Double-click a dial to return it to its starting value.</p>
 <p>Open a dial’s detail panel to refine its settings. An amber dot marks a manual offset that follows the dial. Double-click a fine slider to remove its offset. Clear tweaks resets just the selected group.</p>
 <p>Copy A to B, change B, then switch between them as the loop plays. Undo restores the last edit, including a preset change. Space starts or stops playback. Click a chord to jump to its bar.</p>
-<p>This preview uses rendered Gen 2 strings. The lead examples apply pitch curves to individual plucks. Glass Harbour keeps its ringing chord pitches and varies accents or decay. The full MIDI and MPE engine is in development.</p>
+<p>This browser preview renders loops before playback. The full MIDI and MPE engine is in development.</p>
 <button id="closeGuide" class="primary">Close</button></dialog>
 <script id="workerModel" type="text/plain">
 /*INTERPRETER*/
 /*CATALOG*/
+/*CONTACT*/
 /*MODEL*/
 let bank
 self.onmessage=({data})=>{
@@ -77,8 +96,10 @@ self.onmessage=({data})=>{
 <script>
 const audioData=/*BANK*/{}
 audioData.leads=/*LEADS*/{}
+;[audioData.harbour,audioData.directions]=/*HARBOUR*/[]
 /*INTERPRETER*/
 /*CATALOG*/
+/*CONTACT*/
 /*MODEL*/
 /*UI*/
 </script>

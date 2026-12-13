@@ -28,7 +28,8 @@ function arrangement(group,name,bpm,meter,hint,bars){
             if(last[index].start>=start)throw Error('Stroke order in '+name)
             last[index].end=Math.min(last[index].end,start)
           }
-          const event={start,end:start+gate,index,pitch:tuning[index]+fret,
+          const up=strings.length>1?strings[0]<strings.at(-1):tick%4>=2
+          const event={start,end:start+gate,index,pitch:tuning[index]+fret,up,
             v,order,count:strings.length,curve:[],bend:0}
           last[index]=event
           events.push(event)
@@ -188,11 +189,25 @@ arrangement(prog,'Iron Orchard',148,'13/8','An angular bass riff breaks into wid
     [power[b],[[6,65,108,2],[8,6,78,1],[10,5,90,2]]],
     [power[c],[[12,654,112,3],[16,6,89,2]]],
     [power[d],[[18,654,110,5],[24,65,93,2]]]]))
+// Same B string, same fret and velocity, then stops and ringing pairs.
+// The open high E in the final chord forms a unison with fret 5 on B.
+arrangement(picking,'Second Touch',96,'4/4','Repeated B string, finger stops, then a unison with open E',[
+  [['xxxx5x',eighths([2,2,2,2,2,2,2,2],[91])]],
+  [['xxxx5x',[[0,2,91,2],[4,2,91,1],[6,2,91,2],[10,2,91,6]]]],
+  [['xxx45x',[[0,32,95],[4,2,85],[6,23,95],[10,2,85],[12,32,95]]]],
+  [['xxx450',[[0,321,94],[6,2,90],[8,321,98]]]]
+])
+solo('Hammer & Pull',108,'Connected notes on B and high E, separated by rests',
+  [[0,64,2,100],[2,66,2,90],[4,68,2,95],[6,66,2,85],[8,64,5,100],
+   [16,69,2,103],[18,71,2,93],[20,72,2,99],[22,71,2,87],[24,69,6,95]],
+  [[0,72,2,101],[2,71,2,93],[4,69,4,100],[8,68,2,100],[10,66,2,83],[12,64,3,96],
+   [16,64,2,102],[18,66,2,91],[20,68,2,95],[22,66,2,84],[24,64,7,98]])
 const passages=[...catalog.keys()]
 
 // Fixed mix trims measured on the neutral Written patch (~0.095 RMS).
 // Keep the same trim during edits and A/B, preserving dynamics.
 const demoTrim={
+  'Glass Harbour':.46,'Second Touch':.69,'Hammer & Pull':.8,
   'Porch Light':.54,'Saltwater':.68,'Needlework':.51,'Paper Lanterns':.61,
   'Open Road':.39,'Last Waltz':.51,'Half a Beat':.69,'Turning Tide':.43,'Loose Ends':.38,
   'Blue Hour':.88,'High Wire':.71,'Fast Exit':.77,

@@ -8,6 +8,9 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added Fresh and Continuous string synthesis to the Gen 2 preview,
+  independent stroke strengths, intonation, fret pressure and forced
+  legato. Second Touch and Hammer & Pull bring the catalog to 33 loops.
 - Added 27 original loops and Group and Demo menus to the Gen 2
   preview. All 31 demos share the existing sound and player controls.
 - Added player styles, Expression, Freedom and three lead passages to

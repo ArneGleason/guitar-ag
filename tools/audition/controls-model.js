@@ -27,8 +27,9 @@ const bound=(x,min,max)=>Math.min(max,Math.max(min,x))
 const copy=x=>JSON.parse(JSON.stringify(x))
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const playerDefaults={style:0,expression:75,freedom:75}
-function performanceNotes(p,name){
-  const {events,sentences,bpm}=catalog.get(name)
+const stringDefaults={motion:0,intonation:0,pressure:0,down:100,up:100,legato:false}
+function performanceNotes(p,name,harbour){
+  const {events=harbour,sentences,bpm}=catalog.get(name)
   if(events){
     // Keep chord voicings fixed. Shape accents and note gates only.
     return events.map(n=>{
@@ -46,7 +47,7 @@ function performanceNotes(p,name){
   })
 }
 function patch([name,macros,depth,pickup]){
-  return {name,macros:macros.slice(),depth,pickup,bypass:false,...playerDefaults,
+  return {name,macros:macros.slice(),depth,pickup,bypass:false,...playerDefaults,...stringDefaults,
     trims:controls.map(c=>c.fields.map(()=>0))}
 }
 function base(p,k,i){
@@ -64,7 +65,9 @@ function adjust(p,k,i,value){
 function valid(p){
   return p && typeof p.name==='string' && p.name.length<=40 &&
     Number.isInteger(p.style) && p.style>=0 && p.style<4 &&
-    [p.expression,p.freedom].every(v=>Number.isInteger(v)&&v>=0&&v<=100) &&
+    [0,1,2].includes(p.motion) && typeof p.legato==='boolean' && (!p.legato||p.motion===2) &&
+    [p.down,p.up].every(v=>Number.isInteger(v)&&v>=0&&v<=150) &&
+    [p.expression,p.freedom,p.intonation,p.pressure].every(v=>Number.isInteger(v)&&v>=0&&v<=100) &&
     Number.isInteger(p.pickup) && p.pickup>=0 && p.pickup<=2 &&
     typeof p.bypass==='boolean' && Number.isInteger(p.depth) && p.depth>=0 && p.depth<=100 &&
     Array.isArray(p.macros) && p.macros.length===4 && p.macros.every(v=>Number.isInteger(v)&&v>=0&&v<=100) &&
@@ -85,20 +88,21 @@ function stem(data,i,n){
 // Build an event list in loop coordinates. Variation is repeatable across A/B.
 function gestures(data,p,n){
   const [timing,strum,late,scatter]=p.trims[3].map((_,i)=>effective(p,3,i))
-  return data.events[n].map(([tick,order,count,velocity])=>{
+  return data.events[n].map(([tick,order,count,velocity],i)=>{
     const seed=(tick+1)*53+n*67
     const start=Math.round(tick*data.frames/128+data.rate*.009*order)
     const delta=Math.round((order*(strum-9)+timing*Math.sin(seed*33)+(tick%4>=2?late:0))*data.rate/1000)
     // Shape the accents of the ringing chord arrangement without
     // imposing a solo pitch curve on a whole chord.
     const accent=p.style===1?(tick%4===2?.17:-.06):p.style===2?(tick%4?-.14:.06):0
-    const level=(1+scatter*.01*Math.sin(seed*71))*(1+accent*p.expression/100)
+    const up=data.directions?.[n][i]??(tick%4>=2)
+    const level=(1+scatter*.01*Math.sin(seed*71))*(1+accent*p.expression/100)*((up?p.up:p.down)/100)
     return {start,delta,level,count,velocity}
   })
 }
 
 function render(data,p,passage=harbourName){
-  if(passage!==harbourName)return renderLead(data,p,passage)
+  if(passage!==harbourName||p.motion)return renderLead(data,p,passage)
   const {rate,frames}=data, ms=rate/1000
   const depth=p.bypass?0:p.depth, lo=Math.floor(depth/25), hi=Math.min(4,lo+1), t=depth/25-lo
   const out=new Float32Array(frames)
@@ -163,42 +167,67 @@ function dryTake(take){
   return take.pcm
 }
 
-function renderLead(data,p,name){
-  const {bpm,ticks,events}=catalog.get(name)
-  const rate=data.rate, step=rate*15/bpm, ms=rate/1000
-  const out=new Float32Array(Math.round(step*ticks))
-  const depth=p.bypass?0:p.depth,lo=Math.floor(depth/25),hi=Math.min(4,lo+1),t=depth/25-lo
-  const [bite,width,brush,contrast]=p.trims[1].map((_,i)=>effective(p,1,i))
-  const [bass,treble,mute,lift]=p.trims[2].map((_,i)=>effective(p,2,i))
+function scheduleNotes(p,name,rate,step,frames,harbour){
+  const {events=harbour}=catalog.get(name), ms=rate/1000
   const [timing,strum,late,scatter]=p.trims[3].map((_,i)=>effective(p,3,i))
-  const notes=performanceNotes(p,name)
+  const notes=performanceNotes(p,name,harbour)
   const last=[]
+  let previous
   for(const n of notes){
-    const index=n.index
-    const seed=(n.start+1)*53+index*67
     if(!events){
       const chord=notes.filter(o=>o.start===n.start)
       n.order=chord.indexOf(n)
       n.count=chord.length
+      n.up=n.start%4>=2
     }
+    // Alternate fast single-note runs. A brush has one authored direction.
+    if(n.count===1&&previous?.count===1&&n.start-previous.start===1)n.up=!previous.up
+    const index=n.index
+    const seed=(n.start+1)*53+index*67
     // Keep each brush in pick order, even with a loose timing setting.
     const clock=events?(n.start+1)*53:seed
     const offset=timing*Math.sin(clock*33)+(n.start%4>=2?late:0)+n.order*(strum-1)
     n.first=Math.max(0,Math.round(step*n.start+ms*offset))
-    n.stop=Math.min(out.length,Math.round(n.first+step*(n.end-n.start)))
-    if(last[index])last[index].stop=Math.min(last[index].stop,n.first)
+    n.stop=Math.min(frames,Math.round(n.first+step*(n.end-n.start)))
+    n.touch=1+scatter*.01*Math.sin(seed*71)
+    n.strength=(n.up?p.up:p.down)/100
+    const old=last[index]
+    if(old){
+      const interval=n.pitch-old.pitch
+      const slur=p.legato&&previous===old&&old.count===1&&n.count===1&&
+        !n.bend&&!old.bend&&interval!==0&&Math.abs(interval)<=5&&old.end===n.start
+      const connected=(old.pitch===n.pitch||slur)&&old.end===n.start&&!old.bend
+      old.stop=connected&&p.motion?n.first:Math.min(old.stop,n.first)
+      if(connected&&p.motion===2){
+        old.ring=true
+        n.carry=true
+        if(slur)n.slur=interval>0?'hammer':'pull'
+      }
+    }
     last[index]=n
+    previous=n
   }
+  return notes
+}
+
+function renderLead(data,p,name){
+  const {bpm,ticks}=catalog.get(name)
+  const rate=data.rate, step=rate*15/bpm, ms=rate/1000
+  const out=new Float32Array(Math.round(step*ticks))
+  const notes=scheduleNotes(p,name,rate,step,out.length,name===harbourName?data.harbour:undefined)
+  if(p.motion)return renderStrings(out,notes,p,name,step,rate,data.leads)
+  const depth=p.bypass?0:p.depth,lo=Math.floor(depth/25),hi=Math.min(4,lo+1),t=depth/25-lo
+  const [bite,width,brush,contrast]=p.trims[1].map((_,i)=>effective(p,1,i))
+  const [bass,treble,mute,lift]=p.trims[2].map((_,i)=>effective(p,2,i))
   for(const n of notes){
     const {index,first:start,stop:end}=n
     const {takes,balance,pitch:root}=data.leads[index].reduce((a,b)=>
       Math.abs(b.pitch-n.pitch)<Math.abs(a.pitch-n.pitch)?b:a)
-    const speed=2**((n.pitch-root)/12)
+    const speed=2**((n.pitch-root)/12)*setupRatio(index,n.pitch-tuning[index],p)
     const a=dryTake(takes[lo]), b=dryTake(takes[hi])
     const ga=takes[lo].peak*(1-t)/32767, gb=takes[hi].peak*t/32767
-    const seed=(n.start+1)*53+index*67
     const gain=.305*(demoTrim[name]??1)*balance[p.pickup]*db(effective(p,0,index)+(n.count>1?brush:0)+
-      (n.v-90)*contrast*.0018)*(n.v/100)*(1+scatter*.01*Math.sin(seed*71))
+      (n.v-90)*contrast*.0018)*(n.v/100)*n.touch*n.strength
     const decay=bass+(treble-bass)*index/5
     const attack=db(bite)-1
     // Integrate each interpreter curve into that note's read position.

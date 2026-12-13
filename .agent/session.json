@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0128 Gen 2 demo catalog",
-  "status": "31 demos in the browser preview. Existing VST3 unchanged. Commit field identifies the verified 0127 baseline.",
-  "updatedAt": "2026-12-12T21:46:50-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0128-catalog.md",
+  "lastTask": "Plan 0129 Gen 2 string contact and forced legato",
+  "status": "Optional browser synthesis. Listening feedback pending. Existing VST3 unchanged. Commit field identifies the verified 0128 baseline.",
+  "updatedAt": "2026-12-12T22:07:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0129-contact.md",
   "branch": "codex/0111-string-physics",
-  "commit": "7475e06b13a6136fee3855e943b808e811c859b7",
+  "commit": "dae180b84b38ad5c26361340d8858f761763193b",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Gen2.cmd opens the preview. Choose Group and Demo to compare 31 passages. Plan 0125 covers the separate real-time engine work."
+    "summary": "Gen2.cmd opens 33 demos. Second Touch compares repeated strikes. Hammer & Pull toggles forced legato on. Plan 0125 covers separate real-time engine work."
   }
 }

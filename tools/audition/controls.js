@@ -16,7 +16,7 @@ for(const {group,name} of catalog.values()){
   if(!groups.has(group))groups.set(group,[])
   groups.get(group).push(name)
 }
-const withPlayer=p=>({...playerDefaults,...p})
+const withPlayer=p=>({...stringDefaults,...playerDefaults,...p})
 try{
   const last=JSON.parse(localStorage.getItem(storageKey))
   if(last){
@@ -231,6 +231,19 @@ $('category').onchange=e=>{
 }
 styles.forEach((s,i)=>$('style').add(new Option(s,i)))
 $('style').onchange=e=>edit(p=>p.style=+e.target.value)
+$('motion').onchange=e=>edit(p=>{
+  p.motion=e.target.selectedIndex
+  if(p.motion!==2)p.legato=false
+})
+$('legato').onclick=()=>edit(p=>{
+  p.legato=!p.legato
+  if(p.legato)p.motion=2
+})
+const handFields=['down','up','intonation','pressure']
+for(const key of handFields){
+  $(key).oninput=e=>edit(p=>p[key]=+e.target.value,key)
+  $(key).ondblclick=()=>edit(p=>p[key]=stringDefaults[key])
+}
 for(const key of ['expression','freedom']){
   $(key).oninput=e=>edit(p=>p[key]=+e.target.value,key)
 }
@@ -246,6 +259,15 @@ function refreshPlayer(p){
   $('passage').value=passage
   $('style').value=String(p.style)
   const harbour=passage===harbourName, lead=passage==='Hold the bend'
+  $('motion').selectedIndex=p.motion
+  pressed('legato',p.legato)
+  for(const key of handFields){
+    const disabled=harbour&&!p.motion&&(key==='intonation'||key==='pressure')
+    $(key).disabled=disabled
+    $(key).parentElement.title=disabled?'Choose Fresh or Continuous for pitch changes on Glass Harbour':'Double-click to reset'
+    setRange($(key),p[key])
+    $(key+'Value').textContent=disabled?'Off':p[key]+'%'
+  }
   const writtenBend=passage==='One bent string'
   const enabled=p.style>0 && !writtenBend
   const free=(lead||passage==='Blue Hour') && p.style===1 && p.expression>0
@@ -266,6 +288,14 @@ function refreshPlayer(p){
     const moves=[notes.length+' attacks',...bends,p.style===1?'Wide vibrato':'Light vibrato']
     if(free)moves.push(notes.some(n=>n.skipped)?'Holding through the soft D4':'Soft D4 picked · Hold at 60% freedom')
     summary=moves.join(' · ')
+  }
+  if(p.legato){
+    const step=audioData.rate*15/demo.bpm
+    const strokes=scheduleNotes(p,passage,audioData.rate,step,Math.round(step*demo.ticks),harbour?audioData.harbour:undefined)
+    const h=strokes.filter(n=>n.slur==='hammer').length
+    const r=strokes.filter(n=>n.slur==='pull').length
+    summary=h+r?(strokes.length-h-r)+' picked · '+h+' hammer-ons · '+r+' pull-offs':
+      'No linked pitch changes on one string · Try Hammer & Pull with Written.'
   }
   $('gesture').textContent=summary
   $('demo').hidden=lead&&p.style===1&&p.expression>0
@@ -327,6 +357,13 @@ function choosePassage(name){
   queueAudio()
 }
 $('passage').onchange=e=>choosePassage(e.target.value)
+function tryHands(legato){
+  choosePassage(legato?'Hammer & Pull':'Second Touch')
+  edit(p=>Object.assign(p,{motion:2,style:0,legato}))
+  play()
+}
+$('tryHands').onclick=()=>tryHands(false)
+$('tryLegato').onclick=()=>tryHands(true)
 $('demo').onclick=()=>{
   choosePassage('Hold the bend')
   edit(p=>Object.assign(p,playerDefaults,{style:1}))
@@ -430,22 +467,39 @@ function sendPatch(){
   queued=false;busy=true
   worker.postMessage({patch:sound(),rev,passage})
 }
+// Keep recent loops for instant comparisons after the first solve.
+const recentAudio=new Map()
+const renderKey=()=>JSON.stringify([passage,sound()])
+function useAudio(next){
+  buffer=next
+  seconds=buffer.duration
+  if(passage===harbourName)waveform(buffer.getChannelData(0))
+  if(playing){
+    switchVoice(voice?null:pendingBar)
+    message('Gen 2 · Playing loop')
+  }else message('Gen 2 · Loop preview')
+}
 function queueAudio(){
   rev++
+  const cached=recentAudio.get(renderKey())
+  if(cached){
+    queued=false
+    useAudio(cached)
+    return
+  }
+  buffer=null
+  if(sound().motion)message('Preparing strings…')
   queued=true
   if(!busy)sendPatch()
 }
 worker.onmessage=({data})=>{
   busy=false
   if(data.rev===rev){
-    if(passage===harbourName)waveform(data.samples)
-    buffer=new AudioBuffer({length:data.samples.length,numberOfChannels:1,sampleRate:audioData.rate})
-    seconds=buffer.duration
-    buffer.copyToChannel(data.samples,0)
-    if(playing){
-      switchVoice(voice?null:pendingBar)
-      message('Gen 2 · Playing loop')
-    }
+    const next=new AudioBuffer({length:data.samples.length,numberOfChannels:1,sampleRate:audioData.rate})
+    next.copyToChannel(data.samples,0)
+    recentAudio.set(renderKey(),next)
+    if(recentAudio.size>6)recentAudio.delete(recentAudio.keys().next().value)
+    useAudio(next)
   }
   if(queued)sendPatch()
 }

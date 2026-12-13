@@ -6,11 +6,65 @@ import {runInNewContext} from 'node:vm'
 const model=readFileSync(new URL('controls-model.js',import.meta.url),'utf8')
 const interpreter=readFileSync(new URL('performance.mjs',import.meta.url),'utf8').replaceAll('export ','')
 const catalog=readFileSync(new URL('catalog.js',import.meta.url),'utf8')
-const api=runInNewContext([interpreter,catalog,model,';({catalog,factory,patch,valid,base,adjust,effective,render,performanceNotes})'].join('\n'),{atob,Uint8Array})
+const contact=readFileSync(new URL('contact.js',import.meta.url),'utf8')
+const api=runInNewContext([interpreter,catalog,contact,model,
+  ';({catalog,factory,patch,valid,base,adjust,effective,render,performanceNotes,scheduleNotes,setupRatio})'
+].join('\n'),{atob,Uint8Array,Math})
 const cache=new URL('../../dist/gen2-stems.json',import.meta.url)
 const bank=existsSync(cache)?JSON.parse(readFileSync(cache,'utf8')):null
 const leadFile=new URL('../../dist/gen2-strings.json',import.meta.url)
 const lead=existsSync(leadFile)?{rate:44100,leads:JSON.parse(readFileSync(leadFile,'utf8'))}:null
+
+test('bridge and pressure only affect fretted notes',()=>{
+  const p=api.patch(api.factory[0])
+  for(let i=0;i<6;i++){
+    assert.equal(api.setupRatio(i,0,{intonation:100,pressure:100}),1)
+    assert.equal(api.setupRatio(i,7,p),1)
+    assert.ok(api.setupRatio(i,7,{...p,pressure:50})>1)
+  }
+  assert.ok(api.setupRatio(0,12,{...p,intonation:100})>1)
+  assert.ok(api.setupRatio(1,12,{...p,intonation:100})<1)
+})
+
+test('forced legato keeps repeated picks, gaps, string crossings and bends',()=>{
+  const p={...api.patch(api.factory[0]),motion:2,legato:true}
+  const schedule=name=>api.scheduleNotes(p,name,44100,44100*15/api.catalog.get(name).bpm,1e7)
+  const run=schedule('Hammer & Pull')
+  assert.equal(run.filter(n=>n.slur==='hammer').length,6)
+  assert.equal(run.filter(n=>n.slur==='pull').length,10)
+  assert.deepEqual(Array.from(run.filter(n=>!n.slur),n=>n.start),[0,16,32,40,48])
+  assert.ok(schedule('One bent string').every(n=>!n.slur))
+  const repeated=schedule('Second Touch')
+  assert.ok(repeated.every(n=>!n.slur))
+  assert.equal(repeated[1].carry,true)
+  assert.ok(!repeated[9].carry)
+  assert.deepEqual(Array.from(repeated.slice(0,4),n=>n.up),[false,true,false,true])
+  assert.ok(api.valid(p))
+  assert.ok(!api.valid({...p,up:151}))
+  assert.ok(!api.valid({...p,motion:0}))
+})
+
+test('contact modes, stroke strength, slurs and independent bends',{skip:!lead},()=>{
+  const p={...api.patch(api.factory[0]),motion:2}
+  const play=(values,name='Second Touch')=>api.render(lead,{...p,...values},name)
+  const continuous=play({}),fresh=play({motion:1}),noUp=play({up:0}),noDown=play({down:0})
+  assert.ok(Math.abs(rms(continuous)-rms(fresh))<.005)
+  assert.ok(rms(continuous,fresh)>.03)
+  assert.equal(rms(continuous.slice(0,12000),noUp.slice(0,12000)),0)
+  assert.equal(rms(noDown.slice(0,12000)),0)
+  assert.ok(rms(noDown.slice(15000,22500))>.02)
+  assert.ok(rms(continuous,noUp)>.02)
+  const slur=play({legato:true},'Hammer & Pull')
+  assert.ok(rms(slur,play({},'Hammer & Pull'))>.03)
+  assert.ok(peakLevel(slur)<.93)
+  const pair=play({legato:true},'One bent string')
+  assert.ok(strength(pair,1,220)>3*strength(pair,1,247))
+  assert.ok(strength(pair,1,370)>3*strength(pair,1,330))
+})
+
+function peakLevel(samples){
+  return samples.reduce((peak,x)=>Math.max(peak,Math.abs(x)),0)
+}
 
 test('catalog covers six groups with legal string assignments and independent scores',()=>{
   const groups=new Map(),scores=new Set()

@@ -4,6 +4,29 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0129 contact study
+
+The Original catalog path reuses isolated strokes except on Glass Harbour.
+Fresh and Continuous synthesize a complete loop in a browser worker using
+the actual fret, two vibration axes, split partials, a diagonal estimate of
+bridge compliance and the coil geometry. Contact steps at four times the
+output rate. Up and down strength set pick travel before slip and speed.
+The muted string loses energy according to each mode's average participation
+under a palm patch. A stop increases modal damping before a short final fade.
+
+Continuous carries displacement and velocity into the next connected
+re-pick. Forced legato projects these onto the new speaking length, limits
+retained energy and adds a finger impulse on a hammer or lateral displacement
+on a pull. The fret transition and fingertip losses are approximations.
+Neither gaps nor the loop seam transfer state. Intonation and pressure use
+the static StringVoice.cpp ratios. They do not simulate changing pressure
+during a hold or controller aftertouch.
+
+Second Touch has fixed comparison trims measured with the default patch.
+For a continuity test use Fresh versus Continuous. Original versus Fresh
+also changes fret geometry, pick physics, bridge approximation and damping.
+The browser experiment does not establish that any change sounds more real.
+
 ## 2026-12-12 - Plan 0128 demo catalog
 
 The browser shares 18 modeled string positions at five side-mode depths
