@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-13 - Full and Economy
+
+Full remains the default. Quality belongs to the machine and is independent
+of presets, A/B slots and MIDI. Apply the choice on the next excitation per
+string. The guide stays at the Full reference. A live comparison is more
+useful than guessing headroom from CPU class. Leave automatic switching out
+until there is evidence from actual host workloads.
+
 ## 2026-12-13 - Six String Theory presets
 
 Keep factory patches immutable. A preset stores the sound, performance

@@ -8,7 +8,17 @@ let active=0,open=-1,playing=false,view,showPreview=true,selected=-1
 const current=()=>slots[active]
 const memory='six-strings.0132'
 const fingers=new Set()
-const livePatch=()=>({...current(),volume:+$('volume').value,touching:fingers.size>0})
+const qualityKey='six-string-theory.quality'
+let economy=false
+try{economy=localStorage.getItem(qualityKey)==='Economy'}catch{}
+$('quality').value=economy?'Economy':'Full'
+const livePatch=()=>({...current(),volume:+$('volume').value,touching:fingers.size>0,economy})
+$('quality').onchange=()=>{
+  economy=$('quality').value==='Economy'
+  try{localStorage.setItem(qualityKey,$('quality').value)}catch{}
+  send({type:'patch',value:{economy}})
+  if(showPreview)preview()
+}
 const panLabel=value=>value===0?'C':(value<0?'L':'R')+Math.abs(value)
 const stereoKeys=['pan','width']
 function remember(){
@@ -39,7 +49,7 @@ function send(m){
   })
 }
 function preview(){
-  const {Instrument}=sixStringModel(),synth=new Instrument(44100,livePatch())
+  const synth=new Instrument(44100,livePatch())
   if(armed)synth.message({type:'cue',direction:armed})
   showStroke(synth.nextStroke(),armed)
   const first=sequence(+$('phrase').value,44100).events[0]
@@ -439,7 +449,7 @@ const macros=[
   ['Side modes','sideModes',0,200,'Amount sets beat depth. Spacing sets beat speed.',[['Amount','sideModes',0,200,1],['Spacing','spacing',10,200,1]]]
 ]
 function home(key){return baseline(current())[key]}
-const {ranges,modValue,mountX}=sixStringModel()
+const {ranges,modValue,mountX,Instrument}=sixStringModel()
 const plateKeys=['substance','size','thickness','spread','coupling','bodyMix']
 const plateLabel=(key,v)=>key==='size'?v.toFixed(1)+' cm':key==='thickness'?v.toFixed(1)+' mm':
   key==='substance'?({0:'Wood',50:'Plastic',100:'Metal'}[v]||Math.round(v)+'%'):Math.round(v)+'%'
@@ -738,6 +748,7 @@ function buildBoard(size){
     rows[i]={track,label,info,mark,lane,dot}
   }
 }
+function put(el,text){if(el.textContent!==text)el.textContent=text}
 function display(){
   const {strings,open:roots,position,running,progress}=view
   const count=strings.filter(a=>a?.held).length
@@ -749,8 +760,8 @@ function display(){
     track.classList.toggle('followed',i===follow)
     const option=$('follow').options[6-i]
     if(option.text!==note(roots[i]))option.text=note(roots[i])
-    label.textContent=note(roots[i])
-    info.textContent=a?note(a.pitch)+' · '+a.fret:'—'
+    put(label,note(roots[i]))
+    put(info,a?note(a.pitch)+' · '+a.fret:'-')
     const hot=a&&!showPreview&&a.age<.15
     const colour=hot?'#ffad60':a?'#87e1ca':'#607072'
     dot.style.left=(50+50*view.pans[i])+'%'
@@ -763,7 +774,7 @@ function display(){
       mark.classList.toggle('hot',hot)
       mark.style.opacity=a.held?'1':String(clamp(a.level*2,0,.45))
       mark.style.left=100*(a.fret+.5)/size+'%'
-      mark.textContent=note(a.pitch)
+      put(mark,note(a.pitch))
     }
   }
   selected=-1
@@ -771,20 +782,20 @@ function display(){
     strings[i].held===strings[selected].held&&strings[i].serial>strings[selected].serial))selected=i
   if(follow>=0)selected=follow
   const a=strings[selected]
-  $('mapping').textContent=showPreview?'PREVIEW':running?'PLAYING':'LIVE'
-  $('lastNote').textContent=a?note(a.pitch)+' → '+note(roots[selected])+' string · fret '+a.fret:follow>=0?note(roots[follow])+' · resting':''
-  $('allocation').textContent=count+' / 6 strings'+(view.dropped?' · '+view.dropped+' unassigned':'')
+  put($('mapping'),showPreview?'PREVIEW':running?'PLAYING':'LIVE')
+  put($('lastNote'),a?note(a.pitch)+' → '+note(roots[selected])+' string · fret '+a.fret:follow>=0?note(roots[follow])+' · resting':'')
+  put($('allocation'),count+' / 6 strings'+(view.dropped?' · '+view.dropped+' unassigned':''))
   const group=view.strum
-  $('caught').textContent=!current().gather?'Direct':showPreview||!group?'Ready':
-    group.count+' key'+(group.count===1?'':'s')+' · '+Number(group.span.toFixed(1))+' ms'
-  $('hand').textContent='Hand position '+position.toFixed(1)+' · Click any fret to play'
-  $('status').textContent=showPreview?'Ready · Press Play to audition':running?'Playing · '+scores[+$('phrase').value][0]:count?'Live input':'Ready'
-  $('bar').textContent='Bar '+(1+Math.floor(progress*scores[+$('phrase').value][2]))
+  put($('caught'),!current().gather?'Direct':showPreview||!group?'Ready':
+    group.count+' key'+(group.count===1?'':'s')+' · '+Number(group.span.toFixed(1))+' ms')
+  put($('hand'),'Hand position '+position.toFixed(1)+' · Click any fret to play')
+  put($('status'),showPreview?'Ready · Press Play to audition':running?'Playing · '+scores[+$('phrase').value][0]:count?'Live input':'Ready')
+  put($('bar'),'Bar '+(1+Math.floor(progress*scores[+$('phrase').value][2])))
   document.querySelector('.progress i').style.width=progress*100+'%'
-  $('scopeTag').textContent=a?note(a.pitch)+' · '+a.attack:'Idle'
+  put($('scopeTag'),a?note(a.pitch)+' · '+a.attack:'Idle')
   $('finger').classList.toggle('engaged',!!a&&(a.contact>.01||a.stopped))
-  $('motionReadout').textContent=a&&a.feed>.01?'Focus '+a.focus.toFixed(1)+'×':''
-  $('dominant').textContent=a&&a.level>.001?'Peak '+(1+a.levels.indexOf(Math.max(...a.levels)))+'×':''
+  put($('motionReadout'),a&&a.feed>.01?'Focus '+a.focus.toFixed(1)+'×':'')
+  put($('dominant'),a&&a.level>.001?'Peak '+(1+a.levels.indexOf(Math.max(...a.levels)))+'×':'')
 }
 function canvas(id){
   const el=$(id),scale=window.devicePixelRatio||1
@@ -798,6 +809,14 @@ function canvas(id){
 }
 let showSides=true,inspect=-1,lastFrame=0,traceSerial=-1
 const drift=new Float64Array(13),sideMotion=new Float64Array(13)
+const motion=new Float64Array(16)
+let waveWidth=0,shapes,lastDraw=0
+function prepareWave(w){
+  if(w===waveWidth)return
+  waveWidth=w
+  shapes=new Float64Array((w+1)*16)
+  for(let i=0;i<=w;i++)for(let k=1;k<=16;k++)shapes[i*16+k-1]=Math.sin(k*i*Math.PI/w)
+}
 $('showSides').onclick=()=>{
   showSides=!showSides
   $('showSides').setAttribute('aria-pressed',showSides)
@@ -830,6 +849,10 @@ function drawPlate(){
   }
 }
 function animate(time){
+  requestAnimationFrame(animate)
+  if($('theory').open||$('library').open||$('saveDialog').open)return
+  if(time-lastDraw<(economy?1000/24:1000/60)-1)return
+  lastDraw=time
   showModValue()
   drawPlate()
   const a=view.strings[selected]
@@ -837,7 +860,7 @@ function animate(time){
   const nextPoint=shownValue('position')/100
   const point=a?.point??nextPoint,x=point*w
   const phase=showPreview?.95:time*.004
-  const dt=showPreview?0:Math.min(.05,(time-lastFrame)/1000)
+  const dt=showPreview?0:Math.min(.1,(time-lastFrame)/1000)
   lastFrame=time
   const strongest=a?Math.max(...a.sides):0
   const paired=strongest>1e-6&&!$('showSides').disabled
@@ -856,12 +879,14 @@ function animate(time){
     g.fillStyle=glow;g.fillRect(0,0,w,h)
     g.strokeStyle='#86e2c8';g.beginPath();g.arc(centre,h/2,6+5*a.feed+2*Math.sin(phase*3),0,Math.PI*2);g.stroke()
   }
-  if(a){
+  if(a&&w){
+    prepareWave(w)
     for(let layer=3;layer>=0;layer--){
       g.beginPath()
+      for(let k=1;k<=16;k++)motion[k-1]=Math.sin((phase-layer*.17)*k)
       for(let i=0;i<=w;i+=2){
         let y=0
-        for(let k=1;k<=16;k++)y+=a.levels[k-1]*Math.sin(k*i*Math.PI/w)*Math.sin((phase-layer*.17)*k)
+        for(let j=0;j<16;j++)y+=a.levels[j]*shapes[16*i+j]*motion[j]
         g.lineTo(i,h/2+27*Math.tanh(1.45*y))
       }
       g.strokeStyle=layer?'rgba(115,225,199,.23)':'#94f2d7'
@@ -878,7 +903,7 @@ function animate(time){
       g.beginPath()
       for(let i=0;i<=w;i++){
         let y=0
-        for(let j=0;j<sideMotion.length;j++)y+=sideMotion[j]*Math.sin((j+4)*i*Math.PI/w)
+        for(let j=0;j<sideMotion.length;j++)y+=sideMotion[j]*shapes[16*i+j+3]
         g.lineTo(i,h/2+27*Math.tanh(1.45*64*y))
       }
       g.strokeStyle='#c2a8ff';g.lineWidth=1.5;g.stroke()
@@ -913,7 +938,6 @@ function animate(time){
       spec.g.fillRect(left+mainWidth,60-sideHeight,span-mainWidth,sideHeight)
     }
   }
-  requestAnimationFrame(animate)
 }
 let restored=-1
 try{

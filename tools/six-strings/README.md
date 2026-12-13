@@ -23,6 +23,19 @@ The illustrations use its measured string assignments, partial levels
 and plate response, with motion slowed and magnified for visibility.
 Examples use their own settings and follow the main Output slider.
 
+## Quality
+
+Use **Quality** beside MIDI input. **Full** is the default. **Economy**
+reduces the upper partials and display updates. It keeps all six strings,
+all plate modes, the same note timing and all modulation. Switch during
+a loop and listen to the next attacks. Bright strikes and deep side modes
+make the difference easiest to hear. The browser remembers your choice
+across sounds. The listening guide always plays in Full.
+
+Run `node tools/six-strings/benchmark.mjs` for a comparison or add
+`--verify` for a sample comparison. Both commands need the 0143 commit
+in Git history or the path to its engine.js in SIX_REFERENCE.
+
 ## Preset banks
 
 Open **Banks** beside the sound name. Choose a bank or search across

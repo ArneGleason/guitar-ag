@@ -24,6 +24,44 @@ function stereo(s,frames=4096){
 
 const sine=(amount,speed)=>({enabled:true,amount,speed})
 const withPlate=extra=>new Instrument(48000,{...presets[0],path:'Off',body:'Shared',...extra})
+test('quality changes at attack only and a re-pick restores the full bank',()=>{
+  const a=withPlate({sideModes:120}),b=withPlate({sideModes:120})
+  for(const s of [a,b]){
+    on(s,52,1,2)
+    stereo(s)
+  }
+  a.message({type:'patch',value:{economy:true}})
+  assert.deepEqual(stereo(a),stereo(b))
+  on(a,52,2,2)
+  stereo(a)
+  const reduced=a.snapshot().strings[2]
+  assert.ok(reduced.levels.slice(16).every(n=>n===0))
+  assert.ok(reduced.sides.slice(7).every(n=>n===0))
+  assert.ok(reduced.sides[6]>0)
+  a.message({type:'patch',value:{economy:false}})
+  stereo(a)
+  assert.ok(a.snapshot().strings[2].levels.slice(16).every(n=>n===0))
+  on(a,52,3,2)
+  stereo(a)
+  const restored=a.snapshot().strings[2]
+  assert.ok(restored.levels[16]>0&&restored.sides[12]>0)
+})
+test('Economy keeps six voices, the resonator and full modulation timing',()=>{
+  const mods={point:sine(65,.27),size:sine(30,.32),force:sine(23,1)}
+  const states=[false,true].map(economy=>{
+    const s=withPlate({economy,mods,body:'Separate',gather:30,gap:14})
+    stereo(s,3000)
+    assert.equal(s.plate.activeBanks,0)
+    s.message({type:'on',notes:chord})
+    stereo(s,12000)
+    const v=s.snapshot()
+    assert.equal(s.plate.activeBanks,63)
+    assert.ok(v.plate.levels.every(x=>x>0))
+    assert.ok(v.strings.every(x=>x?.held))
+    return [v.modulation,v.strings.map(a=>[a.pitch,a.fret,a.age,a.force])]
+  })
+  assert.deepEqual(states[0],states[1])
+})
 test('plate pitch scales with thickness and inverse area, with distinct material anchors',()=>{
   function low(extra){
     const s=withPlate(extra)

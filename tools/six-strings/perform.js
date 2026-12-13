@@ -90,7 +90,7 @@ function workletEntry(){
       this.until-=out.length
       if(this.until<=0){
         this.port.postMessage(this.engine.snapshot())
-        this.until+=sampleRate/30
+        this.until+=sampleRate/(this.engine.target.economy?15:30)
       }
       return true
     }

@@ -1,6 +1,7 @@
 // Standalone browser backend. The editor only sends commands and reads snapshots.
 function sixStringModel(){
   const tuning=[40,45,50,55,59,64], tau=2*Math.PI
+  const offsets=[-.0042,.0037,-.0032,.0028,-.0024,.0022],sharpness=[38,32,26,18,14,11]
   const limit=(x,a,b)=>Math.max(a,Math.min(b,x))
   // One independent sine per numeric destination. The stored patch remains
   // the centre, including when the editor changes a different parameter.
@@ -20,9 +21,18 @@ function sixStringModel(){
   }
   const smooth=x=>{x=limit(x,0,1);return x*x*(3-2*x)}
   const count=32,first=3,end=16,total=count+end-first
+  const ecoCount=16,ecoEnd=10
   // Extra oscillators follow partials 4–16. Store both responses at unit
   // participation so depth can move mid-note without re-exciting a string.
   const partner=j=>count+j-first
+  // The same pickup shape and feedback floor apply to every voice.
+  const pickup=new Float64Array(count),floor=new Float64Array(count)
+  for(let k=1;k<=count;k++){
+    pickup[k-1]=Math.sin(.21*Math.PI*k)
+    floor[k-1]=.075/k**1.8
+  }
+  const smoothKeys=['ring','loss','feed','focus','stiffness','intonation','pressure','spacing','swell','build','amount','point']
+  const plateKeys=['substance','size','thickness','spread','coupling','bodyMix']
   // 200% gives a 56:44 pair, near maximum beating at equal weights.
   const participation=p=>p.bypassSide?0:.22*limit(p.sideModes/100,0,2)
   // Space physical strings evenly inside the available room around Pan.
@@ -54,8 +64,25 @@ function sixStringModel(){
       for(let k=0;k<bridgeModes;k++)norm+=(this.port[k]=1/Math.sqrt(1+k))**2
       for(let k=0;k<bridgeModes;k++)this.port[k]/=Math.sqrt(norm)
       this.mix=null
+      this.geometry={}
+      this.activeBanks=0
     }
-    clear(){this.q.fill(0);this.v.fill(0)}
+    clear(){this.q.fill(0);this.v.fill(0);this.activeBanks=0}
+    sleepSilentBanks(driven){
+      // No threshold on driven strings or on audible tails. Retire only
+      // unforced plates below even the smallest Float32 output sample.
+      const idle=this.activeBanks&~driven
+      if(!idle)return
+      for(let i=0;i<this.banks;i++)if(idle&(1<<i)){
+        const start=i*modes
+        let peak=0
+        for(let j=start;j<start+modes;j++)peak=Math.max(peak,Math.abs(this.v[j]),Math.abs(this.q[j]))
+        if(peak<1e-60){
+          this.q.fill(0,start,start+modes);this.v.fill(0,start,start+modes)
+          this.activeBanks&=~(1<<i)
+        }
+      }
+    }
     prepare(p,mode,len){
       if(mode!==this.mode&&this.fade===0){
         this.clear()
@@ -65,6 +92,16 @@ function sixStringModel(){
       const fadeStep=len/(.012*this.rate)
       this.fade=limit(this.fade+(mode===this.mode?fadeStep:-fadeStep),0,1)
       this.banks=this.mode==='Shared'?1:6
+      this.nextMix=p.bodyMix*.01*this.fade
+      if(this.mix===null)this.mix=this.nextMix
+      // Body mix only changes the readout. Do not rebuild the mesh or
+      // the joint rotations while all six physical inputs are unchanged.
+      const state=this.geometry
+      if(state.substance===p.substance&&state.size===p.size&&
+          state.thickness===p.thickness&&state.spread===p.spread&&
+          state.coupling===p.coupling&&state.fade===this.fade)return true
+      state.substance=p.substance;state.size=p.size;state.thickness=p.thickness
+      state.spread=p.spread;state.coupling=p.coupling;state.fade=this.fade
       const t=p.substance/50
       const from=t<1?woods:polymer,to=t<1?polymer:metal,u=t<1?t:t-1
       const E=from[0]*(to[0]/from[0])**u,rho=from[1]*(to[1]/from[1])**u
@@ -96,8 +133,6 @@ function sixStringModel(){
         this.reflect[i]=Math.cos(angle)-1
         this.back[i]=norm?this.reflect[i]/norm:0
       }
-      this.nextMix=p.bodyMix*.01*this.fade
-      if(this.mix===null)this.mix=this.nextMix
       return true
     }
     // Rotate two energy-normalized coordinates: string bridge deflection
@@ -105,26 +140,37 @@ function sixStringModel(){
     // passive joint adding energy, including when the attachment moves.
     exchange(a){
       const i=a.i,start=i*modes,bank=this.banks===1?0:start
-      const {shape,v,port}=this
+      const {shape,v,port}=this,q=a.q
       let x=0,y=0
-      for(let j=0;j<bridgeModes;j++)x+=a.q[j]*port[j]
-      for(let j=0;j<modes;j++){
-        const b=shape[start+j]
-        y+=v[bank+j]*b
+      for(let j=0;j<bridgeModes;j+=2){
+        x+=q[j]*port[j];x+=q[j+1]*port[j+1]
+      }
+      for(let j=0;j<modes;j+=2){
+        y+=v[bank+j]*shape[start+j];y+=v[bank+j+1]*shape[start+j+1]
       }
       const dx=this.reflect[i]*x-this.send[i]*y
       const dy=this.send[i]*x+this.back[i]*y
-      for(let j=0;j<bridgeModes;j++)a.q[j]+=dx*port[j]
-      for(let j=0;j<modes;j++)v[bank+j]+=dy*shape[start+j]
+      for(let j=0;j<bridgeModes;j+=2){
+        q[j]+=dx*port[j];q[j+1]+=dx*port[j+1]
+      }
+      for(let j=0;j<modes;j+=2){
+        v[bank+j]+=dy*shape[start+j];v[bank+j+1]+=dy*shape[start+j+1]
+      }
     }
     step(){
       const {q,v,c,s,read}=this
       let sound=0
-      for(let b=0;b<this.banks*modes;b+=modes)for(let j=0;j<modes;j++){
-        const k=b+j,x=q[k],y=v[k]
-        q[k]=c[j]*x+s[j]*y
-        v[k]=c[j]*y-s[j]*x
-        sound+=v[k]*read[j]
+      for(let i=0;i<this.banks;i++){
+        if(!(this.activeBanks&(1<<i)))continue
+        const b=i*modes
+        for(let j=0;j<modes;j+=2){
+          const k=b+j,x=q[k],y=v[k],u=q[k+1],w=v[k+1]
+          const cy=c[j],sy=s[j],cw=c[j+1],sw=s[j+1]
+          const vy=cy*y-sy*x,vw=cw*w-sw*u
+          q[k]=cy*x+sy*y;v[k]=vy
+          q[k+1]=cw*u+sw*w;v[k+1]=vw
+          sound+=vy*read[j];sound+=vw*read[j+1]
+        }
       }
       return sound
     }
@@ -189,13 +235,42 @@ function sixStringModel(){
     return {i,id:null,pitch:0,fret:0,age:0,release:0,reference:0,live:false,
       q:new Float64Array(total),v:new Float64Array(total),s:new Float64Array(total),
       c:new Float64Array(total),sensor:new Float64Array(total),residue:0,last:0,
+      cos:new Float64Array(total),sin:new Float64Array(total),
+      base:0,stiff:0,spacing:0,primaries:count,paired:end,
       control:0,focus:1,drive:0}
   }
 
+  // Keep the sample loop small enough for the JS engine to specialize.
+  // Use the two new velocities directly before storing them back.
+  function tick(a,share){
+    const {q,v,c,s,sensor,primaries,paired}=a
+    let voltage=0
+    for(let j=0;j<primaries;j+=2){
+      const x=q[j],y=v[j],u=q[j+1],w=v[j+1]
+      const cy=c[j],sy=s[j],cw=c[j+1],sw=s[j+1]
+      const vy=cy*y-sy*x,vw=cw*w-sw*u
+      q[j]=cy*x+sy*y;v[j]=vy
+      q[j+1]=cw*u+sw*w;v[j+1]=vw
+      voltage+=vy*sensor[j]
+      voltage+=vw*sensor[j+1]
+    }
+    let difference=0
+    for(let j=first;j<paired;j++){
+      const b=partner(j),x=q[b],y=v[b],cb=c[b],sb=s[b]
+      const velocity=cb*y-sb*x
+      q[b]=cb*x+sb*y;v[b]=velocity
+      difference+=velocity*sensor[b]-v[j]*sensor[j]
+    }
+    return voltage+share*difference
+  }
   class Instrument{
     constructor(rate,patch){
       this.rate=rate
       this.strings=tuning.map((_,i)=>string(i))
+      this.voices=Array(6).fill(null)
+      this.losses=new Float64Array(count)
+      this.weights=new Float64Array(count)
+      this.lastRing=-1;this.lastLoss=-1;this.lastFocus=-1
       this.mapper=new Mapper()
       this.p={body:'Off',substance:0,size:45,thickness:4,spread:60,coupling:55,bodyMix:55,
         gather:0,timing:'First key',stroke:'Alternate',balance:0,gap:14,pan:0,width:0,sideModes:0,spacing:100,swell:80,build:1,damping:'Normal',
@@ -252,6 +327,17 @@ function sixStringModel(){
     strike(n,f,pick){
       const a=this.strings[f.i],p=this.target
       const carry=a.live&&a.pitch===n.pitch&&a.fret===f.fret
+      // Reconfigure at a new attack so changing quality never cuts
+      // partials out of an already sounding note. Keep all bridge modes.
+      const primaries=p.economy?ecoCount:count
+      if(primaries!==a.primaries){
+        a.base=0
+        a.primaries=primaries;a.paired=p.economy?ecoEnd:end
+        if(carry&&p.economy){
+          a.q.fill(0,primaries,count);a.v.fill(0,primaries,count)
+          a.q.fill(0,partner(a.paired));a.v.fill(0,partner(a.paired))
+        }
+      }
       if(!carry){
         a.q.fill(0);a.v.fill(0)
         a.residue=a.last
@@ -269,7 +355,7 @@ function sixStringModel(){
       const hammer=p.source==='Strike'
       const width=(hammer?.032:.012)+(100-p.edge)*.0006
       let energy=0,sideEnergy=0
-      for(let j=0;j<count;j++){
+      for(let j=0;j<a.primaries;j++){
         const k=j+1
         const contact=Math.sin(Math.PI*k*a.point)*Math.exp(-.5*(width*k)**2)
         // A pluck begins displaced. A hammer delivers a velocity impulse
@@ -277,7 +363,7 @@ function sixStringModel(){
         const impulse=hammer?.37*contact*a.force/Math.sqrt(k):.56*contact*a.force/k
         const state=hammer?a.v:a.q
         state[j]+=impulse
-        if(j>=first&&j<end){
+        if(j>=first&&j<a.paired){
           const b=partner(j)
           state[b]+=impulse
           sideEnergy+=a.q[b]**2+a.v[b]**2
@@ -408,9 +494,9 @@ function sixStringModel(){
       if(a.contact<1e-6)a.contact=0
       const drag=160*a.contact**2
       const fret=a.fret
-      const offset=[-.0042,.0037,-.0032,.0028,-.0024,.0022][a.i]*(p.intonation/100)**1.15
+      const offset=offsets[a.i]*(p.intonation/100)**1.15
       const length=2**(-fret/12)
-      const sharp=[38,32,26,18,14,11][a.i]*(p.pressure/100)**1.05*(fret/24)**.72
+      const sharp=sharpness[a.i]*(p.pressure/100)**1.05*(fret/24)**.72
       const base=440*2**((a.pitch-69+sharp/100)/12)*length*(1+offset)/(length+offset)
       const stiff=.000003*600**(p.stiffness/100)/length**2
       const centre=p.path==='Climb'?1+(p.focus-1)*smooth((t-.32)/3.6):p.focus
@@ -419,27 +505,43 @@ function sixStringModel(){
       const speed=independent?limit(p.build,.5,4):1
       const drive=a.id===null||a.stopped||p.path==='Off'?0:p.feed/100*smooth((t*speed-.04)/.32)
       a.focus=centre;a.drive=drive
-      const ring=.12*200**(p.ring/100)
+      // These loss rates are shared by all strings, including partners.
+      if(this.lastRing!==p.ring||this.lastLoss!==p.loss){
+        this.lastRing=p.ring;this.lastLoss=p.loss
+        const ring=.12*200**(p.ring/100)
+        for(let k=1;k<=count;k++)this.losses[k-1]=6.91/ring+.0003*(1+p.loss*.18)*k*k+.002*p.loss*(k-1)
+      }
+      if(drive&&centre!==this.lastFocus){
+        this.lastFocus=centre
+        for(let k=1;k<=count;k++)this.weights[k-1]=Math.exp(-((k-centre)**2)/.42)+floor[k-1]
+      }
+      const retune=base!==a.base||stiff!==a.stiff||a.spacing!==p.spacing
+      a.base=base;a.stiff=stiff;a.spacing=p.spacing
       const stop=a.id===null?(a.releaseRate||36)*smooth((a.release*dt+.003)/.024):0
-      for(let j=0;j<total;j++){
+      const footprint=drag ? .08*a.contact**6 : 0
+      for(let j=0;j<partner(a.paired);j++){
+        if(j===a.primaries)j=count
         const k=(j<count?j:j-count+first)+1
-        const ratio=j<count?1:1+(.0035+.00025*k)*p.spacing/100
-        const hz=base*k*Math.sqrt((1+stiff*k*k)/(1+stiff))*ratio
-        const loss=6.91/ring+.0003*(1+p.loss*.18)*k*k+.002*p.loss*(k-1)
-        const weight=Math.exp(-((k-centre)**2)/.42)+.075/k**1.8
-        const goal=reference*.30*weight
-        const e=a.q[j]**2+a.v[j]**2
-        // The string's own energy throttles drive. Never inject a new
-        // oscillator to make a harmonic emerge from silence.
-        const feedback=drive*(Math.min(loss,9)+(independent?9*speed:4.5)*(goal-e)/(goal+e+1e-20))
+        if(retune){
+          const ratio=j<count?1:1+(.0035+.00025*k)*p.spacing/100
+          const hz=base*k*Math.sqrt((1+stiff*k*k)/(1+stiff))*ratio
+          const angle=tau*hz*dt
+          a.cos[j]=Math.cos(angle);a.sin[j]=Math.sin(angle)
+          a.sensor[j]=pickup[k-1]*(1-smooth((hz*dt-.37)/.09))
+        }
+        const loss=this.losses[k-1]
+        let feedback=0
+        if(drive){
+          const goal=reference*.30*this.weights[k-1]
+          const e=a.q[j]**2+a.v[j]**2
+          feedback=drive*(Math.min(loss,9)+(independent?9*speed:4.5)*(goal-e)/(goal+e+1e-20))
+        }
         // Cycle-averaged loss from a local viscous contact. Its projection
         // into the string and back into each mode gives sin²(kπx). A firm
         // fingertip has a wider footprint, so even nodes lose some energy.
-        const finger=drag?drag*(Math.sin(Math.PI*k*p.point/100)**2+.08*a.contact**6):0
+        const finger=drag?drag*(Math.sin(Math.PI*k*p.point/100)**2+footprint):0
         const decay=Math.exp((-loss-stop-finger-(a.stopped?155:0)+feedback)*dt)
-        const angle=tau*hz*dt
-        a.c[j]=Math.cos(angle)*decay;a.s[j]=Math.sin(angle)*decay
-        a.sensor[j]=Math.sin(.21*Math.PI*k)*(1-smooth((hz*dt-.37)/.09))
+        a.c[j]=a.cos[j]*decay;a.s[j]=a.sin[j]*decay
       }
     }
     // A single buffer still provides the original mono reference for studies.
@@ -486,7 +588,7 @@ function sixStringModel(){
           const delta=this.target[key]-this.p[key]
           this.p[key]=Math.abs(delta)<1e-6?this.target[key]:this.p[key]+delta*slide
         }
-        for(const key of ['ring','loss','feed','focus','stiffness','intonation','pressure','spacing','swell','build','amount','point'])
+        for(const key of smoothKeys)
           this.p[key]+=(this.target[key]-this.p[key])*slide
         const target=participation(this.target)
         const next=Math.abs(target-this.share)<1e-8?target:this.share+(target-this.share)*slide
@@ -494,17 +596,23 @@ function sixStringModel(){
         this.p.path=this.target.path
         const plate=this.plate
         if(this.target.body!=='Off'||plate.mode!=='Off'){
-          for(const key of ['substance','size','thickness','spread','coupling','bodyMix'])
+          for(const key of plateKeys)
             this.p[key]+=(this.target[key]-this.p[key])*slide
         }
         const attached=plate.prepare(this.p,this.muting?'Off':this.target.body,len)
         out.fill(0,offset,offset+len)
         if(right)right.fill(0,offset,offset+len)
+        let live=0,driven=0
         for(const a of this.strings){
           if(!a.live)continue
+          this.voices[live++]=a
+          // A declick tail is never fed back. Avoid multiplying a
+          // subnormal on every sample of a long note after a fret change.
+          if(Math.abs(a.residue)<1e-60)a.residue=0
           if(a.id!==null)a.releaseRate=0
           else if(this.target.damping!=='Normal')a.releaseRate=155
           this.update(a,len)
+          if(attached&&!a.stopped)driven|=plate.banks===1?1:1<<a.i
           // Equal power with unity per channel at centre. Interpolate gains
           // through the block so moving either control never steps a held note.
           const from=stringPan(a.i,prevPan,prevWidth)
@@ -512,31 +620,25 @@ function sixStringModel(){
           a.l=Math.sqrt(1-from);a.r=Math.sqrt(1+from)
           a.dl=(Math.sqrt(1-to)-a.l)/len;a.dr=(Math.sqrt(1+to)-a.r)/len
         }
+        if(attached){
+          plate.activeBanks|=driven
+          plate.sleepSilentBanks(driven)
+        }
+        if(!live&&(!attached||!plate.activeBanks)){
+          if(attached)plate.mix=plate.nextMix
+          this.share=next
+          this.advanceMods(len)
+          offset+=len;this.clock+=len
+          if(song)this.frame+=len
+          continue
+        }
         const bodyPan=this.p.pan*.01
         const bodyL=right?Math.sqrt(1-bodyPan):1,bodyR=Math.sqrt(1+bodyPan)
         for(let i=offset;i<offset+len;i++){
           const share=this.share+step*(i-offset+1)
-          for(let index=0;index<6;index++){
-            const a=this.strings[index]
-            if(!a.live)continue
-            const {q,v,c,s,sensor}=a
-            let voltage=0
-            for(let j=0;j<count;j++){
-              const x=q[j],y=v[j]
-              q[j]=c[j]*x+s[j]*y
-              v[j]=c[j]*y-s[j]*x
-              voltage+=v[j]*sensor[j]
-            }
-            // Split both excitation and pickup by sqrt(share), giving a
-            // net weight of share. Equal frequencies sum to the dry tone.
-            let difference=0
-            for(let j=first;j<end;j++){
-              const b=partner(j),x=q[b],y=v[b]
-              q[b]=c[b]*x+s[b]*y
-              v[b]=c[b]*y-s[b]*x
-              difference+=v[b]*sensor[b]-v[j]*sensor[j]
-            }
-            voltage+=share*difference
+          for(let index=0;index<live;index++){
+            const a=this.voices[index]
+            const voltage=tick(a,share)
             if(attached&&!a.stopped)plate.exchange(a)
             a.last=voltage*.42*Math.min(1,(a.age+i-offset+1)/32)+a.residue
             a.residue*=.965
@@ -591,6 +693,7 @@ function sixStringModel(){
           const levels=Array.from(a.q.subarray(0,count),(q,j)=>Math.hypot(q,a.v[j]))
           const sides=[],beatHz=[]
           for(let j=first;j<end;j++){
+            if(j>=a.paired){sides.push(0);beatHz.push(0);continue}
             const b=partner(j),mix=this.share
             sides.push(mix*Math.hypot(a.q[b],a.v[b]))
             // Angle between the two rotations gives their current frequency

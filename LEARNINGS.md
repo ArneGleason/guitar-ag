@@ -1,5 +1,13 @@
 # Learnings
 
+## 2026-12-13 - Six String Theory 0144 performance
+
+Reusing rotation coefficients helped single notes more than busy chords.
+Separating the sample tick and processing adjacent modes together cut the
+cost of dense chords while preserving accumulation order. The six independent
+plates still cost more than sharing one. Compare audio separately from
+benchmark timings. See plans/0144-six-string-performance.md for measurements.
+
 ## 2026-12-13 - Feedback timing and attack strength
 
 At 48 kHz, A3 at velocity 0.1 with Feather Tap and Force 2% reached

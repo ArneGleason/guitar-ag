@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Six String Theory · 0143</title>
+<title>Six String Theory · 0144</title>
 <link rel="stylesheet" href="tools/six-strings/editor.css">
 <link rel="stylesheet" href="tools/six-strings/theory.css">
 </head>
@@ -145,7 +145,12 @@
   <div class="row modMonitor"><span><i></i></span><output id="modNow"></output></div>
   <button id="modClose" aria-label="Close modulation" title="Hide controls and keep modulation running">×</button>
 </section>
-<footer><span id="status" role="status">Ready</span><span class="spacer"></span><span class="keys">Play keys <kbd>A</kbd> – <kbd>K</kbd> · C3 – C4</span><button id="midi">MIDI input</button><span id="version">0143 · Banks</span></footer>
+<footer><span id="status" role="status">Ready</span><span class="spacer"></span><span class="keys">Play keys <kbd>A</kbd> – <kbd>K</kbd> · C3 – C4</span>
+  <label class="row quality" title="Applies on the next pluck. Economy uses fewer upper partials and lighter graphics.">Quality
+    <select id="quality"><option>Full</option><option>Economy</option></select>
+  </label>
+  <button id="midi">MIDI input</button><span id="version">0144</span>
+</footer>
 </main>
 <dialog id="library" aria-labelledby="libTitle">
   <div class="row libHead">
@@ -207,6 +212,7 @@
 </dialog>
 <dialog id="guide">
 <h2>Play Six String Theory</h2>
+<p>Quality applies to new attacks. Full keeps all 32 partials and 13 side modes. Economy uses the first 16 partials and seven side modes, so bright attacks may sound softer. Both keep all six strings, the full resonator and all modulation. Your choice stays in this browser across preset changes. The guide always plays in Full.</p>
 <p>Open Banks to browse, search and listen. The arrows step through the current bank. Try with loop offers three sounds per phrase. Choose one to hear it on the next notes. Return brings back your earlier sound. Changing the phrase keeps the sound you selected.</p>
 <p>Save keeps your settings and modulation in My sounds in this browser. The master level, MIDI input and phrase stay independent. Use Export and Import in Banks to carry My sounds to another machine.</p>
 <p>Choose Wood, Plastic or Metal to attach the strings to a plate. Shared lets sounding strings drive each other through the plate. Separate gives each string an identical plate of its own. Off disconnects the body. Try Silver Sheet with Open voicings.</p>

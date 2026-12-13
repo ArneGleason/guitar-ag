@@ -8,6 +8,11 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Six String Theory 0144 adds a browser-local Full / Economy selector.
+  Full reuses unchanged model coefficients and speeds up the sample and
+  display loops. Economy trims the upper modes on new attacks. A comparison
+  script checks Full against the original 0143 recording engine.
+
 - Retired Felt Piano from the factory bank after listening. Same pitch
   now offers Nylon Parlor alongside Side Pairs and Tide Pool.
 

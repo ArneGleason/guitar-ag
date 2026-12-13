@@ -107,6 +107,9 @@ input[type=range]{accent-color:var(--mint);height:14px;margin:0}
 .track.followed{background:#203431}
 .track.followed:before{box-shadow:0 0 7px #76eacc66}
 #input{max-width:190px}
+.quality{gap:6px}.quality select{height:27px;font-size:12px;color:var(--mint)}
+@media(max-width:870px){footer .keys{display:none}}
+@media(max-width:520px){footer #status{flex-basis:100%}footer .spacer{display:none}}
 .monitor .row>span{font-size:11px}
 .mint,#scopeTag,#dominant{color:var(--mint)!important}.orange{color:var(--orange)!important}
 #motionReadout{margin-left:auto}

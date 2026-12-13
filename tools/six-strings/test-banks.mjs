@@ -27,9 +27,11 @@ test('Each factory preset is complete, unique, playable and bounded',()=>{
     const settings=store.normalize(p)
     delete settings.name
     variants.add(JSON.stringify(settings))
-    const s=new Instrument(rate,p)
-    s.message({type:'on',notes:[{id:1,pitch:52,velocity:.9}]})
-    checkAudio(s,rate,p.name)
+    for(const economy of [false,true]){
+      const s=new Instrument(rate,{...p,economy})
+      s.message({type:'on',notes:[{id:1,pitch:52,velocity:.9}]})
+      checkAudio(s,rate,p.name)
+    }
   }
   assert.equal(names.size,factory.length)
   assert.equal(variants.size,factory.length)
@@ -49,9 +51,10 @@ test('Every loop has three sounds from distinct banks and renders all three',()=
   }
 })
 test('Personal banks round trip without transport or output and merge without overwrites',()=>{
-  const source={...patch('Everything Moves'),name:'My sounds 1',volume:22,phrase:5,touching:true,lastGather:30}
+  const source={...patch('Everything Moves'),name:'My sounds 1',volume:22,phrase:5,touching:true,lastGather:30,economy:true}
   const sound=store.normalize(source)
   assert.equal(sound.volume,undefined)
+  assert.equal(sound.economy,undefined)
   assert.equal(sound.phrase,undefined)
   assert.equal(sound.touching,undefined)
   assert.deepEqual(sound.mods,source.mods)

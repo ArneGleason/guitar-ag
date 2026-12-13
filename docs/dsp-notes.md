@@ -6,6 +6,22 @@ Use this file to capture physical-modeling ideas, experiments, parameter ranges,
 
 ## 2026-12-13 - Six Strings browser models
 
+0144 Full preserves the 32 main partials and 13 partners per voice.
+Economy keeps partials 1 through 16 and partners on 4 through 10.
+Both use all 12 bridge modes and all 24 modes per plate. Quality is
+latched on each attack. On a same-fret re-pick into Economy, retained
+modes keep their state and omitted modes are cleared. Returning to Full
+restores the full excitation on the next attack. Economy can change
+brightness, beating and the normalization of a forceful attack.
+
+The renderer caches rotations by base frequency, stiffness and spacing.
+It shares loss and focus calculations while retaining per-mode energy
+feedback. Unchanged plate geometry and coupling reuse their coefficients.
+Inactive voices are skipped. An undriven plate can sleep only after
+all state magnitudes fall below 1e-60. A declick residue below that
+threshold is cleared to avoid subnormal costs. Modulation, gain and
+event time continue through silence.
+
 0140 uses 6 × 4 bending modes of a simply supported rectangular plate
 with length 0.72 times width. See the [rectangular plate mode shapes
 and frequencies](https://ntrs.nasa.gov/api/citations/19760066879/downloads/19760066879.pdf#page=152).
