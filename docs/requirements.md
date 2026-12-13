@@ -91,6 +91,15 @@ The plugin should include a simple electric guitar signal path:
 - pluck position
 - pick hardness
 
+### Side modes in the VST3
+
+Expose one continuous, host-automatable **Side modes** control from 0%
+to 100%. Preserve its value with the preset and session. Smooth changes
+on ringing notes. Make the first 15% easy to adjust in one-point steps.
+At zero the added resonances are silent. Retain the chorus-like sound at
+full strength. The dry listening reference for Glass Harbour is 9–10%.
+Other performances may use different amounts.
+
 ### Pickup modeling goals
 
 The pickup model should approximate how different pickup positions emphasize or cancel harmonics.

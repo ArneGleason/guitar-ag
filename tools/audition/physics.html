@@ -167,17 +167,21 @@ summary{cursor:pointer}
 <div id="chordStrip" aria-label="Play from a bar"></div>
 <div class="row" id="harbourTone">
 <label for="harbourDepth">Side modes</label>
-<input id="harbourDepth" type="range" min="0" max="100" step="1" value="50">
-<output id="harbourValue" for="harbourDepth">50%</output>
+<input id="harbourDepth" type="range" min="0" max="100" step="1" value="10">
+<output id="harbourValue" for="harbourDepth">10%</output>
 <button id="harbourBypass" aria-pressed="false" title="Compare with side modes off without losing your setting">Bypass</button>
-<button id="harbourReset">Reset to 50%</button>
+<div class="row" role="group" aria-label="Side mode settings">
+<button id="harbourDry">Dry 10%</button>
+<button id="harbourReset">Original 50%</button>
+<button id="harbourFull">Full 100%</button>
+</div>
 </div>
 <div class="row bar" style="margin-top:12px">
 <div class="row"><button id="balancedMix" aria-pressed="true">Balanced</button><button id="magneticMix" aria-pressed="false">Core + wrap</button><button id="rawMix" aria-pressed="false">Raw model</button></div>
 <small>Click a chord to jump in. Switch mixes without losing your place.</small>
 </div>
 <details><summary>About the side modes and pickup mixes</summary>
-<p>Drag while playing to change the metallic ring. At 0% the extra resonances are off. At 50% you hear the original Glass Harbour render. At 100% the full side modes are active. Bypass lets you check the sound without them. The slider blends neighboring renders made at 25% intervals.</p>
+<p>Dry 10% adds a little metallic ring. Original 50% recalls the first Glass Harbour render. Full 100% brings out a chorus-like shimmer. Bypass switches the extra resonances off without losing your setting. The slider blends neighboring renders made at 25% intervals. The browser remembers your last selection when local storage is available.</p>
 <p>All three use the same string motion, with the same average signal level over the full loop. Balanced uses fixed gains for each string. Core + wrap estimates magnetic sensitivity for a 10–46 set, treating the winding as one sixth as effective per unit area as the steel core. Raw model gives each string identical sensitivity.</p>
 <p>These are listening experiments. The core gauges are estimates. The single-note controls below are separate.</p></details>
 </section>

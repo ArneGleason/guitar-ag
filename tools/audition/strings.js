@@ -17,7 +17,8 @@ const harbourKeys=Object.values(mixButtons)
 const harbourParts=Object.keys(harbourLoop.renders).flatMap(amount=>
   harbourKeys.map(key=>({key,amount:Number(amount),tag:'harbour/'+amount+'/'+key})))
 const depthKey='guitar-ag/glass-harbour/side-modes'
-let harbourDepth=50,harbourBypassed=false
+const harbourPresets={harbourDry:10,harbourReset:50,harbourFull:100}
+let harbourDepth=harbourPresets.harbourDry,harbourBypassed=false
 try{
   const saved=localStorage.getItem(depthKey)
   if(saved!==null && /^([0-9]{1,2}|100)$/.test(saved))harbourDepth=Number(saved)
@@ -36,6 +37,9 @@ function updateHarbour(){
   $('harbourValue').textContent=harbourDepth+'%'
   $('harbourBypass').setAttribute('aria-pressed',harbourBypassed)
   $('harbourBypass').textContent=harbourBypassed?'Bypassed':'Bypass'
+  for(const [id,amount] of Object.entries(harbourPresets)){
+    $(id).setAttribute('aria-pressed',!harbourBypassed && harbourDepth===amount)
+  }
   if(!harbourPlaying)return
   const now=ctx.currentTime
   for(const node of stringNodes){
@@ -55,11 +59,13 @@ $('harbourBypass').onclick=()=>{
   harbourBypassed=!harbourBypassed
   updateHarbour()
 }
-$('harbourReset').onclick=()=>{
-  harbourDepth=50
-  harbourBypassed=false
-  updateHarbour()
-  saveDepth()
+for(const [id,amount] of Object.entries(harbourPresets)){
+  $(id).onclick=()=>{
+    harbourDepth=amount
+    harbourBypassed=false
+    updateHarbour()
+    saveDepth()
+  }
 }
 updateHarbour()
 for(const [id,key] of Object.entries(mixButtons)){

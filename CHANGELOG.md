@@ -8,6 +8,8 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added Dry 10%, Original 50% and Full 100% shortcuts to Glass Harbour.
+  New listeners start at 10%. Saved amounts take precedence.
 - Added live side-mode amount, bypass and reset for Glass Harbour across
   all three pickup mixes. The browser can remember the loop setting.
 - Added Glass Harbour, an eight-bar dry cross-picked loop with sustained

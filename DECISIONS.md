@@ -1,5 +1,14 @@
 # Decisions
 
+## 2026-12-12 - Retain the full Side modes range for the VST3
+
+Arne wants subtle movement for clean playing and enjoys the chorus-like
+sound at full strength. Keep both ends of one automatable control.
+Use Glass Harbour at 0%, 10%, 50% and 100% as listening references
+when bringing the new model into the plugin. The existing C++ voice
+scales its side resonances by harmonic, string construction and stroke,
+so a direct percentage mapping needs a listening check.
+
 ## 2026-12-12 - Judge electric guitar identity across notes
 
 Arne can recognize real electric guitars across a wide range of processing

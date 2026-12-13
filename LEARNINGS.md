@@ -2,6 +2,13 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - 0124 side modes in a phrase
+
+Arne preferred 9–10% to bypass on Glass Harbour. Higher amounts became
+an audible effect, with a pleasing chorus-like sound at 100%. Keep the
+50% preference for isolated plucks separate. The loop's 10% reference
+is the existing blend of 60% of the zero render and 40% of the 25% render.
+
 ## 2026-12-12 - 0123 string balance
 
 The explorer's per-clip gain hid a large imbalance. The same downstroke

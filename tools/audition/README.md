@@ -20,10 +20,11 @@ a chord to start from that bar. Switch between **Balanced** (fixed gains),
 sensitivity) at the same position. **Stop loop** or playing a separate
 note ends playback.
 
-Drag **Side modes** while the loop plays. The initial 50% matches 0123.
-0% removes the extra resonances and 100% uses their full strength.
+Drag **Side modes** while the loop plays. **Dry 10%** is the starting
+point for Glass Harbour. **Original 50%** matches 0123. **Full 100%**
+brings out the chorus-like movement. 0% removes the extra resonances.
 **Bypass** toggles them off and back at the selected amount. Moving the
-slider also exits bypass. **Reset to 50%** restores the original sound.
+slider or choosing a shortcut also exits bypass.
 The browser remembers the amount for Glass Harbour when local storage
 is available. Original beat speed stays fixed. Intermediate settings
 blend adjacent renders at 25% intervals.

@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0124 live side-mode control",
-  "status": "Available in the explorer. Production unchanged. Commit field identifies the verified 0123 loop baseline.",
-  "updatedAt": "2026-12-12T21:01:00-05:00",
+  "lastTask": "Plan 0124 dry phrase preference and VST3 side-mode requirement",
+  "status": "Explorer updated. VST3 requirement recorded. Production unchanged. Commit field identifies the verified 0124 slider baseline.",
+  "updatedAt": "2026-12-12T21:06:00-05:00",
   "lastHandoff": ".agent/handoffs/20261212-codex-plan0124-depth.md",
   "branch": "codex/0111-string-physics",
-  "commit": "d3f3edf965892588a41ce09ee6fa6f4b8a0e85c6",
+  "commit": "d507527638c14ea1bb81433253a85014f991aa33",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Adjust Glass Harbour side modes from 0% to 100%. The browser remembers the amount for this loop. Reset to 50% for the 0123 reference."
+    "summary": "Glass Harbour starts at 10% unless a setting was saved. Single notes retain 50%. Keep full range for the eventual VST3 control."
   }
 }

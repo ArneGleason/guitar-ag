@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Arne chose 9–10% for Glass Harbour and likes 100% as an effect.
+  Retain the entire range in the VST3 requirements.
 - Plan 0124 makes side-mode intensity adjustable during Glass Harbour,
   retaining the existing 50% render and the three pickup mixes.
 - Plan 0123 plays the chosen tone on a looping cross-picked score. The
