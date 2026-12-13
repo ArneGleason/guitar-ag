@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Plan 0122 side-mode amount and settling beats",
-  "status": "Clean explorer tone selected. Production unchanged. Commit field identifies the verified 0122 listening build.",
-  "updatedAt": "2026-12-12T20:45:00-05:00",
-  "lastHandoff": ".agent/handoffs/20261212-codex-plan0122-settling.md",
+  "lastTask": "Plan 0123 Glass Harbour cross-picking loop",
+  "status": "Ready for listening. Production unchanged. Commit field identifies the verified 0122 preference baseline.",
+  "updatedAt": "2026-12-12T20:54:00-05:00",
+  "lastHandoff": ".agent/handoffs/20261212-codex-plan0123-harbour.md",
   "branch": "codex/0111-string-physics",
-  "commit": "04606a31b44fbe02c7f87e0aac7df1d8e0f6087a",
+  "commit": "c7bb4377723f94e59f7e7d1682116d46714103df",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Arne chose C at 50% with Original beat speed. Preserve this tone for comparisons on a moving string. No more single-note ratings needed."
+    "summary": "Glass Harbour uses 50% Original with continuous re-picks. Compare Balanced, Core + wrap and Raw model without restarting the loop."
   }
 }

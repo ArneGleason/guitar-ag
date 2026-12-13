@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from identity import TECHS, placement_trials, tone_trials, trials
+from harbour import harbour
 from strings import string_trials
 from physics import HIGH, LOW, NECK, RATE, SAMPLES, model
 
@@ -168,8 +169,12 @@ def main():
     page = page.replace('/*TONES*/{}',json.dumps(tone_trials(encode),separators=(',',':')))
     page = page.replace('/*PLACEMENT_JS*/', (HERE/'placement.js').read_text(encoding='utf8'))
     page = page.replace('/*STRINGS*/{}',json.dumps(string_trials(encode),separators=(',',':')))
+    loop = harbour(encode)
+    page = page.replace('/*HARBOUR*/{}',json.dumps(loop,separators=(',',':')))
     page = page.replace('/*STRINGS_JS*/', (HERE/'strings.js').read_text(encoding='utf8'))
     DIST.mkdir(exist_ok=True)
+    (DIST/'Glass-Harbour.wav').write_bytes(base64.b64decode(loop['audio']))
+    (DIST/'Glass-Harbour-Core-Wrap.wav').write_bytes(base64.b64decode(loop['magnetic']))
     target = DIST/'Guitar-AG-Physics.html'
     target.write_text(page,encoding='utf8',newline='\n')
     print(target)

@@ -76,10 +76,11 @@ GESTURE = (
 PHRASE_SAMPLES = round(2.35*RATE)
 
 
-def repick(string, length, pick, pickup, *, gesture=GESTURE, samples=PHRASE_SAMPLES):
+def repick(string, length, pick, pickup, *, gesture=GESTURE, samples=PHRASE_SAMPLES,
+           split=False, step_samples=RATE/8):
     """One continuous fretted string, including motion during each approach."""
     approach = round(.003*4*RATE)
-    starts = [round(step*4*RATE/8) - (approach if i else 0)
+    starts = [round(step*4*step_samples) - (approach if i else 0)
               for i,(step,*_) in enumerate(gesture)] + [4*samples]
     if not gesture or starts[0] != 0:
         raise ValueError('The first stroke must start on beat one')
@@ -88,7 +89,7 @@ def repick(string, length, pick, pickup, *, gesture=GESTURE, samples=PHRASE_SAMP
     for i,(_, direction, speed, slip, offset) in enumerate(gesture):
         stroke = Stroke(speed=speed, slip=slip, pick=pick+offset)
         planes = [system([string], direction, axis, pickup, False,
-                         length=length, pick=stroke.pick) for axis in range(2)]
+                         length=length, pick=stroke.pick, split=split) for axis in range(2)]
         attack, q, v, _ = contact(planes, stroke, state=state, approach=approach if i else 0)
         steps = starts[i+1]-starts[i]-attack.shape[1]
         rings, states = zip(*(free_motion(k, loss, sensor, np.r_[q[j], v[j]], 4, 0.,

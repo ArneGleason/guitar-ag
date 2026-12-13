@@ -4,6 +4,25 @@
 
 Use this file to capture physical-modeling ideas, experiments, parameter ranges, artifacts, and sound-design learnings.
 
+## 2026-12-12 - Plan 0123 Glass Harbour
+
+The eight-bar score drives six independent 50% Original strings.
+Repicks inherit displacement and velocity at the same fret. A chord
+change can preserve a common tone. The G and high E holds cross the
+loop boundary. Changes of fret or mutes end with a 55 ms release.
+Brushed chords use 9 ms between adjacent strings. No shared bridge
+or moving-fret solve in this trial.
+
+The same six tracks feed three linear pickup sums with whole-loop RMS
+matched to 0.085. Raw has unit sensitivity. Balanced uses fixed gains
+selected from same-stroke measurements. Core + wrap tests a hypothetical
+10–46 set at equal clearance. Scale sensitivity by core diameter squared
+plus 1/6 of the difference between outer and core diameters squared,
+relative to a plain .010. The assumed cores are in harbour.py. The
+weight comes from one experiment with about 7x area giving 2x voltage.
+It is a rough extrapolation across gauges. Mechanical parameters remain
+those of 0122. See [Zollner, section 3.2](https://www.gitec-forum-eng.de/wp-content/uploads/2020/08/poteg-3-string-magnetics.pdf#page=5).
+
 ## 2026-12-12 - Plan 0122 adjustable side modes
 
 Scale the 0121 participation share of 0.22 by 25%, 50% or 100% before

@@ -4,6 +4,8 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-12
 
+- Plan 0123 plays the chosen tone on a looping cross-picked score. The
+  first six-string render prompted a magnetic sensitivity comparison.
 - Arne selected 0122 C at 50% with Original beat speed. The explorer
   opens on that exact render. The VST is unchanged.
 - Plan 0122 separates side-mode amount from beat speed. C starts at

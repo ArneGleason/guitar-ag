@@ -11,6 +11,77 @@ const observations=new Map()
 const explorerCells=new Map()
 let region='upper',version='tuned',pathKeys=[],pathTitle='',selectedAxis=null
 let stringGeneration=0,stringNodes=[],stringTimers=[],stringPlaying=false
+let harbourPlaying=false,harbourMix='audio'
+const mixButtons={balancedMix:'audio',magneticMix:'magnetic',rawMix:'raw'}
+const harbourKeys=Object.values(mixButtons)
+for(const [id,key] of Object.entries(mixButtons)){
+  $(id).onclick=()=>{
+    harbourMix=key
+    for(const [button,mix] of Object.entries(mixButtons))$(button).setAttribute('aria-pressed',key===mix)
+    if(!harbourPlaying)return playHarbour()
+    for(const node of stringNodes){
+      const time=Math.max(ctx.currentTime,node.start)
+      node.gain.gain.setTargetAtTime(node.key===key?1:0,time,.008)
+    }
+  }
+}
+const chordButtons=harbourLoop.chords.map((name,i)=>{
+  const b=document.createElement('button')
+  b.textContent=name
+  b.setAttribute('aria-label','Play from bar '+(i+1)+' · '+name)
+  b.onclick=()=>playHarbour(i)
+  $('chordStrip').append(b)
+  return b
+})
+async function playHarbour(bar=0){
+  stopStrings()
+  const token=stringGeneration
+  harbourPlaying=true
+  $('harbourPlay').textContent='■ Stop loop'
+  $('harbourStatus').textContent='Loading…'
+  try{
+    await ctx.resume()
+    if(token!==stringGeneration)return
+    const buffers=await Promise.all(harbourKeys.map(key=>{
+      const tag='harbour/'+key
+      if(!cache.has(tag)){
+        const bytes=Uint8Array.from(atob(harbourLoop[key]),c=>c.charCodeAt(0))
+        cache.set(tag,ctx.decodeAudioData(bytes.buffer))
+      }
+      return cache.get(tag)
+    }))
+    if(token!==stringGeneration)return
+    const start=ctx.currentTime+.015,seconds=buffers[0].duration/chordButtons.length
+    buffers.forEach((buffer,i)=>{
+      const source=ctx.createBufferSource(),gain=ctx.createGain(),key=harbourKeys[i]
+      source.buffer=buffer
+      source.loop=true
+      source.connect(gain).connect(master)
+      gain.gain.setValueAtTime(0,start)
+      gain.gain.setTargetAtTime(key===harbourMix?1:0,start,.002)
+      stringNodes.push({source,gain,key,start})
+      source.start(start,bar*seconds)
+    })
+    let last=-1
+    function follow(){
+      if(token!==stringGeneration)return
+      const i=(bar+Math.floor(Math.max(0,ctx.currentTime-start)/seconds))%chordButtons.length
+      if(last!==i){
+        chordButtons.forEach((b,j)=>b.setAttribute('aria-current',i===j))
+        $('harbourStatus').textContent='Bar '+(i+1)+' / '+chordButtons.length
+        last=i
+      }
+      requestAnimationFrame(follow)
+    }
+    follow()
+  }catch(error){
+    if(token!==stringGeneration)return
+    stopStrings()
+    for(const key of harbourKeys)cache.delete('harbour/'+key)
+    $('harbourStatus').textContent='Audio unavailable. '+error.message
+  }
+}
+$('harbourPlay').onclick=()=>harbourPlaying?stopStrings():playHarbour()
 const observationKey=()=>pathTitle+' / '+(version==='tuned'?'C · '+tunedName():version)
 function stringReport(){
   return [...observations].filter(([,text])=>text.trim()).map(([key,text])=>key+' — '+text)
@@ -36,6 +107,10 @@ function showSelection(){
 }
 function stopStrings(){
   stringGeneration++
+  harbourPlaying=false
+  $('harbourPlay').textContent='▶ Play loop'
+  $('harbourStatus').textContent=''
+  for(const b of chordButtons)b.setAttribute('aria-current',false)
   stringPlaying=false
   for(const timer of stringTimers)clearTimeout(timer)
   stringTimers=[]
@@ -197,9 +272,10 @@ $('backExplorer').onclick=()=>{
 }
 function stringKey(e){
   if(e.target.matches('select,input'))return
+  if(e.code==='Space' && e.target.closest('#harbour'))return
   const i=['a','b','c','d'].indexOf(e.key.toLowerCase())
   if(i>=0){e.preventDefault();$(stringVersions[i]).click()}
-  if(e.code==='Space'){e.preventDefault();stringPlaying?stopStrings():playStrings()}
+  if(e.code==='Space'){e.preventDefault();stringPlaying||harbourPlaying?stopStrings():playStrings()}
 }
 $('solo').hidden=true
 $('blind').hidden=true

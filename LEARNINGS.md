@@ -2,6 +2,16 @@
 
 Use this file as the running memory for the project. Add concise notes when testing, debugging, researching, or making discoveries.
 
+## 2026-12-12 - 0123 string balance
+
+The explorer's per-clip gain hid a large imbalance. The same downstroke
+at fret 2 produced about 0.65 N peak force on both E strings. From 30
+to 450 ms the high E moved about six times faster at the pick and gave
+4.9 times the unbalanced pickup voltage. This describes our simulation
+with equal magnetic sensitivity. The player flagged weaker high strings
+in practice. Keep magnetic sensitivity separate from mechanical motion
+and compare the same loop through different pickup weightings.
+
 ## 2026-12-12 - 0122 clean tone preference
 
 Arne chose C at 50% with Original beat speed. The phasing gives a

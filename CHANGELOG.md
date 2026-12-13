@@ -8,6 +8,8 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Added Glass Harbour, an eight-bar dry cross-picked loop with sustained
+  re-picks, chord navigation and three synchronized pickup mixes.
 - Added independent side-mode amount and beat speed controls to the
   string explorer. C opens at 50% with Original beat speed. The old C is D.
 - Added a clean DI string explorer with three pitches per string, the

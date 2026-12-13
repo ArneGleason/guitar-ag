@@ -7,6 +7,7 @@ import wave
 import numpy as np
 
 from build_physics import DIST, TAKES, rms
+from harbour import BAR, BPM, FRAMES, SCORE, TUNING, holds, magnetic_area, string_track
 from physics import HIGH, LOW, LENGTH, NECK, RATE, SAMPLES, energy_drag, free_motion, model, modes, system
 from physics import beat_curve, settling_motion
 from strings import BEATS, REGIONS, SUSTAIN, VARIANTS
@@ -15,6 +16,58 @@ from identity import COUNT, FRETTED, PLACEMENT, POSITIONS, TONE_POSITIONS, frett
 
 
 class PhysicsTests(unittest.TestCase):
+    def test_harbour_score(self):
+        self.assertEqual(magnetic_area(10,10),1.)
+        self.assertEqual(magnetic_area(20,20),4.)
+        self.assertAlmostEqual(magnetic_area(10*np.sqrt(7),10),2.)
+        self.assertEqual(FRAMES,8*BAR)
+        self.assertEqual(FRAMES*BPM,32*60*RATE)
+        attacks = []
+        for i in range(6):
+            for fret,start,stop,gesture in holds(i):
+                self.assertTrue(0 <= fret <= 5)
+                self.assertEqual(gesture[0][0],0)
+                times = [t for t,*_ in gesture]
+                self.assertTrue(np.all(np.diff(times)>0))
+                self.assertLess(start+times[-1],stop)
+                attacks.extend((start+t)%FRAMES for t in times)
+        self.assertEqual(len(attacks),80)
+        self.assertEqual(len(set(attacks)),len(attacks))
+        self.assertEqual(sum(stop>FRAMES for i in range(len(TUNING))
+                             for _,_,stop,_ in holds(i)),2)
+
+    @unittest.skipUnless((DIST/'Guitar-AG-Physics.html').exists(), 'Build the listening page first')
+    def test_harbour_loop(self):
+        page = (DIST/'Guitar-AG-Physics.html').read_text(encoding='utf8')
+        data = json.loads(page.split('const harbourLoop=',1)[1].split('\n',1)[0])
+        self.assertEqual(data['chords'],[name for name,_,_ in SCORE])
+        audio = base64.b64decode(data['audio'])
+        self.assertEqual(audio,(DIST/'Glass-Harbour.wav').read_bytes())
+        with wave.open(io.BytesIO(audio)) as w:
+            self.assertEqual((w.getframerate(),w.getnchannels(),w.getnframes()),(RATE,1,FRAMES))
+            mix = np.frombuffer(w.readframes(FRAMES),'<i2')/32768.
+        self.assertLess(abs(mix).max(),.86)
+        with wave.open(io.BytesIO(base64.b64decode(data['raw']))) as w:
+            self.assertEqual((w.getframerate(),w.getnframes()),(RATE,FRAMES))
+            raw = np.frombuffer(w.readframes(FRAMES),'<i2')/32768.
+        self.assertLess(abs(raw).max(),.86)
+        self.assertAlmostEqual(rms(mix),rms(raw),places=5)
+        self.assertGreater(rms(mix-raw),.01)
+        other = base64.b64decode(data['magnetic'])
+        self.assertEqual(other,(DIST/'Glass-Harbour-Core-Wrap.wav').read_bytes())
+        with wave.open(io.BytesIO(other)) as w:
+            self.assertEqual((w.getframerate(),w.getnframes()),(RATE,FRAMES))
+            magnetic = np.frombuffer(w.readframes(FRAMES),'<i2')/32768.
+        self.assertAlmostEqual(rms(mix),rms(magnetic),places=5)
+        self.assertGreater(rms(mix-magnetic),.005)
+        self.assertLess(abs(mix[0]-mix[-1]),np.percentile(abs(np.diff(mix)),95))
+        for bar in np.split(mix,8):
+            self.assertGreater(rms(bar),.04)
+        # Check that the final G-string hold wraps into the next section.
+        g = string_track(3)
+        self.assertGreater(rms(g[:RATE//5]),.001)
+        self.assertGreater(rms(g[-RATE//5:]),.001)
+
     def test_beat_rate_and_phase(self):
         t = np.linspace(0, 1, 100001)
         for tau in (BEATS['slow'], BEATS['settle']):

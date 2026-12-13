@@ -12,6 +12,16 @@ Run **StringPhysics.cmd** or open **dist/Guitar-AG-Physics.html** directly.
 The top of Audition also links to it when available. Restart the local
 launcher to pick up server changes. Performance mode remains separate.
 
+### 0123 · Glass Harbour
+
+Press **Play loop** for eight bars of cross-picking at 112 BPM, or click
+a chord to start from that bar. Switch between **Balanced** (fixed gains),
+**Core + wrap** (estimated magnetic sensitivity) and **Raw model** (unit
+sensitivity) at the same position. All use 50% Original and the same
+performance. **Stop loop** or playing a separate note ends playback.
+The build also writes Glass-Harbour.wav and Glass-Harbour-Core-Wrap.wav
+in dist. The single-note controls apply only to the explorer below.
+
 ### 0122 · String explorer
 
 Press **Play selection** for F♯4, G♯4 and A4 on the B string. Click a

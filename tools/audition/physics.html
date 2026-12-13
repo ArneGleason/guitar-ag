@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guitar AG · String explorer · 0122</title>
+<title>Guitar AG · String explorer · 0123</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#eef2f5;--muted:#acb5c2;--line:#333941;--track:#70dfb4}
@@ -136,14 +136,36 @@ summary{cursor:pointer}
 #openCompare{margin:14px 0 8px}
 #openCompare button{flex:1}
 #explore textarea{min-height:48px}
+#harbour{margin-bottom:16px;border-color:#386356;background:linear-gradient(110deg,#152e2a,#191d22)}
+#harbour h2{margin:0;font-size:21px;font-weight:600}
+#harbourPlay{background:var(--track);color:#101417;border:none;min-width:125px}
+#chordStrip{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:14px 0 0}
+#chordStrip button{font-variant-numeric:tabular-nums;padding:9px 2px;white-space:nowrap}
+#chordStrip button[aria-current=true]{background:var(--track);color:#101417}
+#harbourStatus{color:var(--track)}
+@media(max-width:740px){#chordStrip{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:620px){#board small{display:block;margin:1px 0 0}#board{gap:4px}#board button{font-size:12px}#explore .panel{padding:10px}#explore .choice{gap:5px}#explore .choice button{padding:10px 6px;font-size:13px}#explore .choice small{font-size:11px}}
 </style></head>
 <body>
 <header><div class="row brand"><svg width="34" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M4 16v4M10 10v16M16 4v28M22 9v18M28 14v8M34 17v2"/></svg>Guitar AG <span>/ String Physics</span></div>
 <div class="row"><span class="meta">Clean DI · 44.1 kHz · Mono</span><a id="back" href="Guitar-AG-Audition.html">Performance audition ↗</a></div></header>
 <main id="explore">
-<div class="title"><div><p class="eyebrow">Clean DI · 0122</p><h1>String explorer</h1></div>
+<div class="title"><div><p class="eyebrow">Clean DI · 0123</p><h1>String explorer</h1></div>
 <button id="pastTests">Earlier tests →</button></div>
+<section class="panel" id="harbour">
+<div class="row bar">
+<div><h2>Glass Harbour</h2><small>Cross-picking · 8 bars · 112 BPM · Dry DI · 50% Original</small></div>
+<div class="row"><small id="harbourStatus"></small><button id="harbourPlay">▶ Play loop</button></div>
+</div>
+<div id="chordStrip" aria-label="Play from a bar"></div>
+<div class="row bar" style="margin-top:12px">
+<div class="row"><button id="balancedMix" aria-pressed="true">Balanced</button><button id="magneticMix" aria-pressed="false">Core + wrap</button><button id="rawMix" aria-pressed="false">Raw model</button></div>
+<small>Click a chord to jump in. Switch mixes without losing your place.</small>
+</div>
+<details><summary>How the pickup mixes differ</summary>
+<p>All three use the same string motion, with the same average signal level over the full loop. Balanced uses fixed gains for each string. Core + wrap estimates magnetic sensitivity for a 10–46 set, treating the winding as one sixth as effective per unit area as the steel core. Raw model gives each string identical sensitivity.</p>
+<p>These are listening experiments. The core gauges are estimates. The single-note controls below are separate.</p></details>
+</section>
 <div class="row bar">
 <div class="row"><button id="upper">Upper strings</button><button id="lower">Lower strings</button><button id="openEs">Open Es</button></div>
 <label class="row">Volume <input id="stringVolume" type="range" min="0" max="100" value="55"></label>
@@ -300,6 +322,7 @@ const identityBank=/*TRIALS*/{}
 const placementBank=/*PLACEMENT*/{}
 const toneBank=/*TONES*/{}
 const stringBank=/*STRINGS*/{}
+const harbourLoop=/*HARBOUR*/{}
 const $=id=>document.getElementById(id)
 const choices={
   energyLoss:['Variable damping','The extra damping eases as the string settles. Same B in tests 12 and 13.'],
@@ -596,7 +619,7 @@ for(const v of document.querySelectorAll('.vote button'))v.onclick=()=>{
   votes()
 }
 async function copyNotes(button,status){
-  const report=['Guitar AG · 0122', ...stringReport(), ...soloReport(), ...blindReport()]
+  const report=['Guitar AG · 0123', ...stringReport(), ...soloReport(), ...blindReport()]
   for(const [id,v] of Object.entries(record)){
     if(!v.vote&&!v.note)continue
     const [a,b]=v.ids
