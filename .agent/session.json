@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Six String Theory 0146 opening sound and preset listening pass",
+  "lastTask": "Six String Theory 0147 Side modes bank and phrase",
   "status": "Browser audition ready. Commit identifies the tested code before this handoff. No native build yet.",
-  "updatedAt": "2026-12-13T19:28:31.6320376-05:00",
-  "lastHandoff": ".agent/handoffs/20261213-codex-six-string-opening.md",
-  "branch": "codex/0146-six-string-opening",
-  "commit": "599bba73ce1ec9cc6eb0cc95d585bd8d89e0f544",
+  "updatedAt": "2026-12-13T19:34:44.4828726-05:00",
+  "lastHandoff": ".agent/handoffs/20261213-codex-side-modes.md",
+  "branch": "codex/0147-side-modes",
+  "commit": "1e9091b29bb07c0d5253e742cae3b6fe64a76070",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "New tabs open on Across the Neck with Open voicings. Nylon Parlor now strums. Upper beats still awaits listening feedback."
+    "summary": "54 sounds. Side modes bank, phrase and guide compare the accepted beat curves. New tabs still open on Across the Neck with Open voicings."
   }
 }
