@@ -50,6 +50,7 @@ function midiStroke(status,cc,value){
   if((status>>4)!==11||cc!==20||!value)return null
   return value<64?'Down':'Up'
 }
+const sideDemo='Side modes'
 const scores=[
   ['Open voicings',88,4,[
     [0,7.8,[40,47,52,55,59,66]],[8,7.8,[48,52,55,59,64]],
@@ -60,7 +61,13 @@ const scores=[
   ['Bass steps',104,4, [36,36,43,46,48,43,39,41,36,43,46,48,51,48,46,43].map((n,i)=>[2*i+(i%4===1?.5:0),i%4===0?1.9:1.2,[n]])],
   ['Held single',60,2,[[0,7,[57]]]],
   ['Same pitch',96,4,[[0,6,[64]],[8,6,[59,64]],[16,6,[55,59,64]],[24,7,[50,55,59,64]]]],
-  ['Seven against four',126,4, [40,55,64,51,59,66,47,40,56,63,52,59,65,48,40,57,62,53,59,64,49,40,56,63,52,59,65,48,40,47,52,59].map((n,i)=>[i,1.8,[n]])]
+  ['Seven against four',126,4, [40,55,64,51,59,66,47,40,56,63,52,59,65,48,40,57,62,53,59,64,49,40,56,63,52,59,65,48,40,47,52,59].map((n,i)=>[i,1.8,[n]])],
+  // Leave room for the beat to develop before adding lower strings.
+  [sideDemo,84,4,[
+    [0,7.75,[64]],[8,3.75,[52]],[12,3.75,[59,66]],
+    [16,7.75,[45]],[17,6.75,[52]],[18,5.75,[59]],[19,4.75,[64]],
+    [24,7.75,[40,47,54,55,59,64]]
+  ]]
 ]
 // Scores use eighth notes. Events at one timestamp release first and
 // assign the new chord jointly. The mapper runs at playback time.
@@ -229,8 +236,8 @@ function factorySounds(){
     {body:'Separate',size:24,thickness:1.8,spread:94,bodyMix:84,coupling:83,ring:46,force:94})
   sound('Rubber Cathedral','Long Grain','A deep elastic attack inside a huge, shifting plastic body.',
     {...shared(50,86,2.1,65,54),ring:94,force:88,feed:98,mods:{thickness:sine(21,.34),point:sine(48,.2)},damper:'Hold',amount:8,point:47})
-  sound('Broken Chimes','Porcelain','A stiff, beating strike cut into irregular lengths.',
-    {damper:'Full stop',delay:260,position:8,ring:91,sideModes:194,spacing:175,mods:{delay:sine(10,.61),pan:sine(43,.52)}})
+  sound('Broken Chimes','Porcelain','A stiff strike with Smooth upper beats, cut into irregular lengths.',
+    {damper:'Full stop',delay:260,position:8,ring:91,sideModes:194,spacing:175,upperBeats:'Smooth',mods:{delay:sine(10,.61),pan:sine(43,.52)}})
   sound('Glass Insects','Silver Arc','Short glass chirps that jump across the stereo field.',
     {...touch(42,68,31,60),position:9,edge:97,sideModes:148,spacing:189,ring:46,feed:0,path:'Off',mods:{point:sine(43,.63),pan:sine(75,.73)}})
   sound('Bent Antenna','Feather Tap','A growing whistle pulled sideways by a flexing metal plate.',
@@ -239,8 +246,8 @@ function factorySounds(){
   bank='Workshop'
   const dry={path:'Off',feed:0,sideModes:0,width:0,ring:84,position:18}
   sound('Bare Wire','Wire Bloom','Reference pluck. No body, side modes, sustain drive or stereo spread.',dry)
-  sound('Side Pairs','Wire Bloom','Compare Bare Wire. Only the upper partials gain beating partners.',
-    {...dry,sideModes:152,spacing:52})
+  sound('Side Pairs','Wire Bloom','Compare Bare Wire. Slow keeps the high pairs gently pulsing.',
+    {...dry,sideModes:152,spacing:52,upperBeats:'Slow'})
   sound('Third Node','Wire Bloom','The fingertip leaves the third harmonic above a clean attack.',
     {...dry,...touch(156,182,100/3,51)})
   sound('One Bridge','Wire Bloom','All strings drive one spot on the same metal body.',
@@ -249,6 +256,23 @@ function factorySounds(){
     {...dry,...shared(100,48,4,74,66,0),body:'Separate'})
   sound('Across the Neck','Wire Bloom','A wide downstroke crosses the stereo field from bass to treble.',
     {...dry,...brush(38,0),stroke:'Down',width:100})
+
+  bank=sideDemo
+  const pairs={...dry,sideModes:200,spacing:100,edge:87,loss:20}
+  // The first three share every setting except the upper beat curve.
+  sound('Wire · Original','Wire Bloom','Listen to the quick shimmer above the first high E.',pairs)
+  sound('Wire · Smooth','Wire Bloom','The same pluck. The fastest pairs ease back while the low beats stay put.',
+    {...pairs,upperBeats:'Smooth'})
+  sound('Wire · Slow','Wire Bloom','The same pluck with a slower pulse at the top of the chord.',
+    {...pairs,upperBeats:'Slow'})
+  sound('Close Unison','Copper Key','Tightly spaced partners drift apart after a bright hammer strike.',
+    {...pairs,position:13,spacing:14,ring:94,upperBeats:'Slow'})
+  sound('Wide Brush','Wire Bloom','A broad downstroke with wide pairs below and a softer shimmer above.',
+    {...pairs,...brush(33,0),stroke:'Down',width:96,position:12,spacing:185,upperBeats:'Smooth'})
+  sound('Glass Tide','Porcelain','A glass strike swells into a slow sweep of the spacing. Let it ring.',
+    {...pairs,ring:96,spacing:105,upperBeats:'Slow',width:68,mods:{spacing:sine(96,.16)}})
+  sound('Spinning Wire','Wire Bloom','A quicker sweep rocks the upper pairs back and forth on sustained notes.',
+    {...pairs,spacing:105,upperBeats:'Smooth',width:58,mods:{spacing:sine(96,1.4)}})
   return sounds
 }
 
@@ -261,7 +285,8 @@ const loopSounds={
   'Bass steps':['Flatwound','Thumb Piano','Glass Insects'],
   'Held single':['Bare Wire','Harmonic Ladder','Bent Antenna'],
   'Same pitch':['Nylon Parlor','Side Pairs','Tide Pool'],
-  'Seven against four':['Hammered Dulcimer','Palm Heel','Broken Chimes']
+  'Seven against four':['Hammered Dulcimer','Palm Heel','Broken Chimes'],
+  [sideDemo]:['Wire · Original','Wire · Smooth','Wire · Slow']
 }
 
 // Store only playable settings. Output level, loop and keyboard belong to

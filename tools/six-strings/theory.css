@@ -42,7 +42,7 @@
   #theory button{font-size:12px;padding-inline:6px}
   #theory #scenes{flex-wrap:wrap;gap:4px}
   #theory #scenes button{flex-basis:30%;padding:0;font-size:11px}
-  #theory #scenes button:nth-last-child(4),#theory #scenes button:nth-last-child(4)~button{flex-basis:45%}
+  #theory #scenes button:first-child:nth-last-child(4),#theory #scenes button:first-child:nth-last-child(4)~button{flex-basis:45%}
   .playback{flex-wrap:wrap}
   #lessonTime{min-width:52%}
   #lessonSound{margin-left:auto}

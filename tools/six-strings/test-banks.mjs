@@ -56,11 +56,41 @@ test('The opening chord sweeps down, Nylon Parlor brushes successive chords in b
     assert.equal(s.snapshot().lastStroke,next)
   }
 })
-test('Every loop has three sounds from distinct banks and renders all three',()=>{
+test('Side modes compares only beat curves, then explores spacing and sweep speeds',()=>{
+  const names=loopSounds['Side modes']
+  const trio=names.map(patch)
+  const bank=factory.filter(s=>s.bank==='Side modes').map(s=>s.patch)
+  assert.deepEqual(bank.slice(0,3),trio)
+  assert.deepEqual(trio.map(p=>p.upperBeats),['Original','Smooth','Slow'])
+  for(const p of trio)assert.deepEqual({...p,name:'',upperBeats:''},{...trio[0],name:'',upperBeats:''})
+  assert.equal(trio[0].spacing,100)
+  assert.ok(bank.some(p=>p.spacing<25)&&bank.some(p=>p.spacing>150))
+  const sweeps=bank.filter(p=>p.mods.spacing?.enabled).map(p=>p.mods.spacing.speed)
+  assert.ok(Math.min(...sweeps)<.25&&Math.max(...sweeps)>1)
+  assert.equal(patch('Side Pairs').upperBeats,'Slow')
+  assert.equal(patch('Broken Chimes').upperBeats,'Smooth')
+  const song=sequence(scores.findIndex(([title])=>title==='Side modes'),rate)
+  for(const p of bank){
+    assert.equal(p.sideModes,200)
+    for(const economy of [false,true]){
+      const s=new Instrument(rate,{...p,economy})
+      s.message({type:'start',song})
+      checkAudio(s,rate,p.name)
+      const first=s.snapshot().strings.filter(Boolean)
+      assert.equal(first.length,1)
+      assert.equal(first[0].pitch,64)
+      checkAudio(s,song.frames-rate+128,p.name)
+      assert.equal(s.frame,128)
+    }
+  }
+})
+test('Every loop offers three playable sounds, with contrasting banks outside the matched demo',()=>{
   for(const [i,[title]] of scores.entries()){
     const names=loopSounds[title]
     assert.equal(names.length,3)
-    assert.equal(new Set(names.map(name=>factory.find(s=>s.patch.name===name).bank)).size,3)
+    const banks=names.map(name=>factory.find(s=>s.patch.name===name).bank)
+    if(title==='Side modes')assert.ok(banks.every(bank=>bank===title))
+    else assert.equal(new Set(banks).size,3)
     for(const name of names){
       const song=sequence(i,rate),s=new Instrument(rate,patch(name))
       s.message({type:'start',song})

@@ -8,6 +8,11 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Six String Theory 0147 adds a Side modes bank of seven sounds and a
+  four-bar phrase. Choose a phrase inside Banks. Compare three Wire
+  patches or listen to the extended Side modes guide. Side Pairs uses
+  Slow and Broken Chimes uses Smooth. The opening sound stays the same.
+
 - Six String Theory 0146 opens fresh tabs on Workshop's Across the Neck
   and Open voicings. Concert Harp and String Choir complete the suggested
   trio. Nylon Parlor now alternates strums at 20 ms per string.

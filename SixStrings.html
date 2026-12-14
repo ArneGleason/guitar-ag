@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Six String Theory · 0146</title>
+<title>Six String Theory · 0147</title>
 <link rel="stylesheet" href="tools/six-strings/editor.css">
 <link rel="stylesheet" href="tools/six-strings/theory.css">
 </head>
@@ -158,7 +158,7 @@
   <label class="row quality" title="Applies on the next pluck. Economy uses fewer upper partials and lighter graphics.">Quality
     <select id="quality"><option>Full</option><option>Economy</option></select>
   </label>
-  <button id="midi">MIDI input</button><span id="version">0146</span>
+  <button id="midi">MIDI input</button><span id="version">0147</span>
 </footer>
 </main>
 <dialog id="library" aria-labelledby="libTitle">
@@ -168,7 +168,7 @@
     <button id="closeLibrary" aria-label="Close preset banks" autofocus>×</button>
   </div>
   <div class="row listenBar">
-    <button id="libPlay"></button><span id="libLoop"></span>
+    <button id="libPlay"></button><select id="libLoop" aria-label="Audition phrase"></select>
     <span class="spacer"></span><span id="libCurrent"></span>
     <button id="libReturn" hidden>↶ Return</button>
   </div>
@@ -243,6 +243,7 @@
 <p>Drag dials vertically, use arrow keys, or double-click to reset. Open Fine tune for material stiffness, loss, fret pressure and more. Force and position affect the next contact. Ring and feed can shape a note already in motion.</p>
 <p>Side modes adds a slightly sharper partner to partials 4–16. Try 10% for a metallic edge, 50% for piano-like ringing or 100% for a chorus effect. Turn past the violet tick at 100% for deeper beating up to 200%. In Fine tune, reduce Spacing to slow the beating or press Bypass to compare with the original sound.</p>
 <p>Upper beats lets you calm rapid shimmer while keeping the slower movement. Original follows Spacing across all pairs. Smooth leaves beats up to 6 Hz alone and eases faster pairs toward 14 Hz. Slow starts at 3 Hz and approaches 8 Hz. Switch on a held note and watch the fastest active pair on the displayed string. This setting travels with the sound.</p>
+<p>Choose the Side modes phrase and compare the three Wire sounds under Try with loop. All use 200% depth and 100% spacing. Open the Side modes bank for tighter and wider pairs, then hear Glass Tide and Spinning Wire sweep the spacing at different speeds.</p>
 <p>Try Quick Swell and hold a key. Adjusting Swell level selects Feedback. Force sets the initial vibration. Feed and Build speed control growth toward the target. A resting string needs a little motion to start. Hold and Climb follow the original touch.</p>
 <p>Hold Z or Touch to damp ringing strings. Drag the pink handle along the bottom of Motion or choose ½, ⅓ or ¼ to leave the corresponding harmonics ringing. Pressure sets how much energy the finger absorbs. Ring controls the untouched decay.</p>
 <p>Damper timing starts separately at each new note. Hold keeps the finger down after Delay. Timed touch lifts it after Duration. Full stop silences every partial after Delay, even with feedback. The A/B sounds and phrase survive refresh in this tab.</p>

@@ -77,12 +77,14 @@ function theoryLessons(){
         'partials',{...materials[name],material:name,source:'Strike',edge:80,position:13},taps))
     ]],
     ['Side modes',[
-      ...[0,45,180].map((sideModes,i)=>scene(['Single','Paired','Deep'][i],
-        ['One motion per partial','Two close pitches drift apart','More of the second motion'][i],
+      ...[0,45,200,200,200].map((sideModes,i)=>scene(['Single','Paired','Original','Smooth','Slow'][i],
+        ['One motion per partial','Two close pitches drift apart','A fast shimmer','Keep the lower pulse','Let the upper pairs drift'][i],
         ['Watch the upper partials fade smoothly. The first three stay unpaired in every example.',
          'Partials 4 to 16 gain sharper partners in violet. Their waves reinforce and cancel in turn.',
-         'More depth strengthens the wavering metallic sound. Spacing sets the speed of the beating.'][i],
-        'sides',{sideModes,loss:12,edge:90,source:'Strike',ring:94,position:14}))
+         'At 200% the pairs nearly cancel on each beat. Listen to the rapid shimmer on this high E.',
+         'Same strike and depth. Smooth slows the faster pairs while leaving beats below 6 Hz alone.',
+         'Slow brings the fastest beats below 8 Hz. Compare the same ringing note with Original.'][i],
+        'sides',{sideModes,upperBeats:i===4?'Slow':i===3?'Smooth':'Original',loss:12,edge:90,source:'Strike',ring:94,position:14},[[.3,4.3,64]]))
     ]],
     ['Sustain',[
       scene('Decay','Energy leaves the string',

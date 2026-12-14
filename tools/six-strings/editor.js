@@ -80,7 +80,7 @@ function change(key,v){
   }
   apply()
 }
-scores.forEach(([name],i)=>$('phrase').add(new Option(name,i)))
+for(const id of ['phrase','libLoop'])scores.forEach(([name],i)=>$(id).add(new Option(name,i)))
 $('phrase').value=scores.findIndex(([name])=>name===openingPhrase)
 for(const key of ['material','source','path','damping','damper'])$(key).onchange=()=>change(key,$(key).value)
 $('pickMode').onchange=e=>{
@@ -236,7 +236,7 @@ function suggestions(){
     b.setAttribute('aria-pressed',name===current().name)
     b.title=item.bank+' · '+item.about
   }
-  $('libLoop').textContent=loop
+  $('libLoop').value=$('phrase').value
 }
 $('toggleTry').onclick=()=>{
   $('trySounds').hidden=!$('trySounds').hidden
@@ -249,6 +249,10 @@ $('preset').onchange=()=>loadSound($('preset').value)
 $('prev').onclick=()=>switchSound(-1)
 $('next').onclick=()=>switchSound(1)
 $('libPlay').onclick=()=>$('play').click()
+$('libLoop').onchange=()=>{
+  $('phrase').value=$('libLoop').value
+  $('phrase').onchange()
+}
 $('banks').onclick=()=>{
   $('library').showModal()
   listBank(lookup(current().name).bank)
@@ -281,11 +285,15 @@ function listSounds(){
     const detail=document.createElement('span')
     detail.textContent=about
     const tag=document.createElement('small')
-    tag.textContent=q?bank:patch.source+' · '+(patch.path==='Off'?patch.material:patch.path)
+    if(bank===sideDemo){
+      const sweep=patch.mods.spacing
+      tag.textContent=patch.upperBeats+' · '+(sweep?'Sweep '+sweep.speed+' Hz':'Spacing '+patch.spacing+'%')
+    }else tag.textContent=q?bank:patch.source+' · '+(patch.path==='Off'?patch.material:patch.path)
     b.append(name,tag,detail)
   }
   if(!matches.length)element('emptyList',list,q?'No matches. Try “wood” or “strike”.':'Save your current sound here, or import a bank file.')
-  $('libInfo').textContent=storageIssue||'Choose a sound to load it.'
+  $('libInfo').textContent=storageIssue||(!q&&browsing===sideDemo?
+    'Depth 200% · Try the Side modes phrase.':'Choose a sound to load it.')
   $('exportSounds').disabled=!mine.length
   showSound()
   list.scrollTop=0

@@ -109,7 +109,10 @@
       }
     }else{
       label(paired?'COMBINED MOTION':p.material.toUpperCase(),30,24,mint)
-      if(paired)label('SIDE MODES  '+p.sideModes+'%',609,24,lilac,'right')
+      if(paired){
+        if(a?.fastestBeat)label('FASTEST  '+a.fastestBeat.toFixed(1)+' Hz',320,24,lilac,'center')
+        label('SIDE MODES  '+p.sideModes+'%',609,24,lilac,'right')
+      }
       else label('UPPER LOSS  '+p.loss+'%',609,24,gold,'right')
     }
     label('PARTIALS',29,134)

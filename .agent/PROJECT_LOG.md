@@ -4,6 +4,9 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-13
 
+- 0147 adds Side modes to Banks and the phrase list. Arne likes the
+  upper beat options and wants to keep the fast shimmer available.
+
 - 0146 sets Across the Neck as the first sound, revises Open voicings
   suggestions and adds a 20 ms alternating brush to Nylon Parlor.
 

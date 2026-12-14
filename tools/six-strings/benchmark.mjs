@@ -50,7 +50,8 @@ function verify(){
   for(const rate of [44100,48000,96000]){
     const size=128
     for(const {patch:p} of next.factory){
-      const models=[base,next].map(m=>new m.Instrument(rate,p))
+      // The reference predates upper beat curves. Compare like for like.
+      const models=[base,next].map(m=>new m.Instrument(rate,{...p,upperBeats:'Original'}))
       const outputs=models.map(()=>[new Float32Array(size),new Float32Array(size)])
       const both=message=>models.forEach(s=>s.message(structuredClone(message)))
       both({type:'start',song:next.sequence(0,rate)})
@@ -73,7 +74,7 @@ function verify(){
       }
     }
   }
-  console.log('Full matches 0143 on both channels for '+frames+' stereo frames across '+next.factory.length+' sounds at 44.1, 48 and 96 kHz.')
+  console.log('Full with Original upper beats matches 0143 on both channels for '+frames+' stereo frames across '+next.factory.length+' sounds at 44.1, 48 and 96 kHz.')
 }
 if(process.argv.includes('--verify'))verify()
 else performanceTest()

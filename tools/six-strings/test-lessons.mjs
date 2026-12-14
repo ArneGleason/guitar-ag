@@ -51,6 +51,11 @@ for(const [chapter,scenes] of theoryLessons())test('Guide / '+chapter,()=>{
     case 'Side modes':
       assert.equal(voice(0,.6).sides[0],0)
       assert.ok(voice(2,.6).sides[0]>voice(1,.6).sides[0])
+      assert.deepEqual(scenes.slice(2).map(s=>s.patch.upperBeats),['Original','Smooth','Slow'])
+      assert.deepEqual(scenes.slice(2).map(s=>s.patch.sideModes),[200,200,200])
+      assert.ok(voice(2,.6).fastestBeat>35)
+      assert.ok(voice(3,.6).fastestBeat>10&&voice(3,.6).fastestBeat<14)
+      assert.ok(voice(4,.6).fastestBeat<8)
       break
     case 'Modulation':
       assert.notEqual(voice(1,.4).point,voice(1,2.4).point)

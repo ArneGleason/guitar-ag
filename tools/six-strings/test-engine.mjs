@@ -602,7 +602,7 @@ test('live edits change a held string without a new attack',()=>{
   assert.equal(s.snapshot().strings[2],null)
 })
 
-test('all six phrases cross a loop boundary at two rates with finite output',()=>{
+test('all phrases cross a loop boundary at two rates with finite output',()=>{
   for(const rate of [44100,48000])for(let i=0;i<scores.length;i++){
     const song=sequence(i,rate),s=new Instrument(rate,presets[i])
     s.message({type:'start',song})

@@ -1,5 +1,12 @@
 # Learnings
 
+## 2026-12-13 - Side modes listening verdict
+
+Arne likes having the three upper beat curves. Treat the fast shimmer
+as a sound design option. There is no request for further correction.
+The listening comparison holds the other controls fixed at 200% depth
+and 100% spacing before exploring wider and modulated gaps.
+
 ## 2026-12-13 - First impression
 
 Arne preferred the clean, wide strum of Across the Neck on Open voicings.

@@ -12,7 +12,7 @@ For a consistent MIDI permission in desktop Chrome, run
 and engine from the checkout. Stop the server with Ctrl+C.
 
 Select **▶ Guide** for a 20-second overview. Ten further chapters each
-compare three five-second sounds. Select an example to play it again,
+compare three to five sounds, five seconds each. Select an example to play it again,
 pause to study a diagram, or scrub to a particular moment. **Control
 reference** opens the written instructions. Close the guide to hear
 the live instrument again. If a phrase was running, its clock has
@@ -24,6 +24,17 @@ and plate response, with motion slowed and magnified for visibility.
 Examples use their own settings and follow the main Output slider.
 
 ## Upper beats
+
+Select the **Side modes** phrase, then choose **Wire · Original** under
+**Try with loop**. Switch between the three Wire sounds while the first
+high E rings. Only the upper beat curve changes. Listen again as the
+single note becomes a pair, an arpeggio and a chord.
+
+In **Banks → Side modes**, all seven sounds use 200% depth. Compare
+**Close Unison** at 14% spacing with **Wide Brush** at 185%. **Glass Tide**
+sweeps spacing once every 6.25 seconds. **Spinning Wire** sweeps 1.4 times
+per second. Change the phrase next to Play to hear any sound on another
+loop. The guide's **Side modes** chapter also compares all three curves.
 
 Try **Bare Wire** on **Same pitch** with **Side modes** at 200% and
 **Spacing** at 100%. Open **Fine tune** under **Side modes**. Switch
@@ -43,13 +54,14 @@ make the difference easiest to hear. The browser remembers your choice
 across sounds. The listening guide always plays in Full.
 
 Run `node tools/six-strings/benchmark.mjs` for a comparison or add
-`--verify` for a sample comparison. Both commands need the 0143 commit
+`--verify` for a sample comparison with Upper beats set to Original in
+both engines. Both commands need the 0143 commit
 in Git history or the path to its engine.js in SIX_REFERENCE.
 
 ## Preset banks
 
 Open **Banks** beside the sound name. Choose a bank or search across
-all 47 factory sounds and your own. Select a row to load it in the
+all 54 factory sounds and your own. Select a row to load it in the
 active A/B slot. Use Play in the browser to compare while the current
 phrase loops. **Done** keeps your choice. The arrows beside the sound
 selector step through that bank. **Return** restores the starting sound,
