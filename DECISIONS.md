@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-13 - Upper beats
+
+Test the high-depth Side modes roughness by changing only fast partner
+gaps. Keep Original as the default. Smooth and Slow belong to the patch
+and work in either quality. Hold off on oversampling while comparing
+these curves since the requested change concerns audible beat rates.
+
 ## 2026-12-13 - Full and Economy
 
 Full remains the default. Quality belongs to the machine and is independent

@@ -70,6 +70,17 @@ test('Personal banks round trip without transport or output and merge without ov
   store.write(storage,[other],[])
   assert.deepEqual(store.read(storage),[])
 })
+test('Upper beats travels with a sound and older banks keep Original',()=>{
+  const p={...patch('Bare Wire'),name:'Legacy'}
+  delete p.upperBeats
+  const load=p=>store.decode(JSON.stringify({format:'six-string-theory.user-bank.v1',patches:[p]}))[0]
+  assert.equal(load(p).upperBeats,'Original')
+  for(const upperBeats of ['Smooth','Slow']){
+    const next={...p,upperBeats}
+    assert.deepEqual(store.decode(store.encode([next])),[next])
+  }
+  assert.throws(()=>load({...p,upperBeats:'unknown'}))
+})
 test('Invalid files, duplicate names and unsafe settings are refused',()=>{
   const p={...patch('Bare Wire'),name:'Saved'}
   for(const invalid of [{name:' '},{name:'wire bloom'},{force:500},{source:'Unknown'},

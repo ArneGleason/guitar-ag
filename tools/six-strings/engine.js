@@ -35,6 +35,12 @@ function sixStringModel(){
   const plateKeys=['substance','size','thickness','spread','coupling','bodyMix']
   // 200% gives a 56:44 pair, near maximum beating at equal weights.
   const participation=p=>p.bypassSide?0:.22*limit(p.sideModes/100,0,2)
+  // Only compress the frequency *difference* between a pair. The slope
+  // at the knee is one, so moving Spacing through it stays continuous.
+  function pullBack(gap,knee,room){
+    const excess=Math.max(0,gap-knee)
+    return excess*excess/(room+excess)
+  }
   // Space physical strings evenly inside the available room around Pan.
   function stringPan(i,centre,width){
     const mid=limit(centre/100,-1,1)
@@ -236,7 +242,7 @@ function sixStringModel(){
       q:new Float64Array(total),v:new Float64Array(total),s:new Float64Array(total),
       c:new Float64Array(total),sensor:new Float64Array(total),residue:0,last:0,
       cos:new Float64Array(total),sin:new Float64Array(total),
-      base:0,stiff:0,spacing:0,primaries:count,paired:end,
+      base:0,stiff:0,spacing:0,smoothBeats:0,slowBeats:0,primaries:count,paired:end,
       control:0,focus:1,drive:0}
   }
 
@@ -274,7 +280,9 @@ function sixStringModel(){
       this.mapper=new Mapper()
       this.p={body:'Off',substance:0,size:45,thickness:4,spread:60,coupling:55,bodyMix:55,
         gather:0,timing:'First key',stroke:'Alternate',balance:0,gap:14,pan:0,width:0,sideModes:0,spacing:100,swell:80,build:1,damping:'Normal',
-        damper:'Manual',amount:60,point:50,delay:0,duration:120,touching:false,volume:100,mods:{},...patch}
+        damper:'Manual',amount:60,point:50,delay:0,duration:120,touching:false,volume:100,mods:{},upperBeats:'Original',...patch}
+      this.smoothBeats=Number(this.p.upperBeats==='Smooth')
+      this.slowBeats=Number(this.p.upperBeats==='Slow')
       this.base={...this.p}
       this.plate=new Plate(rate,this.p.body)
       this.target={...this.p}
@@ -516,15 +524,22 @@ function sixStringModel(){
         for(let k=1;k<=count;k++)this.weights[k-1]=Math.exp(-((k-centre)**2)/.42)+floor[k-1]
       }
       const retune=base!==a.base||stiff!==a.stiff||a.spacing!==p.spacing
+      const reshape=a.smoothBeats!==this.smoothBeats||a.slowBeats!==this.slowBeats
+      a.smoothBeats=this.smoothBeats;a.slowBeats=this.slowBeats
       a.base=base;a.stiff=stiff;a.spacing=p.spacing
       const stop=a.id===null?(a.releaseRate||36)*smooth((a.release*dt+.003)/.024):0
       const footprint=drag ? .08*a.contact**6 : 0
       for(let j=0;j<partner(a.paired);j++){
         if(j===a.primaries)j=count
         const k=(j<count?j:j-count+first)+1
-        if(retune){
+        if(retune||(reshape&&j>=count)){
           const ratio=j<count?1:1+(.0035+.00025*k)*p.spacing/100
-          const hz=base*k*Math.sqrt((1+stiff*k*k)/(1+stiff))*ratio
+          const main=base*k*Math.sqrt((1+stiff*k*k)/(1+stiff))
+          let hz=main*ratio
+          if(j>=count&&(a.smoothBeats||a.slowBeats)){
+            const gap=hz-main
+            hz-=a.smoothBeats*pullBack(gap,6,8)+a.slowBeats*pullBack(gap,3,5)
+          }
           const angle=tau*hz*dt
           a.cos[j]=Math.cos(angle);a.sin[j]=Math.sin(angle)
           a.sensor[j]=pickup[k-1]*(1-smooth((hz*dt-.37)/.09))
@@ -579,6 +594,12 @@ function sixStringModel(){
           }
         }
         const slide=1-Math.exp(-len/(.023*this.rate))
+        // Glide the two curve weights independently. Preserve oscillator
+        // phase even when changing direction midway through a transition.
+        const ds=Number(this.target.upperBeats==='Smooth')-this.smoothBeats
+        const dl=Number(this.target.upperBeats==='Slow')-this.slowBeats
+        this.smoothBeats+=Math.abs(ds)<1e-7?ds:ds*slide
+        this.slowBeats+=Math.abs(dl)<1e-7?dl:dl*slide
         const gain=this.p.volume
         const deltaGain=this.target.volume-gain
         this.p.volume=Math.abs(deltaGain)<1e-6?this.target.volume:gain+deltaGain*(1-Math.exp(-len/(.01*this.rate)))
@@ -692,6 +713,7 @@ function sixStringModel(){
           if(!a.live)return null
           const levels=Array.from(a.q.subarray(0,count),(q,j)=>Math.hypot(q,a.v[j]))
           const sides=[],beatHz=[]
+          let fastestBeat=0
           for(let j=first;j<end;j++){
             if(j>=a.paired){sides.push(0);beatHz.push(0);continue}
             const b=partner(j),mix=this.share
@@ -700,11 +722,12 @@ function sixStringModel(){
             // gap, including live changes in spacing, stiffness and pitch.
             beatHz.push(Math.atan2(a.s[b]*a.c[j]-a.c[b]*a.s[j],
               a.c[b]*a.c[j]+a.s[b]*a.s[j])*this.rate/tau)
+            if(a.sensor[b]&&sides[j-first]>1e-6)fastestBeat=Math.max(fastestBeat,beatHz[j-first])
             levels[j]=Math.hypot((1-mix)*a.q[j]+mix*a.q[b],(1-mix)*a.v[j]+mix*a.v[b])
           }
           return {pitch:a.pitch,fret:a.fret,age:a.age/this.rate,held:a.id!==null,
             point:a.point,force:a.force,direction:a.direction,attack:a.attack,focus:a.focus,feed:a.drive,serial:a.serial,
-            contact:a.contact,stopped:a.stopped,levels,sides,beatHz,level:Math.hypot(...levels)}
+            contact:a.contact,stopped:a.stopped,levels,sides,beatHz,fastestBeat,level:Math.hypot(...levels)}
         })}
     }
   }

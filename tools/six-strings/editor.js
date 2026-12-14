@@ -560,6 +560,7 @@ function details(index){
   $('details').hidden=index<0
   $('dampRow').hidden=macros[index]?.[1]!=='feed'
   $('bypassSide').hidden=macros[index]?.[1]!=='sideModes'
+  $('beatRow').hidden=$('bypassSide').hidden
   $('fields').replaceChildren()
   fine.length=0
   if(open>=0){
@@ -579,6 +580,8 @@ function details(index){
   refresh()
 }
 $('bypassSide').onclick=()=>change('bypassSide',!current().bypassSide)
+for(const button of $('upperBeats').children)
+  button.onclick=()=>change('upperBeats',button.textContent)
 $('reset').onclick=()=>{
   const [,key,,,,fields]=macros[open]
   const mods={...current().mods}
@@ -589,7 +592,10 @@ $('reset').onclick=()=>{
   }
   current().mods=mods
   if(key==='feed'){current().path=home('path');current().damping=home('damping')}
-  if(key==='sideModes')current().bypassSide=home('bypassSide')
+  if(key==='sideModes'){
+    current().bypassSide=home('bypassSide')
+    current().upperBeats=home('upperBeats')
+  }
   current().material=Object.keys(materials).find(x=>Object.keys(materials[x]).every(k=>current()[k]===materials[x][k]))||'Custom'
   apply()
 }
@@ -684,6 +690,8 @@ function refresh(){
   $('a').setAttribute('aria-pressed',active===0)
   $('b').setAttribute('aria-pressed',active===1)
   $('bypassSide').setAttribute('aria-pressed',p.bypassSide)
+  for(const button of $('upperBeats').children)
+    button.setAttribute('aria-pressed',button.textContent===p.upperBeats)
   $('showSides').disabled=p.bypassSide||!p.sideModes
   $('copy').textContent=active?'B → A':'A → B'
   dials.forEach(f=>f(p))
@@ -782,6 +790,7 @@ function display(){
     strings[i].held===strings[selected].held&&strings[i].serial>strings[selected].serial))selected=i
   if(follow>=0)selected=follow
   const a=strings[selected]
+  put($('beatReadout'),a?.fastestBeat?'Fastest pair  '+a.fastestBeat.toFixed(1)+' Hz':'No active pair')
   put($('mapping'),showPreview?'PREVIEW':running?'PLAYING':'LIVE')
   put($('lastNote'),a?note(a.pitch)+' → '+note(roots[selected])+' string · fret '+a.fret:follow>=0?note(roots[follow])+' · resting':'')
   put($('allocation'),count+' / 6 strings'+(view.dropped?' · '+view.dropped+' unassigned':''))
@@ -950,7 +959,7 @@ try{
       const def=baseline(p)
       slots[i]={...def,...p,name:def.name}
       const old=saved.previous?.[i]
-      if(old&&lookup(old.name))previous[i]=old
+      if(old&&lookup(old.name))previous[i]={upperBeats:'Original',...old}
     }
     active=saved.active===1?1:0
     if(scores[saved.phrase])$('phrase').value=saved.phrase

@@ -23,6 +23,16 @@ The illustrations use its measured string assignments, partial levels
 and plate response, with motion slowed and magnified for visibility.
 Examples use their own settings and follow the main Output slider.
 
+## Upper beats
+
+Try **Bare Wire** on **Same pitch** with **Side modes** at 200% and
+**Spacing** at 100%. Open **Fine tune** under **Side modes**. Switch
+from **Original** to **Smooth** during the first sustained high E. The
+fastest active pair slows from about 40 Hz to 12.5 Hz. **Slow** takes
+it to about 7.4 Hz. Listen again as the lower notes join. Keep the
+setting you like when saving your patch. The readout follows the string
+in Motion, and hovering a partial shows its individual gap.
+
 ## Quality
 
 Use **Quality** beside MIDI input. **Full** is the default. **Economy**

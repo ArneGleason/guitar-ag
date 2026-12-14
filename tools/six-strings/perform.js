@@ -24,7 +24,7 @@ const presets=[
     {body:'Shared',size:58,thickness:3.1,substance:100,coupling:60,spread:72,bodyMix:68}]
 ].map(([name,material,source,path,force,position,ring,feed,focus,edge,extra])=>({
   name,material,source,path,force,position,ring,feed,focus,edge,...materials[material],pressure:0,intonation:0,
-  sideModes:10,spacing:100,bypassSide:false,swell:80,build:1,damping:path==='Feedback'?'Held only':'Normal',
+  sideModes:10,spacing:100,upperBeats:'Original',bypassSide:false,swell:80,build:1,damping:path==='Feedback'?'Held only':'Normal',
   damper:'Manual',amount:60,point:50,delay:0,duration:120,pan:0,width:50,
   body:'Off',substance:0,size:45,thickness:4,spread:60,coupling:55,bodyMix:55,
   gather:0,timing:'First key',stroke:'Alternate',balance:0,gap:14,mods:{},...extra
@@ -270,14 +270,16 @@ function presetStore(){
   const choices={source:['Strike','Pluck'],material:[...Object.keys(materials),'Custom'],
     path:['Off','Hold','Climb','Feedback'],damping:['Normal','Held only','Fretted only'],
     damper:['Manual','Hold','Timed touch','Full stop'],body:['Off','Shared','Separate'],
-    gather:[0,5,30],timing:['First key','Whole chord'],stroke:['Alternate','Down','Up'],bypassSide:[true,false]}
+    gather:[0,5,30],timing:['First key','Whole chord'],stroke:['Alternate','Down','Up'],bypassSide:[true,false],
+    upperBeats:['Original','Smooth','Slow']}
   const key='six-string-theory.user-bank.v1'
   const valid=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max
   function normalize(raw){
     const patch={}
     for(const field of Object.keys(presets[0])){
       const value=raw[field]
-      if(field==='name'){
+      if(field==='upperBeats'&&value===undefined)patch.upperBeats='Original'
+      else if(field==='name'){
         if(typeof value!=='string'||!value.trim()||value.length>48||/[\x00-\x1f]/.test(value))throw Error('Enter a name of 1 to 48 characters.')
         patch.name=value.trim()
       }else if(field==='mods'){

@@ -1,5 +1,12 @@
 # Learnings
 
+## 2026-12-13 - Six String Theory 0145
+
+With Bare Wire on open high E at 100% spacing, pairs 4 and 16 beat at
+5.9 and 39.9 Hz. Pushing depth to 200% leaves the rates unchanged but
+brings the amplitudes much closer, making the dips much deeper. This
+is a plausible source of the reported fizz. Listening is still needed.
+
 ## 2026-12-13 - Six String Theory 0144 performance
 
 Reusing rotation coefficients helped single notes more than busy chords.

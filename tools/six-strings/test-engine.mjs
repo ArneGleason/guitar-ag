@@ -677,6 +677,49 @@ test('spacing controls the beat period of partial 4 without detuning the first t
   }
 })
 
+test('Upper beats slows only fast partners and preserves primary motion and partner strength',()=>{
+  for(const rate of [44100,48000,96000])for(const economy of [false,true]){
+    const voices=['Original','Smooth','Slow'].map(upperBeats=>{
+      const s=new Instrument(rate,{...presets[0],path:'Off',sideModes:200,economy,upperBeats})
+      on(s,64,1,5)
+      stereo(s)
+      return s
+    })
+    const [original,smooth,slow]=voices.map(s=>s.snapshot().strings[5])
+    assert.equal(original.beatHz[0],smooth.beatHz[0])
+    assert.ok(original.fastestBeat>16&&smooth.fastestBeat<14&&slow.fastestBeat<8)
+    assert.ok(smooth.fastestBeat>slow.fastestBeat)
+    if(!economy)assert.ok(Math.abs(smooth.fastestBeat-12.47)<.05)
+    for(const s of voices.slice(1)){
+      const a=s.strings[5],b=voices[0].strings[5]
+      assert.deepEqual(a.q.slice(0,32),b.q.slice(0,32))
+      assert.deepEqual(a.v.slice(0,32),b.v.slice(0,32))
+      for(const [i,value] of s.snapshot().strings[5].sides.entries())
+        assert.ok(Math.abs(value-original.sides[i])<1e-11)
+    }
+  }
+})
+
+test('Upper beats glides on held notes, retains phase and restores original gaps',()=>{
+  const s=new Instrument(48000,{...presets[0],sideModes:200,spacing:200})
+  on(s,69,1,5)
+  const read=frames=>{stereo(s,frames);return s.snapshot().strings[5]}
+  const first=read(128),a=s.strings[5]
+  const q=a.q[44],v=a.v[44]
+  s.message({type:'patch',value:{upperBeats:'Smooth'}})
+  read(1)
+  assert.equal(a.q[44],a.c[44]*q+a.s[44]*v)
+  assert.equal(a.v[44],a.c[44]*v-a.s[44]*q)
+  const mid=read(128)
+  assert.ok(mid.fastestBeat<first.fastestBeat&&mid.fastestBeat>14)
+  s.message({type:'patch',value:{upperBeats:'Slow'}})
+  assert.ok(read(24000).fastestBeat<8)
+  s.message({type:'patch',value:{upperBeats:'Original'}})
+  const last=read(24000)
+  assert.equal(last.serial,first.serial)
+  for(const [i,hz] of first.beatHz.entries())assert.ok(Math.abs(hz-last.beatHz[i])<1e-8)
+})
+
 test('a held note fades into phase with the full-depth version and bypass restores dry',()=>{
   const make=sideModes=>{
     const s=new Instrument(44100,{...presets[4],sideModes})

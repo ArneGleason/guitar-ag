@@ -6,6 +6,15 @@ Use this file to capture physical-modeling ideas, experiments, parameter ranges,
 
 ## 2026-12-13 - Six Strings browser models
 
+0145 Upper beats operates on the gap g in Hz after stiffness and Spacing.
+For excess x = max(0, g − knee), subtract x² / (room + x) from the
+partner frequency. Smooth uses knee 6 and room 8, Slow uses 3 and 5.
+The resulting curves have continuous slope and approach 14 and 8 Hz
+respectively. Original subtracts nothing. A 23 ms time constant blends
+the corrections on edits, keeping oscillator phase intact. No added
+audio-rate filter, gain reduction or change in mode count. The fastest
+pair readout excludes muted partners and those beyond the pickup band.
+
 0144 Full preserves the 32 main partials and 13 partners per voice.
 Economy keeps partials 1 through 16 and partners on 4 through 10.
 Both use all 12 bridge modes and all 24 modes per plate. Quality is

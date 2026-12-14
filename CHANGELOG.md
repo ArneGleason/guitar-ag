@@ -8,6 +8,10 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Six String Theory 0145 adds Original, Smooth and Slow under Side modes
+  fine tuning. Compare the upper beats while playing and see the fastest
+  pair on the selected string. Older patches use Original.
+
 - Six String Theory 0144 adds a browser-local Full / Economy selector.
   Full reuses unchanged model coefficients and speeds up the sample and
   display loops. Economy trims the upper modes on new attacks. A comparison

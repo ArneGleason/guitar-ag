@@ -123,6 +123,11 @@ input[type=range]{accent-color:var(--mint);height:14px;margin:0}
 #sideKey:empty{display:none}
 #sideKey:before{content:"";display:inline-block;width:3px;height:9px;background:currentColor;margin-right:5px}
 #bypassSide{height:27px;font-size:12px}
+#beatRow{margin-top:11px;flex-wrap:wrap;font-size:12px}
+#beatTitle{width:102px}
+#upperBeats button{height:27px;font-size:12px}
+#beatReadout{margin-left:auto;color:#c2a8ff;font:12px var(--mono)}
+@media(max-width:450px){#beatTitle{width:auto}#upperBeats button{padding-inline:7px}}
 #details [hidden]{display:none}
 #dampRow{margin-top:12px;flex-wrap:wrap}
 #dampRow label{font-size:12px;width:102px}
