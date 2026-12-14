@@ -3,7 +3,9 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']
 const note=p=>names[p%12]+(Math.floor(p/12)-1)
 const format=(key,v)=>key==='ring'?(.12*200**(v/100)).toFixed(2)+' s':['focus','build'].includes(key)?v.toFixed(1)+' ×':v+'%'
-const slots=[{...presets[0]},{...presets[2]}]
+const sounds=presetStore(),userBank='My sounds'
+const opening=sounds.factory.find(s=>s.patch.name===loopSounds[openingPhrase][0])
+const slots=[structuredClone(opening.patch),{...presets[2]}]
 let active=0,open=-1,playing=false,view,showPreview=true,selected=-1
 const current=()=>slots[active]
 const memory='six-strings.0132'
@@ -79,6 +81,7 @@ function change(key,v){
   apply()
 }
 scores.forEach(([name],i)=>$('phrase').add(new Option(name,i)))
+$('phrase').value=scores.findIndex(([name])=>name===openingPhrase)
 for(const key of ['material','source','path','damping','damper'])$(key).onchange=()=>change(key,$(key).value)
 $('pickMode').onchange=e=>{
   const p=current()
@@ -153,7 +156,6 @@ $('wave').onpointerdown=e=>{
   $('wave').setPointerCapture(e.pointerId);pointAt(e)
 }
 $('wave').onpointermove=e=>{if($('wave').hasPointerCapture(e.pointerId))pointAt(e)}
-const sounds=presetStore(),userBank='My sounds'
 let mine=[],storageIssue=''
 try{mine=sounds.read(localStorage)}catch{storageIssue='My sounds could not be read. Check browser storage.'}
 const catalog=()=>[...sounds.factory,...mine.map(patch=>({bank:userBank,patch,about:describePatch(patch)}))]

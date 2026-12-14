@@ -8,6 +8,10 @@ This changelog starts on 2026-05-09. Earlier project history is preserved across
 
 ### Added
 
+- Six String Theory 0146 opens fresh tabs on Workshop's Across the Neck
+  and Open voicings. Concert Harp and String Choir complete the suggested
+  trio. Nylon Parlor now alternates strums at 20 ms per string.
+
 - Six String Theory 0145 adds Original, Smooth and Slow under Side modes
   fine tuning. Compare the upper beats while playing and see the fastest
   pair on the selected string. Older patches use Original.

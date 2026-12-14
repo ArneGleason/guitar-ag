@@ -164,8 +164,8 @@ function factorySounds(){
     if(settings.stiffness!=null||settings.loss!=null)patch.material='Custom'
     sounds.push({bank,patch,about})
   }
-  sound('Nylon Parlor','Cedar Table','Soft fingertips on a small cedar body. Try broken chords.',
-    {position:31,edge:19,loss:58,ring:62,force:84,sideModes:3,width:34,pressure:11,intonation:13,bodyMix:33,coupling:34})
+  sound('Nylon Parlor','Cedar Table','Soft fingertips brush a small cedar body. Try alternating chords.',
+    {...brush(20,0),position:31,edge:19,loss:58,ring:62,force:84,sideModes:3,width:34,pressure:11,intonation:13,bodyMix:33,coupling:34})
   sound('Steel String','Wire Bloom','A crisp downstroke and a lighter return over warm wood.',
     {...shared(0,51,3.8,32,22),...brush(17,-26),path:'Off',feed:0,edge:74,position:16,ring:69,sideModes:13,intonation:18,pressure:19})
   sound('Concert Harp','Cedar Table','Wide, rolling chords with long, clear tails.',
@@ -252,9 +252,11 @@ function factorySounds(){
   return sounds
 }
 
-// Suggestions are indexed by phrase name and never trigger a patch change.
+// The first suggestion for the opening phrase seeds a fresh editor.
+// Subsequent phrase changes only update the suggestions.
+const openingPhrase='Open voicings'
 const loopSounds={
-  'Open voicings':['Steel String','String Choir','Everything Moves'],
+  [openingPhrase]:['Across the Neck','Concert Harp','String Choir'],
   'String crossing':['Nylon Parlor','Touch Carousel','Tin Roof'],
   'Bass steps':['Flatwound','Thumb Piano','Glass Insects'],
   'Held single':['Bare Wire','Harmonic Ladder','Bent Antenna'],

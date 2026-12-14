@@ -4,6 +4,9 @@ Use this file for durable Studio Pattern project events and meaningful workflow 
 
 ## 2026-12-13
 
+- 0146 sets Across the Neck as the first sound, revises Open voicings
+  suggestions and adds a 20 ms alternating brush to Nylon Parlor.
+
 - Plan 0145 added a live comparison of upper beat rates on both quality
   settings. Original preserves the factory bank. Await a listening verdict.
 

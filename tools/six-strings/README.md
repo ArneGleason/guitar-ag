@@ -75,7 +75,10 @@ and MIDI device remain independent.
 
 ## Try it yourself
 
-1. Play **Wire Bloom** with **Open voicings**. The six dots show the
+1. A fresh tab opens on **Workshop → Across the Neck** with **Open voicings**.
+   Press Play to hear a downstroke travel from low to high. Compare
+   **Concert Harp** and **String Choir** for longer tails. Try **Nylon
+   Parlor** in Traditional for a gentle alternating strum. The six dots show the
    selected frets. Amber marks fresh contact. Mint marks a held string.
    Set Motion to a specific string to follow it through every chord.
 2. Try **Held single**. Change Feed and Ring while it sounds. Compare

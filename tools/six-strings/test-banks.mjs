@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
 const code=['engine','perform'].map(n=>readFileSync(new URL(n+'.js',import.meta.url),'utf8')).join('\n')
-const {presetStore,loopSounds,scores,sequence,Instrument,ranges}=Function(code+
-  ';return {presetStore,loopSounds,scores,sequence,...sixStringModel()}')()
+const {presetStore,openingPhrase,loopSounds,scores,sequence,Instrument,ranges}=Function(code+
+  ';return {presetStore,openingPhrase,loopSounds,scores,sequence,...sixStringModel()}')()
 const store=presetStore(),factory=store.factory
 const patch=name=>factory.find(x=>x.patch.name===name).patch
 const rate=44100
@@ -36,6 +36,25 @@ test('Each factory preset is complete, unique, playable and bounded',()=>{
   assert.equal(names.size,factory.length)
   assert.equal(variants.size,factory.length)
   assert.deepEqual(Object.keys(patch('Everything Moves').mods).sort(),Object.keys(ranges).sort())
+})
+test('The opening chord sweeps down, Nylon Parlor brushes successive chords in both directions',()=>{
+  assert.equal(openingPhrase,'Open voicings')
+  const [first,second]=loopSounds[openingPhrase]
+  assert.equal(first,'Across the Neck')
+  assert.equal(second,'Concert Harp')
+  const song=sequence(scores.findIndex(([name])=>name===openingPhrase),rate)
+  for(const [name,gap,next] of [[first,38,'Down'],['Nylon Parlor',20,'Up']]){
+    const s=new Instrument(rate,patch(name))
+    s.message({type:'start',song})
+    checkAudio(s,rate,name)
+    const strings=s.snapshot().strings
+    for(const [i,a] of strings.entries()){
+      assert.equal(a.direction,'Down')
+      assert.equal(Math.round(rate*(1-a.age)),Math.round(i*gap*rate/1000))
+    }
+    checkAudio(s,rate*3,name)
+    assert.equal(s.snapshot().lastStroke,next)
+  }
 })
 test('Every loop has three sounds from distinct banks and renders all three',()=>{
   for(const [i,[title]] of scores.entries()){
