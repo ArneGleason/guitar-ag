@@ -28,14 +28,14 @@
     "machineHandle": "unassigned Windows PC",
     "localCheckout": "C:\\code\\github\\guitar-ag"
   },
-  "lastTask": "Six String Theory 0145 upper beats audition",
+  "lastTask": "Six String Theory 0146 opening sound and preset listening pass",
   "status": "Browser audition ready. Commit identifies the tested code before this handoff. No native build yet.",
-  "updatedAt": "2026-12-13T19:23:33.7478617-05:00",
-  "lastHandoff": ".agent/handoffs/20261213-codex-six-string-clarity.md",
-  "branch": "codex/0145-six-string-clarity",
-  "commit": "cb7c7b78016a70ecedd9e79a42d3579143cf4cdf",
+  "updatedAt": "2026-12-13T19:28:31.6320376-05:00",
+  "lastHandoff": ".agent/handoffs/20261213-codex-six-string-opening.md",
+  "branch": "codex/0146-six-string-opening",
+  "commit": "599bba73ce1ec9cc6eb0cc95d585bd8d89e0f544",
   "releaseUrl": "https://github.com/ArneGleason/guitar-ag/releases/tag/v0.3.1",
   "projectState": {
-    "summary": "Compare Original, Smooth and Slow in Side modes fine tuning. Await listening feedback before changing defaults. The 0144 performance branch and 0143 listening checkpoint remain available."
+    "summary": "New tabs open on Across the Neck with Open voicings. Nylon Parlor now strums. Upper beats still awaits listening feedback."
   }
 }
