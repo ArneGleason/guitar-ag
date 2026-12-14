@@ -4,6 +4,10 @@ Use this file to give reviewers a focused starting point. Add known risks, open 
 
 ## Next Review
 
+Try [0145 upper beats](handoffs/20261213-codex-six-string-clarity.md)
+on a bright sound with Side modes at 200%. Check whether Smooth or Slow
+removes the hiss-like motion while keeping the desired metallic character.
+
 For Six String Theory, see the [0144 handoff](handoffs/20261213-codex-six-string-performance.md).
 Compare bright attacks and side modes across qualities. Test small buffers
 and idle-to-chord transitions on a lower-power machine before considering
